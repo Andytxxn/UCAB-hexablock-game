@@ -1,6 +1,6 @@
 import { GameId } from './game-id';
 import { LevelRecord } from './level-record';
-import { ProgressMismatchError } from './progress-errors';
+import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
 export interface PlayerProgressProps {
   readonly gameId: GameId;
@@ -24,7 +24,14 @@ export class PlayerProgress {
   ) {}
 
   static create(props: PlayerProgressProps): PlayerProgress {
+    if (!Number.isInteger(props.highScore) || props.highScore < 0) {
+      throw new InvalidProgressError(`High score must be an integer >= 0, got ${props.highScore}`);
+    }
     const sorted = [...props.records].sort((a, b) => a.number - b.number);
+    const duplicate = sorted.find((record, i) => i > 0 && sorted[i - 1]?.number === record.number);
+    if (duplicate) {
+      throw new InvalidProgressError(`More than one record for level ${duplicate.number}`);
+    }
     return new PlayerProgress(props.gameId, props.highScore, sorted);
   }
 

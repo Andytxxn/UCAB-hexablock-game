@@ -1,7 +1,7 @@
 import { toGameId } from './game-id';
 import { LevelRecord, LevelRecordProps } from './level-record';
 import { PlayerProgress } from './player-progress';
-import { ProgressMismatchError } from './progress-errors';
+import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
 const LINES = toGameId('hexa-lines');
 
@@ -15,6 +15,26 @@ const progress = (highScore: number, ...records: LevelRecord[]) =>
 const view = (p: PlayerProgress): { highScore: number; records: LevelRecordProps[] } => ({
   highScore: p.highScore,
   records: p.records.map((r) => ({ ...r })),
+});
+
+describe('PlayerProgress.create', () => {
+  it.each([
+    { field: 'negative high score', highScore: -1, records: [] },
+    {
+      field: 'two records for one level',
+      highScore: 0,
+      records: [level(1, 1, 100), level(1, 3, 900)],
+    },
+  ])('should_throw_when_values_are_invalid ($field)', ({ highScore, records }) => {
+    // Arrange
+    const props = { gameId: LINES, highScore, records };
+
+    // Act
+    const create = () => PlayerProgress.create(props);
+
+    // Assert
+    expect(create).toThrow(InvalidProgressError);
+  });
 });
 
 describe('PlayerProgress.merge', () => {

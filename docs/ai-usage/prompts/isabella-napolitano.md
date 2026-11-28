@@ -26,3 +26,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Reglas: nada en src/domain/engine (es de otro compañero), nada en infrastructure, ningún import de React, Expo o Drizzle. Las operaciones de E/S devuelven Promise. Todo recibe gameId; el leaderboard acepta un nivel opcional y un límite. Muéstrame el plan con las firmas de cada interfaz y la lista de tests de merge() que escribirías.
 > </pasted_content id="3870">
+
+## 2026-11-28 15:21:56 UTC-04:00 · `feature/driven-ports` · session `3bc996e7`
+
+> Sí, agrega a la tabla de inválidos de PlayerProgress.create los casos de highScore negativo y de dos registros con el mismo número de nivel, con su validación, siguiendo TDD. recordFor() no: lo agregamos cuando GetLevels lo necesite. Haz el commit.
