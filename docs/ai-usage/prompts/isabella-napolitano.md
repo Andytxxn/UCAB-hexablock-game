@@ -75,3 +75,17 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 16:48:52 UTC-04:00 · `feature/account-use-cases` · session `c68af81a`
 
 > El PR #9 tiene un conflicto en AI_USAGE.md porque develop cambió (PR #8 de Matias). Trae develop y haz merge de origin/develop en esta rama (merge, no rebase, para no tener que hacer force push). Resuelve el conflicto quedándote con los dos cambios: en la tabla de herramientas, el rol de Claude Code debe terminar en "progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes". Mantén mi Entry 004 completa y la Entry 001 actualizada de Matias. Corre los tests y haz push.
+
+## 2026-11-28 16:51:30 UTC-04:00 · `feature/account-use-cases` · session `43963bf3`
+
+> /start-task feature use case aspects
+
+## 2026-11-28 16:52:36 UTC-04:00 · `feature/use-case-aspects` · session `43963bf3`
+
+> <pasted_content id="f5ff">
+> Lee CLAUDE.md, docs/SPEC.md sección 7 (AOP-01 a AOP-05), docs/SOLUTION_FIRST_APPROACH.md sección 4.4 y lo que existe en src/application. Planea, sin código todavía, en src/application/aspects/ y sin librerías de AOP:
+> 1. UseCaseDecorator<TIn, TOut>: abstracto, implementa IUseCase y envuelve otro IUseCase (inner).
+> 2. LoggingDecorator: registra con ILogger el nombre del caso de uso, la duración medida con IClock y si terminó bien o con error (y vuelve a lanzar el error). Nunca registra contraseñas ni tokens.
+> 3. AuthorizationDecorator: si IAuthSession.current() no devuelve sesión, lanza un NotAuthenticatedError y no ejecuta el caso de uso envuelto.
+> Ningún caso de uso existente se modifica. Incluye un test que envuelva SyncProgressUseCase con los dos decoradores a la vez, y la sección AOP del README (AOP-04). Tests: solo los esenciales, con nombres should_..._when_.... Cita los ids de requisito en el plan. Muéstrame el plan con las firmas y la lista de tests.
+> </pasted_content id="f5ff">
