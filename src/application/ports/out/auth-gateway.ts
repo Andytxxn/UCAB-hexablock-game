@@ -15,7 +15,12 @@ export interface AuthSession {
   readonly token: string;
 }
 
-/** Accounts on the backend: POST /auth/register and POST /auth/login. */
+/**
+ * Accounts on the backend: POST /auth/register and POST /auth/login.
+ *
+ * `register` rejects with `AccountAlreadyExistsError` when the email or username is taken; `login`
+ * rejects with `InvalidCredentialsError` when the email or password is wrong (see `./auth-errors`).
+ */
 export interface IAuthGateway {
   register(input: RegisterInput): Promise<AuthSession>;
   login(input: LoginInput): Promise<AuthSession>;

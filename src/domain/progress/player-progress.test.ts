@@ -140,3 +140,32 @@ describe('PlayerProgress.merge', () => {
     expect(merge).toThrow(ProgressMismatchError);
   });
 });
+
+describe('PlayerProgress.recordFor', () => {
+  it('should_return_record_when_level_has_been_played', () => {
+    // Arrange
+    const played = progress(0, level(1, 3, 1200, true), level(2, 1, 400));
+
+    // Act
+    const record = played.recordFor(2);
+
+    // Assert
+    expect(record && { ...record }).toEqual({
+      number: 2,
+      stars: 1,
+      bestScore: 400,
+      completed: false,
+    });
+  });
+
+  it('should_return_null_when_level_has_no_record', () => {
+    // Arrange
+    const played = progress(0, level(1, 3, 1200, true));
+
+    // Act
+    const record = played.recordFor(2);
+
+    // Assert
+    expect(record).toBeNull();
+  });
+});
