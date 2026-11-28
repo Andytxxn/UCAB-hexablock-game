@@ -1,3 +1,5 @@
+import { InvalidCredentialsError } from '@/application/ports/out/auth-errors';
+
 import { FakeAuthGateway } from '../../../tests/fakes/fake-auth-gateway';
 import { InMemoryAuthSession } from '../../../tests/fakes/in-memory-auth-session';
 import { LoginUseCase } from './login';
@@ -29,7 +31,7 @@ describe('LoginUseCase', () => {
     const login = useCase.execute({ email: ana.email, password: 'wrong' });
 
     // Assert
-    await expect(login).rejects.toThrow('Invalid credentials');
+    await expect(login).rejects.toThrow(InvalidCredentialsError);
     expect(await session.current()).toBeNull();
   });
 });

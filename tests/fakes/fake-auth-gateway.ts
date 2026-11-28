@@ -4,8 +4,12 @@ import {
   LoginInput,
   RegisterInput,
 } from '@/application/ports/out/auth-gateway';
+import {
+  AccountAlreadyExistsError,
+  InvalidCredentialsError,
+} from '@/application/ports/out/auth-errors';
 
-/** Backend accounts kept in memory: rejects a wrong password and an email already registered. */
+/** Backend accounts kept in memory: rejects wrong credentials and a taken email or username. */
 export class FakeAuthGateway implements IAuthGateway {
   private readonly accounts: RegisterInput[];
 
@@ -14,8 +18,8 @@ export class FakeAuthGateway implements IAuthGateway {
   }
 
   async register(input: RegisterInput): Promise<AuthSession> {
-    if (this.accounts.some((account) => account.email === input.email)) {
-      throw new Error('Email already registered');
+    if (this.accounts.some((a) => a.email === input.email || a.username === input.username)) {
+      throw new AccountAlreadyExistsError();
     }
     this.accounts.push(input);
     return sessionOf(input);
@@ -26,7 +30,7 @@ export class FakeAuthGateway implements IAuthGateway {
       (a) => a.email === input.email && a.password === input.password,
     );
     if (!account) {
-      throw new Error('Invalid credentials');
+      throw new InvalidCredentialsError();
     }
     return sessionOf(account);
   }

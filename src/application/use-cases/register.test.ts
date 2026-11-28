@@ -1,3 +1,5 @@
+import { AccountAlreadyExistsError } from '@/application/ports/out/auth-errors';
+
 import { FakeAuthGateway } from '../../../tests/fakes/fake-auth-gateway';
 import { InMemoryAuthSession } from '../../../tests/fakes/in-memory-auth-session';
 import { RegisterUseCase } from './register';
@@ -29,7 +31,7 @@ describe('RegisterUseCase', () => {
     const register = useCase.execute({ ...ana, username: 'ana2' });
 
     // Assert
-    await expect(register).rejects.toThrow('Email already registered');
+    await expect(register).rejects.toThrow(AccountAlreadyExistsError);
     expect(await session.current()).toBeNull();
   });
 });

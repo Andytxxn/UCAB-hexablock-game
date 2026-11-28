@@ -59,3 +59,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Reglas: ningún if ni switch sobre el gameId; los puertos entran por constructor; nada en domain/engine ni en infrastructure. Tests: solo los esenciales, de 2 a 3 por caso de uso, con nombres should_..._when_.... Muéstrame el plan con las firmas y la lista de tests.
 > </pasted_content id="5ec4">
+
+## 2026-11-28 16:03:43 UTC-04:00 · `feature/account-use-cases` · session `c68af81a`
+
+> Sí, define errores con tipo en el puerto: InvalidCredentialsError (login con email o contraseña incorrectos) y AccountAlreadyExistsError (registro con email o username repetido), en src/application/ports/out/. Actualiza FakeAuthGateway para lanzarlos y ajusta los tests de Login y Register para que comprueben el tipo de error. Haz el commit.
