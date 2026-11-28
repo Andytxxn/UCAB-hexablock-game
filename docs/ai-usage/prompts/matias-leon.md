@@ -39,3 +39,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-27 11:22:32 UTC-04:00 · `chore/scaffold-expo-app` · session `de464e1d`
 
 > si, dividelo en commits pequenios, ademas, agregar una config de prettier para que el codigo este bien formateado para todos los devs
+
+## 2026-11-28 15:46:04 UTC-04:00 · `docs/project-spec` · session `b06e3425` (added by hand: session started outside the repository)
+
+> quiero que generes dos archivos spec.md y los coloques en la carpeta docs de cada proyecto. la idea es que a partir del enunciado, se tengan todas las especificaciones de las funcionalidades, AOP, SOLID, tipos genericos, testy el resto de detalles del proyecto. ademas de actualizar el claude para que pueda consultare indexar ese archivo. La idea es que los agentes tengan contexto completo de lo que se debe hacer. incluye toda la informacion necesaria y abre un pr en cada repo con ese archivo incluidp

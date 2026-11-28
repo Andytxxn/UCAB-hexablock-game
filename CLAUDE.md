@@ -13,6 +13,18 @@ The backend lives in the sibling repository `UCAB-hexablock-api`.
   test `npm test` · run `npx expo start`. Add Expo packages with `npx expo install <package>`, not `npm install`.
 - Folder structure and the Clean Architecture ring of each folder: README, "Architecture" and "Project structure".
 
+## Specification
+
+- `docs/SPEC.md` holds every requirement of this repository, taken from the project statement, each with
+  an id (`ENG-03`, `FUN-06`). It says **what** must be built; this file says how the team works.
+- Before planning, implementing or reviewing a task, read the sections of the spec the task touches and cite
+  the requirement ids in the plan and in the pull request. Do not rely on memory of the statement.
+- If a task, a design or existing code contradicts the spec, stop and say so. Section 16, "Left to the
+  team", lists what the statement leaves open: ask, do not decide.
+- Sections: 1 Product · 2 Variants · 3 Generic engine and extensibility · 4 SOLID · 5 Design patterns ·
+  6 Clean Architecture · 7 AOP · 8 Testing · 9 Functional requirements · 10 Backend the app depends on ·
+  11 Diagrams · 12 README · 13 Git · 14 AI usage · 15 Deliverables and team · 16 Left to the team · 17 References
+
 ## Engineering rules
 
 - **One engine, not four games.** Board, rendering, persistence and game flow are written once. Each variant
