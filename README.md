@@ -48,8 +48,9 @@ main, app ────┘
 - `ports/in/` — **driving** (primary) ports: the interfaces the use cases expose to the outside. The UI calls
   them.
 - `ports/out/` — **driven** (secondary) ports: the interfaces the use cases need from the outside, such as
-  repositories, the level source, the API client, the clock and the random generator. `infrastructure/`
-  implements them.
+  repositories, the level source, the API client and the clock. `infrastructure/` implements them.
+- The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/engine/`.
+  `infrastructure/system/` implements it and `main/` injects it into the variant factories.
 
 Driven ports today: `IProgressRepository`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`,
 `IAuthSession`, `IClock` and `ILogger`. Every I/O operation returns a `Promise`; `IClock` and `ILogger` are
@@ -125,32 +126,43 @@ one aspect applies to the four games without changes.
 UCAB-hexablock-game/
 ├── src/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens
-│   ├── domain/                 # Entities
-│   │   ├── engine/             #   HexBoard<TCell>, GameEngine, IGameRules, IPieceSource, IScoringPolicy,
-│   │   │                       #   hex coordinates, IVariantFactory (Abstract Factory)
-│   │   └── variants/           #   one folder per variant, each implementing the engine interfaces
-│   │       ├── hexa-lines/
+│   ├── domain/                 # Entities — DDD tactical patterns, no loose primitives
+│   │   ├── shared/             #   value objects used by several modules: Score, Points, Stars, Seed,
+│   │   │                       #   SourceCursor, UndoLimit...
+│   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
+│   │   ├── engine/             #   GameEngine, IGameRules, BaseGameRules, GameState, TurnResult, lifecycle,
+│   │   │                       #   undo (MoveCommand, CommandHistory), domain events, IPieceSource,
+│   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
+│   │   ├── levels/             #   LevelDefinition, FitLevel, SortLevel and their builders
+│   │   ├── progress/           #   GameId, PlayerProgress (aggregate), LevelRecord, IProgressModel
+│   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
+│   │       ├── hexa-lines/     #   domain service and its GameId constant
 │   │       ├── hexa-fit/
 │   │       ├── hexa-sort/
 │   │       └── hexa-merge/
 │   ├── application/            # Use cases
-│   │   ├── use-cases/          #   generic use cases (start match, play move, save progress, load level...)
+│   │   ├── use-cases/          #   generic use cases (start match, play move, undo, save progress...) and GameSession
 │   │   ├── ports/
 │   │   │   ├── in/             #   driving ports
-│   │   │   └── out/            #   driven ports
+│   │   │   └── out/            #   driven ports: repositories, level source, API gateways, clock, audio, logger
 │   │   └── aspects/            #   AOP: decorators over the use cases (logging, authorization)
 │   ├── infrastructure/         # Interface adapters — driven side
-│   │   ├── persistence/        #   Drizzle schema, SQLite and in-memory repositories
-│   │   ├── levels/             #   loads level files from assets/levels and validates them with zod
-│   │   ├── api/                #   HTTP client for UCAB-hexablock-api
-│   │   └── audio/              #   expo-audio adapter
+│   │   ├── persistence/        #   Drizzle schema, SQLite and in-memory repositories, state mappers
+│   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
+│   │   ├── api/                #   HTTP client for UCAB-hexablock-api, auth and leaderboard gateways
+│   │   ├── audio/              #   expo-audio adapter and the listener of the domain event bus
+│   │   └── system/             #   CounterBasedRandom (IRandom) and SystemClock (IClock)
 │   ├── presentation/           # Interface adapters — driving side
-│   │   ├── screens/            #   shared screens, no conditionals on the variant
-│   │   ├── components/         #   hex board (react-native-svg), pieces, buttons
-│   │   ├── hooks/              #   bridge between the use cases and React
+│   │   ├── screens/            #   shared screens (home, game and level selection, match, victory, defeat),
+│   │   │                       #   no conditionals on the variant
+│   │   ├── components/         #   BoardRenderer and hex board (react-native-svg), HexLayout, pieces, buttons
+│   │   ├── viewmodel/          #   GameViewModel, GameView, Gesture, IVariantModule
+│   │   ├── variants/           #   one folder per variant: state presenter and gesture mapper
+│   │   ├── hooks/              #   bridge between the view models and React
 │   │   ├── i18n/               #   i18next setup and locales/ (es, en)
 │   │   └── theme/
-│   └── main/                   # Frameworks & drivers — composition root: variant registry and dependency wiring
+│   └── main/                   # Frameworks & drivers — composition root: VariantModule, VariantRegistry and
+│                               # dependency wiring
 ├── assets/
 │   └── levels/                 # level configuration files: hexa-fit/ (15+), hexa-sort/ (10+)
 ├── drizzle/                    # SQL migrations generated by drizzle-kit
@@ -162,5 +174,13 @@ UCAB-hexablock-game/
 └── docs/
 ```
 
-Unit tests live next to the code they test (`*.test.ts`). Adding a fifth variant means adding a folder under
-`domain/variants/` with its factory and registering it in `main/`; no other layer changes.
+Unit tests live next to the code they test (`*.test.ts`).
+
+`VariantModule` lives in `main/` because it joins pieces from both sides of the adapters ring: the
+presenter and gesture mapper from `presentation/`, the state mapper and level parser from `infrastructure/`.
+Those two folders never import each other; the screens only see the non-generic `IVariantModule`.
+
+Adding a fifth variant means adding a folder under `domain/variants/` (rules, state, factory) and one under
+`presentation/variants/` (presenter, gesture mapper), its state mapper and, if it has levels, its level parser
+in `infrastructure/`, and registering its module in `main/`. The engine, the use cases and the shared screens
+do not change.
