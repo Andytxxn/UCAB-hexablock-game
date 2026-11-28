@@ -38,3 +38,24 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 15:26:47 UTC-04:00 · `feature/driven-ports` · session `3bc996e7`
 
 > /open-pr
+
+## 2026-11-28 15:50:01 UTC-04:00 · `feature/driven-ports` · session `c68af81a`
+
+> `/start-task feature account use cases
+
+## 2026-11-28 15:51:18 UTC-04:00 · `feature/account-use-cases` · session `c68af81a`
+
+> <pasted_content id="5ec4">
+> Lee CLAUDE.md, docs/SOLUTION_FIRST_APPROACH.md (secciones 4.1, 4.2 y 4.4) y lo que ya existe en src/domain/progress, src/domain/levels y src/application/ports/out.
+>
+> Planea, sin código todavía:
+> 1. IUseCase<TIn, TOut> con un solo execute(input): Promise<TOut>, en src/application/ports/in.
+> 2. En src/application/use-cases/, cinco casos de uso que implementan IUseCase:
+>    - GetLevelsUseCase: recibe gameId y devuelve los niveles con su estado de bloqueo (el nivel 1 siempre desbloqueado; el nivel n se desbloquea si el n-1 está completado). Usa ILevelRepository y el IProgressRepository local. Aquí sí agrega recordFor(levelNumber) a PlayerProgress, con su test.
+>    - SyncProgressUseCase: recibe gameId, carga el progreso local y el remoto, los junta con merge() y guarda el resultado en ambos. Recibe dos IProgressRepository por constructor.
+>    - GetLeaderboardUseCase: gameId, nivel opcional y límite, con ILeaderboardGateway.
+>    - LoginUseCase y RegisterUseCase: usan IAuthGateway (LoginInput / RegisterInput) y guardan la sesión con IAuthSession.save().
+> 3. Fakes escritos a mano, sin librería de mocks, en tests/fakes/.
+>
+> Reglas: ningún if ni switch sobre el gameId; los puertos entran por constructor; nada en domain/engine ni en infrastructure. Tests: solo los esenciales, de 2 a 3 por caso de uso, con nombres should_..._when_.... Muéstrame el plan con las firmas y la lista de tests.
+> </pasted_content id="5ec4">

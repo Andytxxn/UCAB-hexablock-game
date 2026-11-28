@@ -39,6 +39,11 @@ export class PlayerProgress {
     return PlayerProgress.create({ gameId, highScore: 0, records: [] });
   }
 
+  /** Record of one level, or null when the player has never played it. */
+  recordFor(levelNumber: number): LevelRecord | null {
+    return this.records.find((record) => record.number === levelNumber) ?? null;
+  }
+
   merge(other: PlayerProgress): PlayerProgress {
     if (other.gameId !== this.gameId) {
       throw new ProgressMismatchError(this.gameId, other.gameId);
