@@ -23,6 +23,13 @@ import { FinalScore, Stars } from '@/domain/shared/final-score';
 import { GameStatus } from '@/domain/shared/game-status';
 import { Points, Score } from '@/domain/shared/score';
 import { TurnNumber } from '@/domain/shared/turn-number';
+import { BaseVariantFactory } from '@/domain/engine/variant-factory';
+import { GameResult } from '@/domain/progress/game-result';
+import { toGameId } from '@/domain/progress/game-id';
+import { PlayerProgress } from '@/domain/progress/player-progress';
+import { IProgressModel } from '@/domain/progress/progress-model';
+import { Seed } from '@/domain/shared/seed';
+import { UndoLimit } from '@/domain/shared/undo-limit';
 
 export type FakeCell = string;
 
@@ -93,6 +100,42 @@ export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
 
   status(state: FakeState): GameStatus {
     return state.outcome;
+  }
+}
+
+/** Keeps the best score as the high score, like the endless variants. */
+export class FakeProgressModel implements IProgressModel {
+  record(progress: PlayerProgress, result: GameResult): PlayerProgress {
+    return PlayerProgress.create({
+      gameId: progress.gameId,
+      highScore: Math.max(progress.highScore, result.finalScore.score.value),
+      records: progress.records,
+    });
+  }
+}
+
+/** The initial total is the seed, so a test can see which seed the match started from. */
+export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
+  readonly gameId = toGameId('fake-game');
+
+  constructor(readonly undoLimit: UndoLimit = UndoLimit.none) {
+    super();
+  }
+
+  createRules(): FakeRules {
+    return new FakeRules();
+  }
+
+  createScoring(): FakeScoring {
+    return new FakeScoring();
+  }
+
+  createInitialState(seed: Seed): FakeState {
+    return new FakeState(seed.value);
+  }
+
+  createProgressModel(): FakeProgressModel {
+    return new FakeProgressModel();
   }
 }
 
