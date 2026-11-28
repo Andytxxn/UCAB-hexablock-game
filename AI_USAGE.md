@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators) |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns |
 
 ## Usage Log
 
@@ -105,6 +105,23 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - A plan with signatures and 6 tests; `src/application/aspects/` (`use-case-decorator`, `logging-decorator`, `authorization-decorator`, `not-authenticated-error`, with tests), the `FakeClock`, `RecordingLogger` and `StubUseCase` fakes, `tests/integration/use-case-aspects.test.ts` and the "AOP" README section.
   - An explanation of AOP, Decorator, the SOLID principles involved, the composition order and the integration test (not committed).
 - **Team modifications:** The team fixed the scope in the prompt: two aspects (logging and authorization) as decorators over `IUseCase` with no AOP library, never logging passwords or tokens, no existing use case modified, a test wrapping `SyncProgressUseCase` with both decorators, and the README AOP section. The AI planned separate commits for failing tests; the team required every commit to hold tests with their code and a green suite. The team reviewed and accepted the AI's proposals to log only the error class name, to pass the use case name explicitly (class names are minified in production) and to put logging outermost.
+
+### Entry 006 — Domain model design with DDD tactical patterns
+
+- **Dates:** 2026-11-27 → 2026-11-28 · **Authors:** Matias Leon · **Branches / PRs:** `docs/ddd-domain-model`
+- **Task:** Settle the domain contracts so domain and application can be built in parallel, review the first-approach design, and model the domain with DDD tactical patterns before coding the engine.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
+  - 2026-11-27: which domain contracts must exist so the application layer is not blocked, and what exactly `GameId` is.
+  - 2026-11-28: clarify six points of the first approach (`validMoves`, `pause`/`snapshot`, who calls `IPieceSource`, where `MoveCommand` and `CommandHistory` live, how the variant factory works, why the application would use `HexCoord`).
+  - 2026-11-28: apply the resulting proposals except the DIP one, and apply DDD tactical patterns with no loose primitives in the domain (only inside value objects; the outer layers may use them).
+  - 2026-11-28: align the README with the `presentation/` and `infrastructure/` folders, drop the SOLID examples from the spec, create the new folders and commit on a new branch.
+- **Result obtained:**
+  - A list of the domain contracts the application consumes, a delivery order, and an explanation of `GameId` with typing options (not committed).
+  - Answers to the six points, with three issues found: `validMoves` has no consumer, stateful piece sources break rule purity and undo, and the factory interface hides shared state (not committed).
+  - [`docs/SOLUTION_FIRST_APPROACH.md`](docs/SOLUTION_FIRST_APPROACH.md) section 3.0 (value objects, entities, aggregates, domain events, domain services); `validMoves` replaced by a protected `hasAnyValidMove`; pure piece sources with a `SourceCursor` in the state; a counter-based `IRandom`; `TurnResult` as accepted/rejected; a factory that receives a `Seed`; five new open questions.
+  - README project structure with `domain/shared`, `hex`, `presentation/viewmodel`, `presentation/variants`, `infrastructure/system` and `VariantModule` in `main/`; the first-approach layout aligned with it; `docs/SPEC.md` SOLID table without examples; the new folders with `.gitkeep`.
+- **Team modifications:** The team rejected the AI's proposal to change the DIP example (`IPieceSource` used by the use cases) to match the design: it only illustrates depending on interfaces instead of concrete implementations. The team added the rule that the domain uses DDD tactical patterns and holds no loose primitives, which the AI had not proposed. The team asked to remove the statement's SOLID examples from the spec to avoid confusion and contradictions, keeping only the principles.
 
 ## Critical Evaluation
 
