@@ -51,6 +51,35 @@ main, app ────┘
   repositories, the level source, the API client, the clock and the random generator. `infrastructure/`
   implements them.
 
+Driven ports today: `IProgressRepository`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`,
+`IAuthSession`, `IClock` and `ILogger`. Every I/O operation returns a `Promise`; `IClock` and `ILogger` are
+synchronous.
+
+### Progress and sync
+
+`PlayerProgress` (`src/domain/progress/player-progress.ts`) is the aggregate root of a player's progress in
+one game; `LevelRecord` holds the best result on one level. Both are immutable and validate on creation
+(stars are integers from 0 to 3, scores are never negative).
+
+`PlayerProgress.merge(other)` is the sync conflict rule and **must stay identical to the backend's**:
+
+- `highScore`: the higher one.
+- Per level: the higher `stars`, the higher `bestScore`, and `completed` if it is true on either side.
+- A level present on one side only is kept.
+
+Every field is a maximum (or an OR), so the merge is commutative (local/remote order does not matter),
+idempotent (syncing twice changes nothing), and `PlayerProgress.empty(gameId)` is its identity. Merging
+progress of two different games throws `ProgressMismatchError`.
+
+`GameId` (`src/domain/progress/game-id.ts`) is a **branded string**, created with `toGameId()`. The domain
+only checks its format (lowercase kebab-case). Which ids exist (`hexa-lines`, `hexa-fit`, `hexa-sort`,
+`hexa-merge`) is decided by the variant modules registered in `main/`, so a fifth variant needs no domain
+change. Trade-off: there is no compile-time exhaustiveness over the ids, so the registry catches an unknown
+but well-formed id at runtime.
+
+`LevelDefinition` (`src/domain/levels/level-definition.ts`) is an interface, not the abstract class of the
+first approach: it has no behaviour, and each variant's level type extends it.
+
 ## Project structure
 
 ```
