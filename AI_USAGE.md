@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; application use cases and test fakes |
 
 ## Usage Log
 
@@ -75,6 +75,21 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - The `PlayerProgress.create` validation and its two table cases.
   - An explanation of each file (what, example, why that layer) and of the AAA parts of the commutativity test (not committed).
 - **Team modifications:** the AI proposed a single `Credentials { username, password }`; the team split it into `RegisterInput { username, email, password }` and `LoginInput { email, password }` to match the backend. The team cut the 13 proposed merge tests down to 8, dropping the associativity test and repeated cases. The team chose a branded open `GameId`, `'easy' | 'medium' | 'hard'` difficulty and an empty `PlayerProgress` on load, asked for the `create()` validations, and deferred `recordFor()` until `GetLevels` needs it.
+
+### Entry 004 — Application use cases
+
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/account-use-cases`
+- **Task:** Add the `IUseCase` input port and the use cases that do not need the game engine (levels, sync, leaderboard, login, register), generic over the game, with hand-written fakes for the ports.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+  - 2026-11-28: plan, without code, `IUseCase<TIn, TOut>`, five use cases (`GetLevels` with `recordFor()`, `SyncProgress` with two progress repositories, `GetLeaderboard`, `Login`, `Register`) and hand-written fakes, with signatures and 2–3 tests each; then implement it with TDD.
+  - 2026-11-28: define typed `InvalidCredentialsError` and `AccountAlreadyExistsError` in the auth port, throw them from the fake and assert the error type in the tests.
+  - 2026-11-28: explain each use case, its constructor-injected ports, the SOLID principle behind it, what a fake is, and the sync test with the server down, in Spanish, to defend it in class.
+- **Result obtained:**
+  - A plan with signatures and 13 tests; `PlayerProgress.recordFor()`, `src/application/ports/in/use-case.ts`, five use cases in `src/application/use-cases/` with tests, and six fakes in `tests/fakes/`.
+  - `src/application/ports/out/auth-errors.ts`, the documented error contract on `IAuthGateway`, and the updated fake and tests.
+  - An explanation of the use cases, DIP/OCP/LSP/SRP/ISP, fakes versus mocks and the sync failure test (not committed).
+- **Team modifications:** the team fixed the scope before any code: five use cases, `recordFor()` added only now, two `IProgressRepository` injected into `SyncProgress`, 2–3 essential tests per use case and fakes in `tests/fakes/`. The AI left auth failures as plain `Error` and flagged it as a team decision; the team chose typed `InvalidCredentialsError` and `AccountAlreadyExistsError` in the port, with a taken username also rejected on registration.
 
 ## Critical Evaluation
 

@@ -63,3 +63,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 16:03:43 UTC-04:00 · `feature/account-use-cases` · session `c68af81a`
 
 > Sí, define errores con tipo en el puerto: InvalidCredentialsError (login con email o contraseña incorrectos) y AccountAlreadyExistsError (registro con email o username repetido), en src/application/ports/out/. Actualiza FakeAuthGateway para lanzarlos y ajusta los tests de Login y Register para que comprueben el tipo de error. Haz el commit.
+
+## 2026-11-28 16:43:24 UTC-04:00 · `feature/account-use-cases` · session `c68af81a`
+
+> Explícame en español, como para defenderlo ante mi profesor, cada caso de uso de esta rama: qué hace, un ejemplo concreto, por qué recibe sus puertos por constructor y qué principio SOLID se ve ahí. Explícame también qué es un fake, por qué usamos fakes y no la base de datos real en estos tests, y muéstrame el test de SyncProgress cuando el servidor no responde.
+
+## 2026-11-28 16:44:25 UTC-04:00 · `feature/account-use-cases` · session `c68af81a`
+
+> /open-pr
