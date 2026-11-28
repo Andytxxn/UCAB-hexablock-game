@@ -80,6 +80,45 @@ but well-formed id at runtime.
 `LevelDefinition` (`src/domain/levels/level-definition.ts`) is an interface, not the abstract class of the
 first approach: it has no behaviour, and each variant's level type extends it.
 
+## AOP
+
+Cross-cutting concerns live in **aspects**, kept out of business code: no use case logs, measures time or
+checks the session itself. They are implemented with the **Decorator** pattern over the input port
+`IUseCase<TIn, TOut>` (`src/application/ports/in/use-case.ts`), with no AOP library.
+
+`UseCaseDecorator<TIn, TOut>` (`src/application/aspects/use-case-decorator.ts`) is the abstract base: it
+implements `IUseCase` and holds the `inner` use case it wraps. Each aspect extends it, does its work around
+`inner.execute()`, and is itself an `IUseCase`, so aspects stack.
+
+| Aspect | File | What it does |
+|---|---|---|
+| Logging and traceability | `src/application/aspects/logging-decorator.ts` | Logs the use case name, the duration (measured with `IClock`) and whether it succeeded or failed through `ILogger`, then rethrows the error. It never logs input, output or error messages, only the error's class name, so passwords and tokens cannot reach the log. |
+| Security and authorisation | `src/application/aspects/authorization-decorator.ts` | Throws `NotAuthenticatedError` and does not run the wrapped use case when `IAuthSession.current()` returns no session. |
+
+Aspects are applied where the dependencies are wired (`main/`), with logging outermost so denied calls are
+logged too:
+
+```ts
+const syncProgress: IUseCase<SyncProgressInput, void> = new LoggingDecorator(
+  new AuthorizationDecorator(new SyncProgressUseCase(local, remote), authSession),
+  'SyncProgress',
+  logger,
+  clock,
+);
+```
+
+Why this is SOLID:
+
+- **SRP**: each decorator handles one concern, and the use case keeps only its business logic.
+- **OCP**: a new aspect (cache, retries, profiling) is one new class plus one line in `main/`. No use case
+  changes.
+- **LSP**: a decorated use case is still an `IUseCase<TIn, TOut>`, so callers cannot tell it apart from the
+  undecorated one.
+- **DIP**: aspects depend on the `ILogger`, `IClock` and `IAuthSession` ports, not on concrete adapters.
+
+Because the decorators are generic over `IUseCase<TIn, TOut>` and the use cases are generic over the variant,
+one aspect applies to the four games without changes.
+
 ## Project structure
 
 ```
@@ -99,7 +138,7 @@ UCAB-hexablock-game/
 │   │   ├── ports/
 │   │   │   ├── in/             #   driving ports
 │   │   │   └── out/            #   driven ports
-│   │   └── aspects/            #   AOP: decorators/proxies (logging, caching, timing) over the use cases
+│   │   └── aspects/            #   AOP: decorators over the use cases (logging, authorization)
 │   ├── infrastructure/         # Interface adapters — driven side
 │   │   ├── persistence/        #   Drizzle schema, SQLite and in-memory repositories
 │   │   ├── levels/             #   loads level files from assets/levels and validates them with zod
