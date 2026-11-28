@@ -147,13 +147,17 @@ The elements in ENG-02 to ENG-07 are the minimum; the team may add more generic 
 | SOL-01 | All the code of the project shows the SOLID principles |
 | SOL-02 | Each principle used is documented in the README with at least one concrete example taken from the project's code, naming the class or module and justifying its use |
 
-| Principle | Meaning | Example given by the statement |
-| --- | --- | --- |
-| SRP | Each class or module has one reason to change | Board geometry (`HexGeometry`), each variant's rules (`HexaLinesRules`), rendering (`BoardRenderer`) and persistence (`ProgressRepository`) are separate |
-| OCP | Open to extension, closed to modification | A new variant is added by implementing `IGameRules`, without changing `GameEngine` or the existing screens |
-| LSP | Any implementation can replace its abstraction without changing the program's behaviour | `HexaSortRules` and `HexaMergeRules` are interchangeable wherever `IGameRules` is expected. **The engine has no conditionals on the variant type** |
-| ISP | No class depends on methods it does not use | `IUndoable`, `ITimed` and `IRandomSeeded` are separate interfaces. Hexa Lines does not implement `IUndoable` |
-| DIP | High-level and low-level modules both depend on abstractions | Use cases depend on `IProgressRepository` and `IPieceSource`, not on a concrete database or random generator |
+| Principle | Meaning |
+| --- | --- |
+| SRP | Each class or module has one reason to change |
+| OCP | Open to extension, closed to modification |
+| LSP | Any implementation can replace its abstraction without changing the program's behaviour |
+| ISP | No class depends on methods it does not use |
+| DIP | High-level and low-level modules both depend on abstractions |
+
+The statement illustrates each principle with an example. Those examples are left out on purpose, so that
+they are not read as design decisions: the project's own examples, taken from its code, go in the README
+(SOL-02).
 
 ## 5. Design patterns (§3.3)
 

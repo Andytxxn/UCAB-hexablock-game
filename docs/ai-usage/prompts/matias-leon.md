@@ -43,3 +43,41 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 15:46:04 UTC-04:00 · `docs/project-spec` · session `b06e3425` (added by hand: session started outside the repository)
 
 > quiero que generes dos archivos spec.md y los coloques en la carpeta docs de cada proyecto. la idea es que a partir del enunciado, se tengan todas las especificaciones de las funcionalidades, AOP, SOLID, tipos genericos, testy el resto de detalles del proyecto. ademas de actualizar el claude para que pueda consultare indexar ese archivo. La idea es que los agentes tengan contexto completo de lo que se debe hacer. incluye toda la informacion necesaria y abre un pr en cada repo con ese archivo incluidp
+
+## 2026-11-27 11:53:41 UTC-04:00 · `chore/scaffold-expo-app` · session `191657f9`
+
+> ME toco desarrollar la capa de dominio, que tipo de interfaces o contratos tengo que definir para que la persona que se encargue de la capa de appliction no se vea bloqueada por mi y que ambos podamos trabajar en paralelo?
+
+## 2026-11-27 11:57:37 UTC-04:00 · `chore/scaffold-expo-app` · session `191657f9`
+
+> exactamente que es gameid?
+
+## 2026-11-28 17:22:50 UTC-04:00 · `develop` · session `191657f9`
+
+> aclara estas preguntas sobre el solution firs approach:
+> 1. por que es necesario validMoves en GameRules? no puede hacerse por puro calculo en lugar de atributo
+> 2. por que game engine necesita pause, resume, sanapshot?
+> 3. Donde vive y quien llama a IPieceSource
+> 4.MoveCommand e HistoryCommando donde viven y quienes los llaman?
+> 5. Como funciona exactamente VariantFactory?
+> 6.Por que application utiliza Hexcord?
+
+## 2026-11-28 17:35:01 UTC-04:00 · `develop` · session `191657f9`
+
+> actualiza el solution first approach con esas propuestas menos la del ejemplo de DIP, ya que eso era algo para reflejar que se depende de interfaces y no de implementaciones concretas. ademas, limita el uso de primitivos y actualiza el solution first aproach con eso, se deben aplicar patron tacticos de DDD (value objects, entidades, agregados, eventos de dominio y servicios de dominio) por ello no pueden existir en la capa de dominio primitivos sueltos, solo primitivos dentro de los value objects con sus invariantes, en la capa de aplicacion e infraestructura y presentacion si se pueden usar primitivos.
+
+## 2026-11-28 18:18:40 UTC-04:00 · `develop` · session `191657f9`
+
+> actualiza el readme para que coincida con la estructura de carpetas de presentation e infraestructure, quita del specs los ejemplos de SOLID para que no haya confusion ni contradicciones, que solo se dejen los principos solid pero sin sus ejemplos
+
+## 2026-11-28 18:22:52 UTC-04:00 · `develop` · session `191657f9`
+
+> crea las carpetas con .gitkeep y haz commit en una rama nueva
+
+## 2026-11-28 18:26:53 UTC-04:00 · `docs/ddd-domain-model` · session `191657f9`
+
+> explicame los cambios que han realizado mis companieros hoy, sobre que han trabajado?
+
+## 2026-11-28 18:31:36 UTC-04:00 · `docs/ddd-domain-model` · session `191657f9`
+
+> /open-pr
