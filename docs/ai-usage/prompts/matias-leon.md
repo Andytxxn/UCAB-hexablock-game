@@ -81,3 +81,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 18:31:36 UTC-04:00 · `docs/ddd-domain-model` · session `191657f9`
 
 > /open-pr
+
+## 2026-11-28 18:40:54 UTC-04:00 · `docs/ddd-domain-model` · session `191657f9`
+
+> De acuerdo con el solution first approach, empieza a desarrollar aplicando TDD y DDD tacticos el motor generico de domain, no entres en detalle con IGameRules ya que la idea en este momento es enfocarnos en desarrollar lo necesario para no bloquear el trabajo de Isabela.
