@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators) |
 
 ## Usage Log
 
@@ -92,6 +92,19 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - `src/application/ports/out/auth-errors.ts`, the documented error contract on `IAuthGateway`, and the updated fake and tests.
   - An explanation of the use cases, DIP/OCP/LSP/SRP/ISP, fakes versus mocks and the sync failure test (not committed).
 - **Team modifications:** the team fixed the scope before any code: five use cases, `recordFor()` added only now, two `IProgressRepository` injected into `SyncProgress`, 2–3 essential tests per use case and fakes in `tests/fakes/`. The AI left auth failures as plain `Error` and flagged it as a team decision; the team chose typed `InvalidCredentialsError` and `AccountAlreadyExistsError` in the port, with a taken username also rejected on registration.
+
+### Entry 005 — AOP aspects over the use cases
+
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/use-case-aspects`
+- **Task:** Separate cross-cutting concerns from business code (SPEC AOP-01 to AOP-05) with decorators over the generic `IUseCase`, without an AOP library.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+  - 2026-11-28: plan, without code, `UseCaseDecorator`, a `LoggingDecorator` (name, duration with `IClock`, outcome, rethrow, no passwords or tokens) and an `AuthorizationDecorator` (`NotAuthenticatedError` without a session), with a test wrapping `SyncProgressUseCase` with both and the README AOP section; then implement it with TDD and only green commits.
+  - 2026-11-28: explain AOP, the Decorator pattern and OCP/SRP/DIP, both decorators with an example, why logging goes outermost and what the combined test proves, in Spanish, to defend it in class.
+- **Result obtained:**
+  - A plan with signatures and 6 tests; `src/application/aspects/` (`use-case-decorator`, `logging-decorator`, `authorization-decorator`, `not-authenticated-error`, with tests), the `FakeClock`, `RecordingLogger` and `StubUseCase` fakes, `tests/integration/use-case-aspects.test.ts` and the "AOP" README section.
+  - An explanation of AOP, Decorator, the SOLID principles involved, the composition order and the integration test (not committed).
+- **Team modifications:** The team fixed the scope in the prompt: two aspects (logging and authorization) as decorators over `IUseCase` with no AOP library, never logging passwords or tokens, no existing use case modified, a test wrapping `SyncProgressUseCase` with both decorators, and the README AOP section. The AI planned separate commits for failing tests; the team required every commit to hold tests with their code and a green suite. The team reviewed and accepted the AI's proposals to log only the error class name, to pass the use case name explicitly (class names are minified in production) and to put logging outermost.
 
 ## Critical Evaluation
 

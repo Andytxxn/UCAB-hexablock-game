@@ -89,3 +89,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > 3. AuthorizationDecorator: si IAuthSession.current() no devuelve sesión, lanza un NotAuthenticatedError y no ejecuta el caso de uso envuelto.
 > Ningún caso de uso existente se modifica. Incluye un test que envuelva SyncProgressUseCase con los dos decoradores a la vez, y la sección AOP del README (AOP-04). Tests: solo los esenciales, con nombres should_..._when_.... Cita los ids de requisito en el plan. Muéstrame el plan con las firmas y la lista de tests.
 > </pasted_content id="f5ff">
+
+## 2026-11-28 17:19:18 UTC-04:00 · `feature/use-case-aspects` · session `43963bf3`
+
+> Explícame en español, como para defenderlo ante mi profesor: qué es AOP, qué es el patrón Decorator y por qué cumple OCP, SRP y DIP, cómo funcionan LoggingDecorator y AuthorizationDecorator con un ejemplo, por qué el logging va por fuera, y qué demuestra el test de SyncProgress envuelto con los dos decoradores.
+
+## 2026-11-28 17:21:25 UTC-04:00 · `feature/use-case-aspects` · session `43963bf3`
+
+> /open-pr
