@@ -4,3 +4,10 @@ export class InvalidGameIdError extends Error {
     this.name = 'InvalidGameIdError';
   }
 }
+
+export class InvalidProgressError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidProgressError';
+  }
+}
