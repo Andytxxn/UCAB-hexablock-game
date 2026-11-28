@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-game — HexaBlock Suite mobile client (generic engine + four variants)
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-28
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports |
 
 ## Usage Log
 
@@ -58,6 +58,23 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - Expo SDK 58 app with expo-router and the stack dependencies, the `src/` ring folders, `tests/architecture/dependency-rule.test.ts`, and the "Architecture" and "Project structure" sections of the README.
   - `.prettierrc.json`, `.prettierignore`, Prettier wired into ESLint, `format` scripts and VS Code format-on-save settings.
 - **Team modifications:** the AI proposed a single `application/ports/` folder; the team split it into `ports/in/` (driving ports) and `ports/out/` (driven ports).
+
+### Entry 003 — Progress domain and driven ports
+
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/driven-ports`
+- **Task:** Model player progress with the sync merge rule shared with the backend, a minimal level definition, and the driven ports the use cases need (progress, levels, leaderboard, auth, clock, logger).
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+  - 2026-11-28: plan, without code, `GameId`, `LevelRecord` and `PlayerProgress.merge()` (same rule as the backend), a minimal `LevelDefinition` and seven driven ports, with interface signatures and the list of merge tests.
+  - 2026-11-28: split the auth inputs into register and login, trim the tests to the essential ones, then implement the plan with TDD.
+  - 2026-11-28: add the negative high score and duplicate level cases to `PlayerProgress.create`, test first; leave `recordFor()` for later.
+  - 2026-11-28: explain every file of the branch and one merge test, in Spanish, to defend it in class.
+- **Result obtained:**
+  - A plan with signatures and test list; three design questions put to the team (`GameId` model, difficulty type, empty load).
+  - `src/domain/progress/` (`game-id`, `level-record`, `player-progress`, `progress-errors`, with tests), `src/domain/levels/level-definition.ts`, seven ports in `src/application/ports/out/`, and the "Progress and sync" README section.
+  - The `PlayerProgress.create` validation and its two table cases.
+  - An explanation of each file (what, example, why that layer) and of the AAA parts of the commutativity test (not committed).
+- **Team modifications:** the AI proposed a single `Credentials { username, password }`; the team split it into `RegisterInput { username, email, password }` and `LoginInput { email, password }` to match the backend. The team cut the 13 proposed merge tests down to 8, dropping the associativity test and repeated cases. The team chose a branded open `GameId`, `'easy' | 'medium' | 'hard'` difficulty and an empty `PlayerProgress` on load, asked for the `create()` validations, and deferred `recordFor()` until `GetLevels` needs it.
 
 ## Critical Evaluation
 
