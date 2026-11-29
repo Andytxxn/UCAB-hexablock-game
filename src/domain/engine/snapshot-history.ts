@@ -1,0 +1,51 @@
+import { UndoLimit } from '../shared/undo-limit';
+import { Snapshot } from './snapshot';
+
+/** One accepted move, as the match looked before and after it. */
+interface MoveRecord<TState> {
+  readonly before: Snapshot<TState>;
+  readonly after: Snapshot<TState>;
+}
+
+/**
+ * Memento caretaker, internal to GameEngine: the snapshots of the moves that can still be undone or redone,
+ * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge, none in Lines and Sort).
+ * It never looks inside a snapshot; only the engine restores them.
+ */
+export class SnapshotHistory<TState> {
+  private done: readonly MoveRecord<TState>[] = [];
+  private undone: MoveRecord<TState>[] = [];
+
+  constructor(private readonly limit: UndoLimit) {}
+
+  /** A new move forgets whatever could be redone. */
+  record(before: Snapshot<TState>, after: Snapshot<TState>): void {
+    this.done = this.limit.keepLatest([...this.done, { before, after }]);
+    this.undone = [];
+  }
+
+  /** The snapshot to go back to, or null when there is nothing to undo. */
+  undo(): Snapshot<TState> | null {
+    const last = this.done.at(-1);
+    if (!last) return null;
+    this.done = this.done.slice(0, -1);
+    this.undone.push(last);
+    return last.before;
+  }
+
+  /** The snapshot to go forward to, or null when there is nothing to redo. */
+  redo(): Snapshot<TState> | null {
+    const next = this.undone.pop();
+    if (!next) return null;
+    this.done = [...this.done, next];
+    return next.after;
+  }
+
+  canUndo(): boolean {
+    return this.done.length > 0;
+  }
+
+  canRedo(): boolean {
+    return this.undone.length > 0;
+  }
+}

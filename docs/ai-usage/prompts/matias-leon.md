@@ -113,3 +113,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 20:51:35 UTC-04:00 · `feature/generic-engine` · session `191657f9`
 
 > aplica la opción A en este PR, documenta el coste en ISP, ademas en AI USAGE registra esto como falla de la IA, para futuras ocasiones, revisa que en lo implementaod solo exista una forma de hacer las cosas.
+
+## 2026-11-28 21:07:21 UTC-04:00 · `refactor/engine-single-entry-point` · session `191657f9`
+
+> cual es la diferencia entre targetcommand y movecommando, no entiendo targetcommand y me parece enredado
+
+## 2026-11-28 21:12:31 UTC-04:00 · `refactor/engine-single-entry-point` · session `191657f9`
+
+> aplica memento en el pr 13, tambien la regla que te di antes de que solo exista una forma de hacer las cosas suavizala un poco, con cualquier correcion que te doy tiendes a ser muy rigido.

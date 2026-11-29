@@ -2,11 +2,11 @@ import { relative, sep } from 'node:path';
 
 import { SourceFile, SRC_DIR } from './dependency-rule';
 
-// The match aggregate has one way in: IGameVariantFactory.createEngine builds it, GameEngine plays,
-// undoes and redoes. TypeScript has no package-private, so this test keeps the rest of the code out.
+// A match is built by IGameVariantFactory.createEngine and changed through GameEngine (play, undo,
+// redo). TypeScript has no package-private, so this test keeps the rest of the code off the internals.
 const ENGINE_MODULE = ['domain', 'engine'].join(sep);
 const NEW_ENGINE = /new\s+GameEngine\s*[<(]/;
-const INTERNAL_IMPORT = /from\s+['"][^'"]*engine\/(command-history|move-command)['"]/;
+const INTERNAL_IMPORT = /from\s+['"][^'"]*engine\/snapshot-history['"]/;
 
 export function findEngineBypasses(files: SourceFile[]): string[] {
   return files

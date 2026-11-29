@@ -3,24 +3,26 @@ import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
 import { Score } from '../shared/score';
 import { UndoLimit } from '../shared/undo-limit';
-import { CommandHistory } from './command-history';
 import { GameLost, GameWon } from './game-event';
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
 import { GameState } from './game-state';
 import { ILifecycleState, lifecycleFor } from './lifecycle';
 import { IMove } from './move';
-import { CommandTarget, MoveCommand } from './move-command';
 import { IScoringPolicy } from './scoring-policy';
 import { Snapshot } from './snapshot';
+import { SnapshotHistory } from './snapshot-history';
 import { AcceptedTurn, TurnResult } from './turn-result';
 import { IUndoable } from './undoable';
 
 /**
- * Root of the match aggregate: the current state, the score, the lifecycle and the undo history. They
- * only change through this class, and each has one way in: `submitMove` plays a move, `undo` and `redo`
- * walk the history, `pause` and `resume` move the lifecycle. It knows no variant: what a move does comes
- * from the rules (Strategy) and how it scores from the scoring policy (Strategy).
+ * Root of the match aggregate: the current state, the score, the lifecycle and the undo history change
+ * only through this class: `submitMove` plays a move, `undo` and `redo` walk the history, `pause` and
+ * `resume` move the lifecycle. It knows no variant: what a move does comes from the rules (Strategy) and
+ * how it scores from the scoring policy (Strategy).
+ *
+ * Undo is a Memento: the engine is the originator that takes and restores snapshots of itself, and
+ * SnapshotHistory is the caretaker that keeps them without looking inside.
  *
  * Every engine implements IUndoable, also in the variants without undo (Lines, Sort): there `canUndo()`
  * is always false and `undo()` does nothing. That ISP cost is documented in the README.
@@ -34,13 +36,7 @@ export class GameEngine<
   private points = Score.of(0);
   /** The only record of where the match is: the status is derived from it. */
   private lifecycle: ILifecycleState;
-  private readonly history: CommandHistory<TMove, TState>;
-  /** Handed to the move commands only, so snapshots are never restored from outside. */
-  private readonly target: CommandTarget<TMove, TState> = {
-    play: (move) => this.play(move),
-    snapshot: () => new Snapshot(this.current, this.points),
-    restore: (snapshot) => this.restore(snapshot),
-  };
+  private readonly history: SnapshotHistory<TState>;
 
   constructor(
     initial: TState,
@@ -51,7 +47,7 @@ export class GameEngine<
   ) {
     this.current = initial;
     this.lifecycle = lifecycleFor(rules.status(initial));
-    this.history = new CommandHistory(undoLimit);
+    this.history = new SnapshotHistory(undoLimit);
   }
 
   get state(): TState {
@@ -66,9 +62,15 @@ export class GameEngine<
     return this.lifecycle.status;
   }
 
-  /** The only way to play a move. Accepted moves are recorded for undo when the variant allows it. */
+  /** Plays a move. Accepted moves are recorded for undo when the variant allows it. */
   submitMove(move: TMove): TurnResult<TState> {
-    return this.history.run(new MoveCommand(move, this.target));
+    const before = this.snapshot();
+    const result = this.lifecycle.submit(() => this.rules.playTurn(this.current, move));
+    if (result instanceof AcceptedTurn) {
+      this.accept(result);
+      this.history.record(before, this.snapshot());
+    }
+    return result;
   }
 
   /** Only blocks moves: the clock lives outside the domain. */
@@ -81,11 +83,13 @@ export class GameEngine<
   }
 
   undo(): void {
-    this.history.undo();
+    const snapshot = this.history.undo();
+    if (snapshot) this.restore(snapshot);
   }
 
   redo(): void {
-    this.history.redo();
+    const snapshot = this.history.redo();
+    if (snapshot) this.restore(snapshot);
   }
 
   canUndo(): boolean {
@@ -100,12 +104,9 @@ export class GameEngine<
     return this.scoring.finalScore(this.current, this.points, elapsed);
   }
 
-  private play(move: TMove): TurnResult<TState> {
-    const result = this.lifecycle.submit(() => this.rules.playTurn(this.current, move));
-    if (result instanceof AcceptedTurn) {
-      this.accept(result);
-    }
-    return result;
+  /** The state and the score: the score is not part of the state. */
+  private snapshot(): Snapshot<TState> {
+    return new Snapshot(this.current, this.points);
   }
 
   /** Recomputes the lifecycle from the restored state, so undoing a winning move resumes the match. */

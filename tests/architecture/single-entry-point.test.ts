@@ -25,7 +25,7 @@ describe('single entry point to a match', () => {
     expect(bypasses).toHaveLength(1);
   });
 
-  it.each(['command-history', 'move-command'])(
+  it.each(['snapshot-history'])(
     'should_report_a_bypass_when_the_internal_%s_is_imported_outside_the_engine_module',
     (internal) => {
       // Arrange
@@ -49,7 +49,7 @@ describe('single entry point to a match', () => {
     const files = [
       file(
         'domain/engine/variant-factory.ts',
-        "import { CommandHistory } from './command-history';\nreturn new GameEngine(a, b, c, d, e);",
+        "import { SnapshotHistory } from './snapshot-history';\nreturn new GameEngine(a, b, c, d, e);",
       ),
     ];
 
