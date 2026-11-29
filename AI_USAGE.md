@@ -125,7 +125,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 007 — Generic engine
 
-- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Matias Leon · **Branches / PRs:** `feature/generic-engine`
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Matias Leon · **Branches / PRs:** `feature/generic-engine` (#12), `refactor/engine-single-entry-point`
 - **Task:** Build, with TDD and DDD tactical patterns, the part of the generic engine the application layer needs (start a match, play a move, undo and redo, save progress), so the use cases can be written in parallel.
 - **Tool:** Claude Code — Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
