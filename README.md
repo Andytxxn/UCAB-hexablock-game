@@ -88,12 +88,12 @@ types and plugs in its rules, scoring and factory.
 
 | Piece | File | Pattern / role |
 |---|---|---|
-| `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score and lifecycle change together, only through `submitMove` and `restore` |
+| `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score, lifecycle and undo history. **One way in for each action**: `submitMove` plays, `undo`/`redo` walk the history, `pause`/`resume` move the lifecycle. Snapshots are private |
 | `IGameRules`, `IScoringPolicy` | `game-rules.ts`, `scoring-policy.ts` | **Strategy**: what a move does, and how it scores |
 | `ILifecycleState` (playing, paused, victory, game over) | `lifecycle.ts` | **State**: the engine's only record of where the match is. Each state exposes its `GameStatus` (a paused match is still `playing`); a paused or finished match rejects moves with `RejectionReason.notPlaying` |
-| `MoveCommand`, `CommandHistory`, `IUndoable` | `move-command.ts`, `command-history.ts`, `undoable.ts` | **Command**: undo restores the snapshot before the move, redo the one after, bounded by the variant's `UndoLimit` |
+| `MoveCommand`, `CommandHistory` (internal), `IUndoable` | `move-command.ts`, `command-history.ts`, `undoable.ts` | **Command**, inside the engine: every `submitMove` runs as a command; undo restores the snapshot before it, redo the one after, bounded by the variant's `UndoLimit`. `GameEngine` implements `IUndoable` |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
-| `IGameVariantFactory`, `BaseVariantFactory.createEngine` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the engine |
+| `IGameVariantFactory`, `BaseVariantFactory.createEngine` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the engine. Its public face is `gameId`, `createEngine` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so an engine cannot be assembled by hand |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 
 A move returns a `TurnResult`: an `AcceptedTurn` (new state, events in order, status) or a `RejectedTurn`
@@ -106,9 +106,14 @@ converts its primitives at the edge, for example `Seed.of(n)` or `ElapsedTime.of
 
 **Bounded generics.**
 
-- `TMove extends IMove`: the engine only accepts moves, and `MoveCommand` can hold any variant's move.
-- `TState extends GameState<TCell>`: the engine, the snapshots and the commands need a board and `copy()`.
+- `TMove extends IMove`: the engine only accepts moves.
+- `TState extends GameState<TCell>`: every state has a board and a turn count, and the rules can `copy()` it.
+- `MoveCommand<TMove, TState>` and `CommandHistory<TMove, TState>` are unbounded: they only store moves and snapshots.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
+
+**One way to do each thing.** The application starts a match only with `factory.createEngine(seed, bus, level?)` and changes it only through the engine. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or imports `MoveCommand` or `CommandHistory`, since TypeScript has no package-private members.
+
+**ISP cost.** Every engine implements `IUndoable`, also in Hexa Lines and Hexa Sort, which have no undo: there `canUndo()` is always `false` and `undo()` and `redo()` do nothing. The alternative, an undoable engine only for Fit and Merge, would bring back two ways to play a move or a type check on the variant in the use cases. The cost is four methods that do nothing in two variants; the gain is one way to play and one undo use case for the four games. The screen disables the button with `canUndo()`.
 
 **Testing with the engine.** `tests/fakes/fake-variant.ts` is a complete fake variant (rules, scoring,
 progress model and `FakeVariantFactory`) with a one-cell board and a running total. The engine is tested
