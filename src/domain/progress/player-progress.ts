@@ -2,6 +2,7 @@ import { LevelNumber } from '../levels/level-number';
 import { GameId } from '../shared/game-id';
 import { Score } from '../shared/score';
 import { LevelRecord } from './level-record';
+import { LevelState } from './level-state';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
 export interface PlayerProgressProps {
@@ -43,6 +44,21 @@ export class PlayerProgress {
   /** Record of one level, or null when the player has never played it. */
   recordFor(level: LevelNumber): LevelRecord | null {
     return this.records.find((record) => record.number.equals(level)) ?? null;
+  }
+
+  /**
+   * Levels unlock in order: a played level keeps its own state, the first level is always open, and
+   * any other opens once the one before it is completed.
+   */
+  stateOf(level: LevelNumber): LevelState {
+    const record = this.recordFor(level);
+    if (record) {
+      return record.state;
+    }
+    if (level.isFirst() || this.recordFor(level.previous())?.state === LevelState.completed) {
+      return LevelState.unlocked;
+    }
+    return LevelState.locked;
   }
 
   merge(other: PlayerProgress): PlayerProgress {

@@ -167,3 +167,49 @@ describe('PlayerProgress.recordFor', () => {
     expect(record).toBeNull();
   });
 });
+
+describe('PlayerProgress.stateOf', () => {
+  it('should_unlock_first_level_when_player_has_no_progress', () => {
+    // Arrange
+    const empty = PlayerProgress.empty(LINES);
+
+    // Act
+    const state = empty.stateOf(LevelNumber.of(1));
+
+    // Assert
+    expect(state).toBe(LevelState.unlocked);
+  });
+
+  it('should_unlock_next_level_when_previous_level_is_completed', () => {
+    // Arrange
+    const played = progress(0, level(1, 2, 300, completed));
+
+    // Act
+    const state = played.stateOf(LevelNumber.of(2));
+
+    // Assert
+    expect(state).toBe(LevelState.unlocked);
+  });
+
+  it('should_keep_next_level_locked_when_previous_level_is_played_but_not_completed', () => {
+    // Arrange
+    const played = progress(0, level(1, 0, 50));
+
+    // Act
+    const state = played.stateOf(LevelNumber.of(2));
+
+    // Assert
+    expect(state).toBe(LevelState.locked);
+  });
+
+  it('should_return_the_record_state_when_level_has_been_played', () => {
+    // Arrange
+    const played = progress(0, level(1, 3, 900, completed));
+
+    // Act
+    const state = played.stateOf(LevelNumber.of(1));
+
+    // Assert
+    expect(state).toBe(LevelState.completed);
+  });
+});

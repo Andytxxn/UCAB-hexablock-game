@@ -2,10 +2,8 @@ import { IUseCase } from '@/application/ports/in/use-case';
 import { ILevelRepository } from '@/application/ports/out/level-repository';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { GameId } from '@/domain/shared/game-id';
-import { LevelNumber } from '@/domain/levels/level-number';
 import { LevelState } from '@/domain/progress/level-state';
-import { PlayerProgress } from '@/domain/progress/player-progress';
+import { GameId } from '@/domain/shared/game-id';
 
 export interface GetLevelsInput {
   readonly gameId: GameId;
@@ -13,10 +11,10 @@ export interface GetLevelsInput {
 
 export interface LevelWithState {
   readonly level: LevelDefinition;
-  readonly unlocked: boolean;
+  readonly state: LevelState;
 }
 
-/** Levels of any game with their lock state, read from the local progress. */
+/** Levels of any game with their state, read from the local progress, which owns the unlock rule. */
 export class GetLevelsUseCase implements IUseCase<GetLevelsInput, readonly LevelWithState[]> {
   constructor(
     private readonly levels: ILevelRepository,
@@ -28,12 +26,6 @@ export class GetLevelsUseCase implements IUseCase<GetLevelsInput, readonly Level
       this.levels.findAll(gameId),
       this.progress.load(gameId),
     ]);
-    return levels.map((level) => ({ level, unlocked: isUnlocked(level, progress) }));
+    return levels.map((level) => ({ level, state: progress.stateOf(level.number) }));
   }
-}
-
-/** Level 1 is always open; level n opens once level n - 1 is completed. */
-function isUnlocked(level: LevelDefinition, progress: PlayerProgress): boolean {
-  const n = level.number.value;
-  return n === 1 || progress.recordFor(LevelNumber.of(n - 1))?.state === LevelState.completed;
 }

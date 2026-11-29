@@ -11,6 +11,15 @@ export class LevelNumber {
     return new LevelNumber(value);
   }
 
+  isFirst(): boolean {
+    return this.value === 1;
+  }
+
+  /** The level before this one. Throws on the first level, which has none. */
+  previous(): LevelNumber {
+    return LevelNumber.of(this.value - 1);
+  }
+
   equals(other: LevelNumber): boolean {
     return this.value === other.value;
   }
