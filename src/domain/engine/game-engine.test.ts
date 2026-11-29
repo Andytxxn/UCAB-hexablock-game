@@ -98,6 +98,29 @@ describe('GameEngine', () => {
     expect(engine.score.value).toBe(0);
   });
 
+  it('should_still_report_playing_when_paused', () => {
+    // Arrange
+    const { engine } = newEngine();
+
+    // Act
+    engine.pause();
+
+    // Assert
+    expect(engine.status).toBe(GameStatus.playing);
+  });
+
+  it('should_keep_the_outcome_when_paused_after_the_end', () => {
+    // Arrange
+    const { engine } = newEngine();
+    engine.submitMove(FakeMove.losing());
+
+    // Act
+    engine.pause();
+
+    // Assert
+    expect(engine.status).toBe(GameStatus.lost);
+  });
+
   it('should_accept_moves_again_when_resumed', () => {
     // Arrange
     const { engine } = newEngine();

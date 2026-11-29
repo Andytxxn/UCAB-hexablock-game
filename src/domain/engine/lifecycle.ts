@@ -3,9 +3,11 @@ import { RejectedTurn, RejectionReason, TurnResult } from './turn-result';
 
 /**
  * State pattern: what the match does with a move, a pause or a resume depends on where it is in its life.
- * Menus and animations are not domain states (see SOLUTION_FIRST_APPROACH 3.4).
+ * It is the engine's only record of where the match is; `status` is how the rules would describe it, so a
+ * paused match is still `playing`. Menus and animations are not domain states (SOLUTION_FIRST_APPROACH 3.4).
  */
 export interface ILifecycleState {
+  readonly status: GameStatus;
   submit<TState>(play: () => TurnResult<TState>): TurnResult<TState>;
   pause(): ILifecycleState;
   resume(): ILifecycleState;
@@ -14,6 +16,8 @@ export interface ILifecycleState {
 const notPlaying = new RejectedTurn(RejectionReason.notPlaying);
 
 class PlayingState implements ILifecycleState {
+  readonly status = GameStatus.playing;
+
   submit<TState>(play: () => TurnResult<TState>): TurnResult<TState> {
     return play();
   }
@@ -28,6 +32,8 @@ class PlayingState implements ILifecycleState {
 }
 
 class PausedState implements ILifecycleState {
+  readonly status = GameStatus.playing;
+
   submit<TState>(): TurnResult<TState> {
     return notPlaying;
   }
@@ -41,8 +47,10 @@ class PausedState implements ILifecycleState {
   }
 }
 
-/** Victory and game over behave the same: the status tells them apart. */
+/** Victory and game over reject everything alike; they only differ in their status. */
 class FinishedState implements ILifecycleState {
+  constructor(readonly status: GameStatus) {}
+
   submit<TState>(): TurnResult<TState> {
     return notPlaying;
   }
@@ -58,8 +66,12 @@ class FinishedState implements ILifecycleState {
 
 const playingState = new PlayingState();
 const pausedState = new PausedState();
-const finishedState = new FinishedState();
+const victoryState = new FinishedState(GameStatus.won);
+const gameOverState = new FinishedState(GameStatus.lost);
 
+/** The lifecycle a match is in when the rules report this status. */
 export function lifecycleFor(status: GameStatus): ILifecycleState {
-  return status.isOver() ? finishedState : playingState;
+  if (status === GameStatus.won) return victoryState;
+  if (status === GameStatus.lost) return gameOverState;
+  return playingState;
 }

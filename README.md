@@ -90,7 +90,7 @@ types and plugs in its rules, scoring and factory.
 |---|---|---|
 | `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score and lifecycle change together, only through `submitMove` and `restore` |
 | `IGameRules`, `IScoringPolicy` | `game-rules.ts`, `scoring-policy.ts` | **Strategy**: what a move does, and how it scores |
-| `ILifecycleState` (playing, paused, finished) | `lifecycle.ts` | **State**: a paused or finished match rejects moves with `RejectionReason.notPlaying` |
+| `ILifecycleState` (playing, paused, victory, game over) | `lifecycle.ts` | **State**: the engine's only record of where the match is. Each state exposes its `GameStatus` (a paused match is still `playing`); a paused or finished match rejects moves with `RejectionReason.notPlaying` |
 | `MoveCommand`, `CommandHistory`, `IUndoable` | `move-command.ts`, `command-history.ts`, `undoable.ts` | **Command**: undo restores the snapshot before the move, redo the one after, bounded by the variant's `UndoLimit` |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
 | `IGameVariantFactory`, `BaseVariantFactory.createEngine` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the engine |

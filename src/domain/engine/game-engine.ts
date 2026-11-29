@@ -20,7 +20,7 @@ import { AcceptedTurn, TurnResult } from './turn-result';
 export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>> {
   private current: TState;
   private points: Score = Score.zero;
-  private currentStatus: GameStatus;
+  /** The only record of where the match is: the status is derived from it. */
   private lifecycle: ILifecycleState;
 
   constructor(
@@ -30,8 +30,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     private readonly bus: GameEventBus,
   ) {
     this.current = initial;
-    this.currentStatus = rules.status(initial);
-    this.lifecycle = lifecycleFor(this.currentStatus);
+    this.lifecycle = lifecycleFor(rules.status(initial));
   }
 
   get state(): TState {
@@ -43,7 +42,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   }
 
   get status(): GameStatus {
-    return this.currentStatus;
+    return this.lifecycle.status;
   }
 
   submitMove(move: TMove): TurnResult<TState> {
@@ -71,8 +70,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   restore(snapshot: Snapshot<TState>): void {
     this.current = snapshot.state;
     this.points = snapshot.score;
-    this.currentStatus = this.rules.status(snapshot.state);
-    this.lifecycle = lifecycleFor(this.currentStatus);
+    this.lifecycle = lifecycleFor(this.rules.status(snapshot.state));
   }
 
   finalScore(elapsed: ElapsedTime): FinalScore {
@@ -82,7 +80,6 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   private accept(turn: AcceptedTurn<TState>): void {
     this.points = this.points.add(this.scoring.points(this.current, turn.newState, turn.events));
     this.current = turn.newState;
-    this.currentStatus = turn.status;
     this.lifecycle = lifecycleFor(turn.status);
     turn.events.forEach((event) => this.bus.publish(event));
     if (turn.status === GameStatus.won) {
