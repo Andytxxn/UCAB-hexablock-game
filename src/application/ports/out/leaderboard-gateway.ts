@@ -1,3 +1,4 @@
+import { LevelNumber } from '@/domain/levels/level-number';
 import { GameId } from '@/domain/shared/game-id';
 
 export interface LeaderboardEntry {
@@ -8,7 +9,7 @@ export interface LeaderboardEntry {
 
 export interface LeaderboardQuery {
   /** Ranking of one level; omitted for the game-wide ranking. */
-  readonly level?: number;
+  readonly level?: LevelNumber;
   readonly limit: number;
 }
 
