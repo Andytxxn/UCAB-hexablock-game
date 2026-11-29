@@ -127,7 +127,7 @@ operations that return a new instance (`score.add(points)`). No setters.
 | `FinalScore` | `Score` + optional `Stars` | — | engine, progress |
 | `GameStatus` | closed set | playing · won · lost | rules, engine |
 | `RejectionReason` | closed set | not-playing · invalid-move | `RejectedTurn` |
-| `UndoLimit` | none · `n` · unlimited | `n` ≥ 1 | factory, `CommandHistory` |
+| `UndoLimit` | none · `n` · unlimited | `n` ≥ 1 | factory, `SnapshotHistory` |
 | `Seed` | integer | unsigned 32-bit | factory, `SortLevel` |
 | `SourceCursor` | `Seed` + draw index | index ≥ 0; `next()` returns the following cursor | states, `IPieceSource`, `IRandom` |
 | `NonEmptyList<T>` | list | at least one item | `IRandom.choose`, `FitLevel` |
@@ -242,12 +242,12 @@ class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>> im
   - state: TState
   - score: Score
   - lifecycle: ILifecycleState            // the only record of where the match is; status derives from it
-  - history: CommandHistory<TMove, TState>
+  - history: SnapshotHistory<TState>
   - rules: IGameRules<TCell, TMove, TState>
   - scoring: IScoringPolicy<TState>
   - bus: GameEventBus
 
-  + submitMove(m: TMove): TurnResult<TState>   // the only way to play; recorded when the variant allows undo
+  + submitMove(m: TMove): TurnResult<TState>   // recorded for undo when the variant allows it
   + pause(): void                         // only blocks moves; the timer lives in the ViewModel
   + resume(): void
   + undo(), redo(): void
@@ -260,15 +260,15 @@ class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>> im
 ```
 
 The engine is the root of the match aggregate (section 3.0). It has no conditional on the variant and does
-not know `IPieceSource`. **Each action has exactly one way in**: the application plays, undoes, redoes,
-pauses and resumes only through these methods, and only the variant factory builds an engine
-(`tests/architecture/single-entry-point.test.ts` checks both).
+not know `IPieceSource`. The match changes only through these methods, and only the variant factory builds
+an engine, so no move can skip the undo history (`tests/architecture/single-entry-point.test.ts` checks
+both).
 
 - `pause` and `resume` are the entry to the lifecycle (section 3.4). While paused, `submitMove` returns a
   `RejectedTurn`. The ViewModel calls them when the app goes to the background or the pause menu opens.
 - `snapshot` holds the state *and* the score, because the score is not in the state: restoring only the
-  state would lose it. Both are private: only the engine's own move commands use them (section 3.5), so no
-  caller can restore a snapshot behind the history's back.
+  state would lose it. Both are private (section 3.5), so no caller can restore a snapshot behind the
+  history's back.
 
 ### 3.3 One full turn
 
@@ -323,29 +323,30 @@ the domain resolves instantly, and blocking input while animating is the ViewMod
 `PausedState` only rejects moves. The clock is not in the domain: the ViewModel stops its timer when it calls
 `pause()` and hands the elapsed time to `finalScore` as an `ElapsedTime`.
 
-### 3.5 Undo (Command)
+### 3.5 Undo (Memento)
+
+The engine is the **originator**: it takes a snapshot of itself before and after each accepted move and is
+the only one that restores them. `SnapshotHistory` is the **caretaker**: it keeps the pairs without looking
+inside. `Snapshot` is the **memento**.
 
 ```
-interface CommandTarget<TMove, TState> {   // provided privately by GameEngine
-  play(m: TMove): TurnResult<TState>
-  snapshot(): Snapshot<TState>
-  restore(s: Snapshot<TState>): void
-}
+class Snapshot<TState> { state: TState; score: Score }        // memento
 
-class MoveCommand<TMove, TState> {
-  - move: TMove
-  - target: CommandTarget<TMove, TState>
-  - before, after: Snapshot<TState>
-  + execute(): TurnResult<TState>     // stores before, plays, stores after (only if accepted)
-  + undo(): void                      // target.restore(before)
-  + redo(): void                      // target.restore(after)
-}
-
-class CommandHistory<TMove, TState> implements IUndoable {   // internal to GameEngine
-  - done, undone: Stack<MoveCommand<...>>
+class SnapshotHistory<TState> {                               // caretaker, internal to GameEngine
+  - done, undone: Stack<{ before: Snapshot, after: Snapshot }>
   - limit: UndoLimit
-  + run(c: MoveCommand<...>): TurnResult<TState>
+  + record(before, after): void       // a new move forgets the redo stack
+  + undo(): Snapshot?                 // the "before" of the last move
+  + redo(): Snapshot?                 // the "after" of the last undone move
+  + canUndo(), canRedo(): bool
 }
+
+GameEngine.submitMove(m):             // originator
+  before = snapshot()
+  result = play(m)
+  if accepted: history.record(before, snapshot())
+
+GameEngine.undo(): s = history.undo(); if s: restore(s)
 
 interface IUndoable {                 // non-generic view for the use case and the button
   undo(): void
@@ -356,7 +357,8 @@ interface IUndoable {                 // non-generic view for the use case and t
 ```
 
 - Redo restores the "after" snapshot instead of running the move again, so it does not depend on the
-  random generator.
+  random generator. Since nothing is ever re-executed, a Command object would add nothing: an earlier
+  version had `MoveCommand`, `CommandHistory` and a `CommandTarget` receiver, replaced by this Memento.
 - Each factory declares its `undoLimit` (protected): unlimited in Fit, `UndoLimit.of(1)` in Merge,
   `UndoLimit.none` in Lines and Sort, and hands it to the engine in `createEngine`.
 
@@ -364,8 +366,8 @@ Where they live and who calls them:
 
 | Piece | Lives in | Created by | Called by |
 |---|---|---|---|
-| `MoveCommand` | `domain/engine/` | `GameEngine.submitMove`, one per move | `CommandHistory` |
-| `CommandHistory` | `domain/engine/` | `GameEngine`'s constructor, with the factory's `undoLimit` | `GameEngine` only |
+| `Snapshot` | `domain/engine/` | `GameEngine`, before and after each accepted move | `GameEngine` only (restore) |
+| `SnapshotHistory` | `domain/engine/` | `GameEngine`'s constructor, with the factory's `undoLimit` | `GameEngine` only |
 | `IUndoable` | `domain/engine/` | implemented by `GameEngine` | `UndoMoveUseCase` and `RedoMoveUseCase`; the ViewModel reads `canUndo()` for the button |
 
 They are in the domain because the undo limits are rules of the game (FIT-05, MRG-09), not a choice of the
@@ -374,8 +376,8 @@ history and the match drift apart. Section 13 keeps the alternatives.
 
 **ISP cost.** Every engine implements `IUndoable`, also in Lines and Sort, which have no undo: there
 `canUndo()` is always false and `undo()`/`redo()` do nothing. An undoable engine only for Fit and Merge would
-bring back two ways to play a move, or a type check on the variant in the use cases. Four do-nothing methods
-in two variants buy one way to play and one undo use case for the four games.
+bring back a second way to play a move, or a type check on the variant in the use cases. Four do-nothing
+methods in two variants buy a single way to play and one undo use case for the four games.
 
 ### 3.6 Events (Observer)
 
@@ -783,7 +785,7 @@ Candidates, each with the code that would actually use it:
 | Adapter | Structural | Repositories, `ApiClient`, audio adapter | Use cases |
 | Template Method | Behavioural | `BaseGameRules.playTurn()` | Engine |
 | Observer | Behavioural | `GameEventBus`, `IGameEventListener` | Audio and analytics |
-| Command | Behavioural | `MoveCommand`, `CommandHistory` | `GameEngine` (`submitMove`, `undo`, `redo`) |
+| Memento | Behavioural | `Snapshot` (memento), `SnapshotHistory` (caretaker), `GameEngine` (originator) | `GameEngine` (`submitMove`, `undo`, `redo`) |
 | State | Behavioural | `ILifecycleState` and its four states | Engine |
 | Iterator | Behavioural | `HexBoard` traversals | Rules and domain services |
 
@@ -820,7 +822,7 @@ cells, and a Facade over the audio subsystem.
 | Constraint | Why |
 |---|---|
 | `TMove extends IMove` | Stops the engine from being instantiated with something that is not a move |
-| `TState extends GameState<TCell>` | Every state has a board and a turn count, and the rules can `copy()` it. `MoveCommand` and `CommandHistory` need no bound: they only store moves and snapshots |
+| `TState extends GameState<TCell>` | Every state has a board and a turn count, and the rules can `copy()` it. `Snapshot` and `SnapshotHistory` need no bound: they hold states, never use them |
 | `HexaMergeRules<T extends IMergeable<T>>` | Merging needs `canMergeWith`, `mergeWith` and `value`. `NumberTile` wraps the integer because a primitive cannot implement the interface |
 
 ## 11. Adding a fifth variant
@@ -876,7 +878,8 @@ These are the places where this approach took a side. Each one needs a team deci
 | Is a match in progress saved? | Not decided. If not, `IStateMapper` is only used by logging | Saving it needs the mapper for all four states, a storage port and a `MatchId` for the match aggregate |
 | Does `IGameRules` expose `validMoves`? | No. `BaseGameRules` has a protected `hasAnyValidMove` for `status()` | A public `validMoves`: only worth it for hints or an AI player, and listing every Fit move is expensive |
 | Where does a piece source keep its position? | In the state, as a `SourceCursor`; sources and `IRandom` are pure | A source with internal state: simpler, but snapshots, undo and saved states do not rewind it |
-| Where do `MoveCommand` and `CommandHistory` live? | Inside `GameEngine`, which implements `IUndoable`: undo limits are rules of the game (FIT-05, MRG-09), and the match has one way to play a move | In the application: undo seen as the user's history, but then a move can be played without being recorded. A separate `Match` wrapper: one more class, and the engine's own `submitMove` stays reachable |
+| Where does the undo history live? | Inside `GameEngine`, which implements `IUndoable`: undo limits are rules of the game (FIT-05, MRG-09), and no move can skip the history |
+| Command or Memento for undo? | Memento: undo and redo only restore snapshots, nothing is re-executed | Command (`MoveCommand` + `CommandHistory`): the statement proposes it, but here it needed a receiver object only to reach the engine's private snapshots | In the application: undo seen as the user's history, but then a move can be played without being recorded. A separate `Match` wrapper: one more class, and the engine's own `submitMove` stays reachable |
 | Do variants without undo implement `IUndoable`? | Yes, with methods that do nothing; the screen reads `canUndo()` | An undoable engine only for Fit and Merge: respects ISP, but brings back two ways to play or a type check on the variant |
 | How strict is "no primitives in the domain"? | Only inside value objects; boolean answers and `HexBoard`'s private keys are the exceptions | Predicates that return value objects too: stricter, more types, no extra safety |
 | What does a value object do with bad input? | `of()` throws `InvalidValueError`; the application converts input at its edge | `of()` returns a `Result`: no exceptions, but more code at every call |

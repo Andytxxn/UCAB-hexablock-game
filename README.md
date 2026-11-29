@@ -88,10 +88,10 @@ types and plugs in its rules, scoring and factory.
 
 | Piece | File | Pattern / role |
 |---|---|---|
-| `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score, lifecycle and undo history. **One way in for each action**: `submitMove` plays, `undo`/`redo` walk the history, `pause`/`resume` move the lifecycle. Snapshots are private |
+| `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score, lifecycle and undo history change only through it. `submitMove` plays, `undo`/`redo` walk the history, `pause`/`resume` move the lifecycle |
 | `IGameRules`, `IScoringPolicy` | `game-rules.ts`, `scoring-policy.ts` | **Strategy**: what a move does, and how it scores |
 | `ILifecycleState` (playing, paused, victory, game over) | `lifecycle.ts` | **State**: the engine's only record of where the match is. Each state exposes its `GameStatus` (a paused match is still `playing`); a paused or finished match rejects moves with `RejectionReason.notPlaying` |
-| `MoveCommand`, `CommandHistory` (internal), `IUndoable` | `move-command.ts`, `command-history.ts`, `undoable.ts` | **Command**, inside the engine: every `submitMove` runs as a command; undo restores the snapshot before it, redo the one after, bounded by the variant's `UndoLimit`. `GameEngine` implements `IUndoable` |
+| `Snapshot`, `SnapshotHistory` (internal), `IUndoable` | `snapshot.ts`, `snapshot-history.ts`, `undoable.ts` | **Memento**: the engine (originator) takes a snapshot of its state and score before and after each accepted move; the history (caretaker) keeps them, bounded by the variant's `UndoLimit`, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. `GameEngine` implements `IUndoable` |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
 | `IGameVariantFactory`, `BaseVariantFactory.createEngine` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the engine. Its public face is `gameId`, `createEngine` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so an engine cannot be assembled by hand |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
@@ -108,10 +108,10 @@ converts its primitives at the edge, for example `Seed.of(n)` or `ElapsedTime.of
 
 - `TMove extends IMove`: the engine only accepts moves.
 - `TState extends GameState<TCell>`: every state has a board and a turn count, and the rules can `copy()` it.
-- `MoveCommand<TMove, TState>` and `CommandHistory<TMove, TState>` are unbounded: they only store moves and snapshots.
+- `Snapshot<TState>` and `SnapshotHistory<TState>` are unbounded: they only hold states, never use them.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
 
-**One way to do each thing.** The application starts a match only with `factory.createEngine(seed, bus, level?)` and changes it only through the engine. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or imports `MoveCommand` or `CommandHistory`, since TypeScript has no package-private members.
+**A match changes in one place.** The application starts a match with `factory.createEngine(seed, bus, level?)` and changes it through the engine, so no move can skip the undo history. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or imports `SnapshotHistory`, since TypeScript has no package-private members.
 
 **ISP cost.** Every engine implements `IUndoable`, also in Hexa Lines and Hexa Sort, which have no undo: there `canUndo()` is always `false` and `undo()` and `redo()` do nothing. The alternative, an undoable engine only for Fit and Merge, would bring back two ways to play a move or a type check on the variant in the use cases. The cost is four methods that do nothing in two variants; the gain is one way to play and one undo use case for the four games. The screen disables the button with `canUndo()`.
 
@@ -169,7 +169,7 @@ UCAB-hexablock-game/
 │   │   │                       #   SourceCursor, UndoLimit...
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
 │   │   ├── engine/             #   GameEngine, IGameRules, BaseGameRules, GameState, TurnResult, lifecycle,
-│   │   │                       #   undo (MoveCommand, CommandHistory), domain events, IPieceSource,
+│   │   │                       #   undo (Snapshot, SnapshotHistory), domain events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
 │   │   ├── levels/             #   LevelDefinition, FitLevel, SortLevel and their builders
 │   │   ├── progress/           #   GameId, PlayerProgress (aggregate), LevelRecord, IProgressModel
