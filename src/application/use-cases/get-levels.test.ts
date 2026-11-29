@@ -3,26 +3,20 @@ import { GameId } from '@/domain/shared/game-id';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
+import { FakeLevel } from '../../../tests/fakes/fake-level';
 import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level-repository';
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
 import { GetLevelsUseCase } from './get-levels';
 
 const FIT = GameId.of('hexa-fit');
 
-const levelDef = (number: number): LevelDefinition => ({
-  id: `fit-${number}`,
-  gameId: FIT,
-  number,
-  difficulty: 'easy',
-});
-
-const levels = new InMemoryLevelRepository([levelDef(1), levelDef(2), levelDef(3)]);
+const levels = new InMemoryLevelRepository([1, 2, 3].map((n) => new FakeLevel(FIT, n)));
 
 const progressWith = (...records: LevelRecord[]) =>
   new InMemoryProgressRepository(PlayerProgress.create({ gameId: FIT, highScore: 0, records }));
 
 const unlockedOf = (result: readonly { level: LevelDefinition; unlocked: boolean }[]) =>
-  result.map(({ level, unlocked }) => ({ number: level.number, unlocked }));
+  result.map(({ level, unlocked }) => ({ number: level.number.value, unlocked }));
 
 describe('GetLevelsUseCase', () => {
   it('should_unlock_only_first_level_when_player_has_no_progress', async () => {

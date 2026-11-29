@@ -32,5 +32,6 @@ export class GetLevelsUseCase implements IUseCase<GetLevelsInput, readonly Level
 
 /** Level 1 is always open; level n opens once level n - 1 is completed. */
 function isUnlocked(level: LevelDefinition, progress: PlayerProgress): boolean {
-  return level.number === 1 || progress.recordFor(level.number - 1)?.completed === true;
+  const n = level.number.value;
+  return n === 1 || progress.recordFor(n - 1)?.completed === true;
 }
