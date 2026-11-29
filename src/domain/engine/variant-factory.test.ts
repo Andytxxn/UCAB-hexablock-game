@@ -3,6 +3,7 @@ import { RecordingListener } from '../../../tests/fakes/recording-listener';
 
 import { GameStatus } from '../shared/game-status';
 import { Seed } from '../shared/seed';
+import { UndoLimit } from '../shared/undo-limit';
 import { GameEventBus } from './game-event-bus';
 
 describe('BaseVariantFactory', () => {
@@ -27,6 +28,35 @@ describe('BaseVariantFactory', () => {
 
     // Assert
     expect(engine.score.value).toBe(6);
+  });
+
+  it('should_let_the_engine_undo_when_the_variant_allows_it', () => {
+    // Arrange
+    const engine = new FakeVariantFactory(UndoLimit.of(1)).createEngine(
+      Seed.of(0),
+      new GameEventBus(),
+    );
+    engine.submitMove(FakeMove.adding(3));
+
+    // Act
+    engine.undo();
+
+    // Assert
+    expect(engine.state.total).toBe(0);
+  });
+
+  it('should_give_the_engine_no_undo_when_the_variant_has_none', () => {
+    // Arrange
+    const engine = new FakeVariantFactory(UndoLimit.none).createEngine(
+      Seed.of(0),
+      new GameEventBus(),
+    );
+
+    // Act
+    engine.submitMove(FakeMove.adding(3));
+
+    // Assert
+    expect(engine.canUndo()).toBe(false);
   });
 
   it('should_publish_the_match_events_on_the_given_bus', () => {

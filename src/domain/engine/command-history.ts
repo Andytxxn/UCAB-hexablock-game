@@ -1,25 +1,20 @@
 import { UndoLimit } from '../shared/undo-limit';
-import { GameState } from './game-state';
-import { IMove } from './move';
 import { MoveCommand } from './move-command';
 import { AcceptedTurn, TurnResult } from './turn-result';
 import { IUndoable } from './undoable';
 
 /**
- * The moves of a match that can still be undone or redone, bounded by the variant's undo limit
- * (unlimited in Hexa Fit, one in Hexa Merge). Rejected moves are not recorded.
+ * Internal to GameEngine: the moves of a match that can still be undone or redone, bounded by the
+ * variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge, none in Lines and Sort). Rejected moves
+ * are not recorded.
  */
-export class CommandHistory<
-  TCell,
-  TMove extends IMove,
-  TState extends GameState<TCell>,
-> implements IUndoable {
-  private done: readonly MoveCommand<TCell, TMove, TState>[] = [];
-  private undone: MoveCommand<TCell, TMove, TState>[] = [];
+export class CommandHistory<TMove, TState> implements IUndoable {
+  private done: readonly MoveCommand<TMove, TState>[] = [];
+  private undone: MoveCommand<TMove, TState>[] = [];
 
   constructor(private readonly limit: UndoLimit) {}
 
-  run(command: MoveCommand<TCell, TMove, TState>): TurnResult<TState> {
+  run(command: MoveCommand<TMove, TState>): TurnResult<TState> {
     const result = command.execute();
     if (result instanceof AcceptedTurn) {
       this.done = this.limit.keepLatest([...this.done, command]);

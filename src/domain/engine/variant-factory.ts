@@ -11,34 +11,35 @@ import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
 
 /**
- * Abstract Factory: one per variant, producing the family of objects that fit together for that game.
- * `level` is absent in the endless variants. A random generator, when the variant needs one, is injected
- * into the concrete factory's constructor; each match only brings its seed.
+ * Abstract Factory: one per variant. Its public face is all the application needs, and `createEngine` is
+ * the only way to start a match. `level` is absent in the endless variants; a random generator, when the
+ * variant needs one, is injected into the concrete factory's constructor, and each match only brings its
+ * seed.
  */
 export interface IGameVariantFactory<TCell, TMove extends IMove, TState extends GameState<TCell>> {
   readonly gameId: GameId;
-  readonly undoLimit: UndoLimit;
-  createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
-  createScoring(level?: LevelDefinition): IScoringPolicy<TState>;
-  createInitialState(seed: Seed, level?: LevelDefinition): TState;
-  createProgressModel(): IProgressModel;
   createEngine(
     seed: Seed,
     bus: GameEventBus,
     level?: LevelDefinition,
   ): GameEngine<TCell, TMove, TState>;
+  createProgressModel(): IProgressModel;
 }
 
+/**
+ * Each concrete factory fills in the protected parts of its family (rules, scoring, initial state, undo
+ * limit); they are protected so nobody can assemble an engine by hand.
+ */
 export abstract class BaseVariantFactory<
   TCell,
   TMove extends IMove,
   TState extends GameState<TCell>,
 > implements IGameVariantFactory<TCell, TMove, TState> {
   abstract readonly gameId: GameId;
-  abstract readonly undoLimit: UndoLimit;
-  abstract createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
-  abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState>;
-  abstract createInitialState(seed: Seed, level?: LevelDefinition): TState;
+  protected abstract readonly undoLimit: UndoLimit;
+  protected abstract createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
+  protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState>;
+  protected abstract createInitialState(seed: Seed, level?: LevelDefinition): TState;
   abstract createProgressModel(): IProgressModel;
 
   /** Factory Method: assembles the engine the same way for every variant. */
@@ -52,6 +53,7 @@ export abstract class BaseVariantFactory<
       this.createRules(level),
       this.createScoring(level),
       bus,
+      this.undoLimit,
     );
   }
 }
