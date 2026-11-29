@@ -121,3 +121,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 21:12:31 UTC-04:00 · `refactor/engine-single-entry-point` · session `191657f9`
 
 > aplica memento en el pr 13, tambien la regla que te di antes de que solo exista una forma de hacer las cosas suavizala un poco, con cualquier correcion que te doy tiendes a ser muy rigido.
+
+## 2026-11-29 11:51:37 UTC-04:00 · `refactor/engine-single-entry-point` · session `2d83249f`
+
+> haz pull de los cambios y dime que hay de nuevo
+
+## 2026-11-29 11:57:19 UTC-04:00 · `refactor/engine-single-entry-point` · session `2d83249f`
+
+> Muy bien, ahora vamos a corregir los cambios acordados en el trabajo de Isa, utilizando Value Objects y las reglas de disenio a lo implementado y tambien eliminando la logica repetida de las stars.

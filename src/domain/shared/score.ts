@@ -21,6 +21,11 @@ export class Score {
     return new Score(this.value + points.value);
   }
 
+  /** The higher of the two: a best score or a high score never goes down. */
+  max(other: Score): Score {
+    return other.value > this.value ? other : this;
+  }
+
   equals(other: Score): boolean {
     return this.value === other.value;
   }

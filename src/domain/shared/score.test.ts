@@ -54,4 +54,18 @@ describe('Score', () => {
     // Assert
     expect(equal).toBe(true);
   });
+
+  it.each([
+    [900, 1200],
+    [1200, 900],
+  ])('should_keep_the_higher_score_when_taking_the_max (%p, %p)', (a, b) => {
+    // Arrange
+    const left = Score.of(a);
+
+    // Act
+    const max = left.max(Score.of(b));
+
+    // Assert
+    expect(max.value).toBe(1200);
+  });
 });
