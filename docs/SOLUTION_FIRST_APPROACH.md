@@ -238,32 +238,37 @@ How they are meant to be used:
 ### 3.2 GameEngine
 
 ```
-class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>> {
+class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>> implements IUndoable {
   - state: TState
   - score: Score
-  - lifecycle: ILifecycleState<TCell, TMove, TState>
+  - lifecycle: ILifecycleState            // the only record of where the match is; status derives from it
+  - history: CommandHistory<TMove, TState>
   - rules: IGameRules<TCell, TMove, TState>
   - scoring: IScoringPolicy<TState>
   - bus: GameEventBus
 
-  + start(): void
-  + submitMove(m: TMove): TurnResult<TState>
+  + submitMove(m: TMove): TurnResult<TState>   // the only way to play; recorded when the variant allows undo
   + pause(): void                         // only blocks moves; the timer lives in the ViewModel
   + resume(): void
-  + snapshot(): Snapshot<TState>          // state + score
-  + restore(s: Snapshot<TState>): void    // recomputes the lifecycle from rules.status()
+  + undo(), redo(): void
+  + canUndo(), canRedo(): bool
   + finalScore(elapsed: ElapsedTime): FinalScore
   + state, score, status                  // read-only
+  - snapshot(): Snapshot<TState>          // state + score
+  - restore(s: Snapshot<TState>): void    // recomputes the lifecycle from rules.status()
 }
 ```
 
 The engine is the root of the match aggregate (section 3.0). It has no conditional on the variant and does
-not know `IPieceSource`.
+not know `IPieceSource`. **Each action has exactly one way in**: the application plays, undoes, redoes,
+pauses and resumes only through these methods, and only the variant factory builds an engine
+(`tests/architecture/single-entry-point.test.ts` checks both).
 
 - `pause` and `resume` are the entry to the lifecycle (section 3.4). While paused, `submitMove` returns a
   `RejectedTurn`. The ViewModel calls them when the app goes to the background or the pause menu opens.
 - `snapshot` holds the state *and* the score, because the score is not in the state: restoring only the
-  state would lose it. `MoveCommand` uses it for undo and redo (section 3.5).
+  state would lose it. Both are private: only the engine's own move commands use them (section 3.5), so no
+  caller can restore a snapshot behind the history's back.
 
 ### 3.3 One full turn
 
@@ -321,17 +326,22 @@ the domain resolves instantly, and blocking input while animating is the ViewMod
 ### 3.5 Undo (Command)
 
 ```
-class MoveCommand<TCell, TMove extends IMove, TState extends GameState<TCell>> {
-  - move: TMove
-  - engine: GameEngine<TCell, TMove, TState>
-  - before: Snapshot<TState>
-  - after: Snapshot<TState>
-  + execute(): TurnResult<TState>     // stores before, calls submitMove, stores after
-  + undo(): void                      // engine.restore(before)
-  + redo(): void                      // engine.restore(after)
+interface CommandTarget<TMove, TState> {   // provided privately by GameEngine
+  play(m: TMove): TurnResult<TState>
+  snapshot(): Snapshot<TState>
+  restore(s: Snapshot<TState>): void
 }
 
-class CommandHistory<TCell, TMove, TState> implements IUndoable {
+class MoveCommand<TMove, TState> {
+  - move: TMove
+  - target: CommandTarget<TMove, TState>
+  - before, after: Snapshot<TState>
+  + execute(): TurnResult<TState>     // stores before, plays, stores after (only if accepted)
+  + undo(): void                      // target.restore(before)
+  + redo(): void                      // target.restore(after)
+}
+
+class CommandHistory<TMove, TState> implements IUndoable {   // internal to GameEngine
   - done, undone: Stack<MoveCommand<...>>
   - limit: UndoLimit
   + run(c: MoveCommand<...>): TurnResult<TState>
@@ -347,19 +357,25 @@ interface IUndoable {                 // non-generic view for the use case and t
 
 - Redo restores the "after" snapshot instead of running the move again, so it does not depend on the
   random generator.
-- Each factory declares its `undoLimit`: unlimited in Fit, `UndoLimit.of(1)` in Merge, `UndoLimit.none` in
-  Lines and Sort. With none the session has no history and the screen shows no button.
+- Each factory declares its `undoLimit` (protected): unlimited in Fit, `UndoLimit.of(1)` in Merge,
+  `UndoLimit.none` in Lines and Sort, and hands it to the engine in `createEngine`.
 
 Where they live and who calls them:
 
 | Piece | Lives in | Created by | Called by |
 |---|---|---|---|
-| `MoveCommand` | `domain/engine/` | `ApplyMoveUseCase`, one per move | `CommandHistory.run()` |
-| `CommandHistory` | `domain/engine/` | `StartGameUseCase`, when `undoLimit` is not none; kept in the `GameSession` | `ApplyMoveUseCase` (run), `UndoMoveUseCase` and `RedoMoveUseCase` through `IUndoable` |
-| `IUndoable` | `domain/engine/` | — | the two use cases; the ViewModel reads `canUndo()` to show the button |
+| `MoveCommand` | `domain/engine/` | `GameEngine.submitMove`, one per move | `CommandHistory` |
+| `CommandHistory` | `domain/engine/` | `GameEngine`'s constructor, with the factory's `undoLimit` | `GameEngine` only |
+| `IUndoable` | `domain/engine/` | implemented by `GameEngine` | `UndoMoveUseCase` and `RedoMoveUseCase`; the ViewModel reads `canUndo()` for the button |
 
 They are in the domain because the undo limits are rules of the game (FIT-05, MRG-09), not a choice of the
-screen. Section 13 keeps the alternative.
+screen, and inside the engine because a move recorded in one place and played in another would let the
+history and the match drift apart. Section 13 keeps the alternatives.
+
+**ISP cost.** Every engine implements `IUndoable`, also in Lines and Sort, which have no undo: there
+`canUndo()` is always false and `undo()`/`redo()` do nothing. An undoable engine only for Fit and Merge would
+bring back two ways to play a move, or a type check on the variant in the use cases. Four do-nothing methods
+in two variants buy one way to play and one undo use case for the four games.
 
 ### 3.6 Events (Observer)
 
@@ -415,30 +431,31 @@ class HexBoard<TCell> {
 ```
 interface IGameVariantFactory<TCell, TMove extends IMove, TState extends GameState<TCell>> {
   gameId: GameId
-  undoLimit: UndoLimit
-  createShape(level: LevelDefinition?): IBoardShape
-  createRules(level: LevelDefinition?): IGameRules<TCell, TMove, TState>
-  createScoring(level: LevelDefinition?): IScoringPolicy<TState>
-  createInitialState(level: LevelDefinition?, seed: Seed): TState     // puts SourceCursor.start(seed) in the state
+  createEngine(seed: Seed, bus: GameEventBus, level: LevelDefinition?): GameEngine<TCell, TMove, TState>
   createProgressModel(): IProgressModel
 }
 
 abstract class BaseVariantFactory<...> implements IGameVariantFactory<...> {
-  + createEngine(level: LevelDefinition?, seed: Seed, bus: GameEventBus): GameEngine<TCell, TMove, TState>
-                                                                     // Factory Method
+  # undoLimit: UndoLimit
+  # createRules(level: LevelDefinition?): IGameRules<TCell, TMove, TState>
+  # createScoring(level: LevelDefinition?): IScoringPolicy<TState>
+  # createInitialState(seed: Seed, level: LevelDefinition?): TState    // puts SourceCursor.start(seed) in the state
+  + createEngine(seed, bus, level?): GameEngine<TCell, TMove, TState>  // Factory Method
 }
 ```
 
 It is an **Abstract Factory**: each concrete factory produces one family of objects that fit together
-(shape, rules with their piece source, scoring, initial state and progress model). `createEngine` is the
-**Factory Method** that assembles them, the same for the four variants:
+(shape, rules with their piece source, scoring, initial state, undo limit and progress model). The public
+interface is only what the application needs; the parts of the family are protected, so `createEngine` is
+the only way to start a match. It is the **Factory Method** that assembles them, the same for the four
+variants:
 
 ```
-createEngine(level, seed, bus):
-  state   = createInitialState(level, seed)      // uses createShape(level) and draws the first pieces
+createEngine(seed, bus, level):
+  state   = createInitialState(seed, level)      // the concrete factory builds the board shape here
   rules   = createRules(level)
   scoring = createScoring(level)
-  return new GameEngine(state, rules, scoring, bus)
+  return new GameEngine(state, rules, scoring, bus, undoLimit)
 ```
 
 A concrete factory, sketched:
@@ -475,8 +492,8 @@ How a match is born, end to end:
    `VariantModule` per variant in the `VariantRegistry` (section 5.1).
 2. The player picks a game and a level. The screen calls `registry.get(gameId).createViewModel(level)`.
 3. Inside the typed `VariantModule`, `StartGameUseCase` turns its input into a `Seed` and calls
-   `factory.createEngine(level, seed, bus)`. It wraps the engine in a `GameSession`, with a `CommandHistory`
-   if `undoLimit` allows it.
+   `factory.createEngine(seed, bus, level)`. It wraps the engine in a `GameSession`. The engine already
+   carries its undo history.
 4. The ViewModel receives the session. Nobody outside the module knows which variant it is.
 
 ### 3.9 The four variants
@@ -542,8 +559,7 @@ equals the area of the figure.
 class GameSession<TCell, TMove extends IMove, TState extends GameState<TCell>> {
   gameId: GameId
   level: LevelDefinition?
-  engine: GameEngine<TCell, TMove, TState>
-  history: CommandHistory<TCell, TMove, TState>?     // null when undoLimit is none
+  engine: GameEngine<TCell, TMove, TState>           // also the match's undo history (IUndoable)
   progressModel: IProgressModel
 }
 ```
@@ -558,7 +574,7 @@ All implement `IUseCase<TIn, TOut>` with a single `execute()`. None is duplicate
 |---|---|---|---|
 | `StartGameUseCase` | optional level, optional seed | `GameSession` | Yes |
 | `ApplyMoveUseCase` | session, move | `TurnResult` | Yes |
-| `UndoMoveUseCase`, `RedoMoveUseCase` | `IUndoable` | nothing | No |
+| `UndoMoveUseCase`, `RedoMoveUseCase` | `IUndoable` (the session's engine) | nothing | No |
 | `SaveProgressUseCase` | session, duration | `GameResult` | Yes |
 | `GetLevelsUseCase` | `gameId` | levels with their unlock state | No |
 | `SyncProgressUseCase` | `gameId` | nothing | No |
@@ -569,15 +585,10 @@ All implement `IUseCase<TIn, TOut>` with a single `execute()`. None is duplicate
   duration in milliseconds) and convert them to value objects before calling the domain (`Seed.of(n)`,
   `ElapsedTime.ofMillis(ms)`, `GameId.of(text)`). An `InvalidValueError` raised there is a bad input, not a
   bug in the domain.
-- `StartGameUseCase` without a seed derives one from `IClock`. It creates the `CommandHistory` only when the
-  factory's `undoLimit` is not none.
-- `ApplyMoveUseCase` uses the session's history if there is one; otherwise it calls the engine directly:
-
-  ```
-  session.history
-    ? session.history.run(new MoveCommand(move, session.engine))
-    : session.engine.submitMove(move)
-  ```
+- `StartGameUseCase` without a seed derives one from `IClock`, and starts the match with
+  `factory.createEngine(seed, bus, level)`.
+- `ApplyMoveUseCase` is one line, the same for the four variants: `session.engine.submitMove(move)`. The
+  engine records the move for undo when its variant allows it.
 - `SaveProgressUseCase` asks for `engine.finalScore(elapsed)`, applies the `IProgressModel` and saves through
   `IProgressRepository`.
 - `SyncProgressUseCase` loads local and remote, joins them with `PlayerProgress.merge()` and saves to both.
@@ -766,13 +777,13 @@ Candidates, each with the code that would actually use it:
 | Abstract Factory | Creational | `IGameVariantFactory` and the four factories | `StartGameUseCase` |
 | Factory Method | Creational | `BaseVariantFactory.createEngine()` | `StartGameUseCase` |
 | Builder | Creational | `FitLevelBuilder`, `SortLevelBuilder` | Level parsers |
-| Prototype | Creational | `GameState.copy()`, `HexBoard.copy()` | Rules and `snapshot()` |
+| Prototype | Creational | `GameState.copy()`, `HexBoard.copy()` | Rules |
 | Singleton by injection | Creational | `AudioManager`, `GameEventBus` | `CompositionRoot` |
 | Decorator | Structural | `UseCaseDecorator` and the aspects | `CompositionRoot` |
 | Adapter | Structural | Repositories, `ApiClient`, audio adapter | Use cases |
 | Template Method | Behavioural | `BaseGameRules.playTurn()` | Engine |
 | Observer | Behavioural | `GameEventBus`, `IGameEventListener` | Audio and analytics |
-| Command | Behavioural | `MoveCommand`, `CommandHistory` | `ApplyMove`, `UndoMove`, `RedoMove` |
+| Command | Behavioural | `MoveCommand`, `CommandHistory` | `GameEngine` (`submitMove`, `undo`, `redo`) |
 | State | Behavioural | `ILifecycleState` and its four states | Engine |
 | Iterator | Behavioural | `HexBoard` traversals | Rules and domain services |
 
@@ -801,15 +812,15 @@ cells, and a Facade over the audio subsystem.
 | SRP | `HexGeometry` has the maths, `HexBoard` the content, `CascadeResolver` the algorithm and `HexaSortRules` the order of the turn |
 | OCP | A new variant is new classes and one `register()`. `GameEngine`, `GameViewModel` and `GameScreen` are not modified |
 | LSP | The engine takes any `IGameRules` and the ViewModel any `IStatePresenter`, without asking which one |
-| ISP | `UndoMoveUseCase` depends on `IUndoable`, not on `CommandHistory`. Ports are split by use |
+| ISP | `UndoMoveUseCase` depends on `IUndoable`, not on the whole `GameEngine`. Ports are split by use. Known cost: the engines of Lines and Sort implement `IUndoable` with methods that do nothing (section 3.5) |
 | DIP | `SaveProgressUseCase` depends on `IProgressRepository`. Rules depend on `IRandom`, not on a concrete generator |
 
 ## 10. Type constraints
 
 | Constraint | Why |
 |---|---|
-| `TMove extends IMove` | Stops the engine from being instantiated with something that is not a move, and lets `MoveCommand` hold any of them |
-| `TState extends GameState<TCell>` | The engine and `snapshot()` need `copy()` and `board` |
+| `TMove extends IMove` | Stops the engine from being instantiated with something that is not a move |
+| `TState extends GameState<TCell>` | Every state has a board and a turn count, and the rules can `copy()` it. `MoveCommand` and `CommandHistory` need no bound: they only store moves and snapshots |
 | `HexaMergeRules<T extends IMergeable<T>>` | Merging needs `canMergeWith`, `mergeWith` and `value`. `NumberTile` wraps the integer because a primitive cannot implement the interface |
 
 ## 11. Adding a fifth variant
@@ -865,7 +876,8 @@ These are the places where this approach took a side. Each one needs a team deci
 | Is a match in progress saved? | Not decided. If not, `IStateMapper` is only used by logging | Saving it needs the mapper for all four states, a storage port and a `MatchId` for the match aggregate |
 | Does `IGameRules` expose `validMoves`? | No. `BaseGameRules` has a protected `hasAnyValidMove` for `status()` | A public `validMoves`: only worth it for hints or an AI player, and listing every Fit move is expensive |
 | Where does a piece source keep its position? | In the state, as a `SourceCursor`; sources and `IRandom` are pure | A source with internal state: simpler, but snapshots, undo and saved states do not rewind it |
-| Where do `MoveCommand` and `CommandHistory` live? | In the domain: undo limits are rules of the game (FIT-05, MRG-09) | In the application: undo seen as the user's history, an orchestration concern |
+| Where do `MoveCommand` and `CommandHistory` live? | Inside `GameEngine`, which implements `IUndoable`: undo limits are rules of the game (FIT-05, MRG-09), and the match has one way to play a move | In the application: undo seen as the user's history, but then a move can be played without being recorded. A separate `Match` wrapper: one more class, and the engine's own `submitMove` stays reachable |
+| Do variants without undo implement `IUndoable`? | Yes, with methods that do nothing; the screen reads `canUndo()` | An undoable engine only for Fit and Merge: respects ISP, but brings back two ways to play or a type check on the variant |
 | How strict is "no primitives in the domain"? | Only inside value objects; boolean answers and `HexBoard`'s private keys are the exceptions | Predicates that return value objects too: stricter, more types, no extra safety |
 | What does a value object do with bad input? | `of()` throws `InvalidValueError`; the application converts input at its edge | `of()` returns a `Result`: no exceptions, but more code at every call |
 | Which stack? | None. Nothing here depends on it, but the language must support bounded generics | — |
