@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns; generic engine |
 
 ## Usage Log
 
@@ -122,6 +122,21 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - [`docs/SOLUTION_FIRST_APPROACH.md`](docs/SOLUTION_FIRST_APPROACH.md) section 3.0 (value objects, entities, aggregates, domain events, domain services); `validMoves` replaced by a protected `hasAnyValidMove`; pure piece sources with a `SourceCursor` in the state; a counter-based `IRandom`; `TurnResult` as accepted/rejected; a factory that receives a `Seed`; five new open questions.
   - README project structure with `domain/shared`, `hex`, `presentation/viewmodel`, `presentation/variants`, `infrastructure/system` and `VariantModule` in `main/`; the first-approach layout aligned with it; `docs/SPEC.md` SOLID table without examples; the new folders with `.gitkeep`.
 - **Team modifications:** The team rejected the AI's proposal to change the DIP example (`IPieceSource` used by the use cases) to match the design: it only illustrates depending on interfaces instead of concrete implementations. The team added the rule that the domain uses DDD tactical patterns and holds no loose primitives, which the AI had not proposed. The team asked to remove the statement's SOLID examples from the spec to avoid confusion and contradictions, keeping only the principles.
+
+### Entry 007 — Generic engine
+
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Matias Leon · **Branches / PRs:** `feature/generic-engine`
+- **Task:** Build, with TDD and DDD tactical patterns, the part of the generic engine the application layer needs (start a match, play a move, undo and redo, save progress), so the use cases can be written in parallel.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
+  - 2026-11-28: following the first approach, develop the generic engine of the domain with TDD and DDD tactical patterns, without going into `IGameRules`, only what unblocks the application layer.
+  - 2026-11-28: explain who runs the scoring policy and what `points` and `finalScore` do.
+  - 2026-11-28: ask whether `GameStatus` and the lifecycle could be unified, and point out that `canUndo` and `canRedo` have no consumer; then apply the unification inside the engine.
+- **Result obtained:**
+  - Test-first value objects in `src/domain/shared/`, `HexCoord` and a minimal `HexBoard`, `GameEngine` with its lifecycle (State), scoring (Strategy), snapshots and domain events (Observer), `MoveCommand` and `CommandHistory`, `GameResult` and `IProgressModel`, `IGameVariantFactory` with `BaseVariantFactory.createEngine`, the fake variant in `tests/fakes/fake-variant.ts`, and the README "Generic engine" section. A mutation check showed `toEqual` ignored event classes; the tests use `toStrictEqual`.
+  - An explanation of the scoring flow through the engine (not committed).
+  - The engine keeps only its lifecycle state, each state exposing its `GameStatus`; two tests pin the paused behaviour.
+- **Team modifications:** The team limited the scope to what unblocks the application layer, leaving `IGameRules` without detail (no `BaseGameRules`, piece sources or variants). The team proposed unifying `GameStatus` and the lifecycle; the AI argued for keeping `GameStatus` as the value the rules and results carry, and the team accepted deriving the engine's status from its lifecycle state instead. The team pointed out that `canUndo` and `canRedo` have no consumer yet; they were kept for the future view model.
 
 ## Critical Evaluation
 

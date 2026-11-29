@@ -81,6 +81,39 @@ but well-formed id at runtime.
 `LevelDefinition` (`src/domain/levels/level-definition.ts`) is an interface, not the abstract class of the
 first approach: it has no behaviour, and each variant's level type extends it.
 
+## Generic engine
+
+The engine lives in `src/domain/engine/` and knows no variant. Each variant brings its cell, move and state
+types and plugs in its rules, scoring and factory.
+
+| Piece | File | Pattern / role |
+|---|---|---|
+| `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score and lifecycle change together, only through `submitMove` and `restore` |
+| `IGameRules`, `IScoringPolicy` | `game-rules.ts`, `scoring-policy.ts` | **Strategy**: what a move does, and how it scores |
+| `ILifecycleState` (playing, paused, victory, game over) | `lifecycle.ts` | **State**: the engine's only record of where the match is. Each state exposes its `GameStatus` (a paused match is still `playing`); a paused or finished match rejects moves with `RejectionReason.notPlaying` |
+| `MoveCommand`, `CommandHistory`, `IUndoable` | `move-command.ts`, `command-history.ts`, `undoable.ts` | **Command**: undo restores the snapshot before the move, redo the one after, bounded by the variant's `UndoLimit` |
+| `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
+| `IGameVariantFactory`, `BaseVariantFactory.createEngine` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the engine |
+| `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
+
+A move returns a `TurnResult`: an `AcceptedTurn` (new state, events in order, status) or a `RejectedTurn`
+(reason; nothing changed). Narrow it with `instanceof AcceptedTurn`.
+
+**Value objects.** The domain holds no loose primitives (`docs/SOLUTION_FIRST_APPROACH.md`, section 3.0).
+`src/domain/shared/` has `Score`, `Points`, `Stars`, `FinalScore`, `ElapsedTime`, `TurnNumber`, `Seed`,
+`UndoLimit` and `GameStatus`. Each one validates in `of()` and throws `InvalidValueError`; the application
+converts its primitives at the edge, for example `Seed.of(n)` or `ElapsedTime.ofMillis(ms)`.
+
+**Bounded generics.**
+
+- `TMove extends IMove`: the engine only accepts moves, and `MoveCommand` can hold any variant's move.
+- `TState extends GameState<TCell>`: the engine, the snapshots and the commands need a board and `copy()`.
+- `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
+
+**Testing with the engine.** `tests/fakes/fake-variant.ts` is a complete fake variant (rules, scoring,
+progress model and `FakeVariantFactory`) with a one-cell board and a running total. The engine is tested
+with it, which proves it depends on no concrete variant, and the use cases can use it too.
+
 ## AOP
 
 Cross-cutting concerns live in **aspects**, kept out of business code: no use case logs, measures time or

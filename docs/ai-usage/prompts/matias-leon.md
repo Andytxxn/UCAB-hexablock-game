@@ -81,3 +81,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 18:31:36 UTC-04:00 · `docs/ddd-domain-model` · session `191657f9`
 
 > /open-pr
+
+## 2026-11-28 18:40:54 UTC-04:00 · `docs/ddd-domain-model` · session `191657f9`
+
+> De acuerdo con el solution first approach, empieza a desarrollar aplicando TDD y DDD tacticos el motor generico de domain, no entres en detalle con IGameRules ya que la idea en este momento es enfocarnos en desarrollar lo necesario para no bloquear el trabajo de Isabela.
+
+## 2026-11-28 19:12:58 UTC-04:00 · `feature/generic-engine` · session `191657f9`
+
+> explicame como funciona scoring-policy ahorita, quien ejecuta y que hace el metodo points y final socre
+
+## 2026-11-28 19:56:11 UTC-04:00 · `feature/generic-engine` · session `191657f9`
+
+> no crees que gamestatus y lifecycle tratan de lo mismo y se podrian unificar dejando solo lifecycle? los metodos de canundo y canredo no los utiliza nadie
+
+## 2026-11-28 20:13:31 UTC-04:00 · `feature/generic-engine` · session `191657f9`
+
+> aplica la unificacion del estado en el motor
+
+## 2026-11-28 20:23:34 UTC-04:00 · `feature/generic-engine` · session `191657f9`
+
+> haz pull de los cambios del repo, resuelve conflictos y abre pr
