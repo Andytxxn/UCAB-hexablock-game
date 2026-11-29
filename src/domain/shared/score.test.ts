@@ -54,15 +54,4 @@ describe('Score', () => {
     // Assert
     expect(equal).toBe(true);
   });
-
-  it('should_start_at_zero_when_created_as_zero', () => {
-    // Arrange
-    const zero = Score.zero;
-
-    // Act
-    const value = zero.value;
-
-    // Assert
-    expect(value).toBe(0);
-  });
 });

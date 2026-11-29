@@ -118,19 +118,19 @@ export class FakeProgressModel implements IProgressModel {
 export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
   readonly gameId = toGameId('fake-game');
 
-  constructor(readonly undoLimit: UndoLimit = UndoLimit.none) {
+  constructor(protected readonly undoLimit: UndoLimit = UndoLimit.none) {
     super();
   }
 
-  createRules(): FakeRules {
+  protected createRules(): FakeRules {
     return new FakeRules();
   }
 
-  createScoring(): FakeScoring {
+  protected createScoring(): FakeScoring {
     return new FakeScoring();
   }
 
-  createInitialState(seed: Seed): FakeState {
+  protected createInitialState(seed: Seed): FakeState {
     return new FakeState(seed.value);
   }
 
