@@ -1,33 +1,31 @@
+import {
+  levelRecord as level,
+  playerProgress,
+  progressView as view,
+  recordView,
+} from '../../../tests/fakes/progress-fixtures';
+import { LevelNumber } from '../levels/level-number';
 import { GameId } from '../shared/game-id';
-import { LevelRecord, LevelRecordProps } from './level-record';
+import { Score } from '../shared/score';
+import { LevelRecord } from './level-record';
+import { LevelState } from './level-state';
 import { PlayerProgress } from './player-progress';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
 const LINES = GameId.of('hexa-lines');
-
-const level = (number: number, stars: number, bestScore: number, completed = false) =>
-  LevelRecord.create({ number, stars, bestScore, completed });
+const { completed } = LevelState;
 
 const progress = (highScore: number, ...records: LevelRecord[]) =>
-  PlayerProgress.create({ gameId: LINES, highScore, records });
-
-/** Public data of a progress, so results can be compared with toEqual. */
-const view = (p: PlayerProgress): { highScore: number; records: LevelRecordProps[] } => ({
-  highScore: p.highScore,
-  records: p.records.map((r) => ({ ...r })),
-});
+  playerProgress(LINES, highScore, ...records);
 
 describe('PlayerProgress.create', () => {
-  it.each([
-    { field: 'negative high score', highScore: -1, records: [] },
-    {
-      field: 'two records for one level',
-      highScore: 0,
-      records: [level(1, 1, 100), level(1, 3, 900)],
-    },
-  ])('should_throw_when_values_are_invalid ($field)', ({ highScore, records }) => {
+  it('should_throw_when_two_records_share_a_level', () => {
     // Arrange
-    const props = { gameId: LINES, highScore, records };
+    const props = {
+      gameId: LINES,
+      highScore: Score.of(0),
+      records: [level(1, 1, 100), level(1, 3, 900)],
+    };
 
     // Act
     const create = () => PlayerProgress.create(props);
@@ -47,7 +45,7 @@ describe('PlayerProgress.merge', () => {
     const merged = local.merge(remote);
 
     // Assert
-    expect(merged.highScore).toBe(1200);
+    expect(merged.highScore.value).toBe(1200);
   });
 
   it('should_keep_highest_stars_and_best_score_when_level_exists_on_both_sides', () => {
@@ -60,25 +58,25 @@ describe('PlayerProgress.merge', () => {
 
     // Assert
     expect(view(merged).records).toEqual([
-      { number: 1, stars: 3, bestScore: 900, completed: false },
+      { number: 1, state: 'unlocked', bestStars: 3, bestScore: 900 },
     ]);
   });
 
   it('should_mark_level_completed_when_completed_on_either_side', () => {
     // Arrange
-    const local = progress(0, level(1, 2, 300, false));
-    const remote = progress(0, level(1, 2, 300, true));
+    const local = progress(0, level(1, 2, 300));
+    const remote = progress(0, level(1, 2, 300, completed));
 
     // Act
     const merged = local.merge(remote);
 
     // Assert
-    expect(merged.records[0]?.completed).toBe(true);
+    expect(merged.records[0]?.state).toBe(completed);
   });
 
   it('should_keep_level_when_it_exists_on_only_one_side', () => {
     // Arrange
-    const local = progress(0, level(1, 3, 1200, true));
+    const local = progress(0, level(1, 3, 1200, completed));
     const remote = progress(0, level(2, 1, 400));
 
     // Act
@@ -86,14 +84,14 @@ describe('PlayerProgress.merge', () => {
 
     // Assert
     expect(view(merged).records).toEqual([
-      { number: 1, stars: 3, bestScore: 1200, completed: true },
-      { number: 2, stars: 1, bestScore: 400, completed: false },
+      { number: 1, state: 'completed', bestStars: 3, bestScore: 1200 },
+      { number: 2, state: 'unlocked', bestStars: 1, bestScore: 400 },
     ]);
   });
 
   it('should_not_change_progress_when_merging_with_empty', () => {
     // Arrange
-    const local = progress(1500, level(1, 3, 1200, true), level(2, 1, 400));
+    const local = progress(1500, level(1, 3, 1200, completed), level(2, 1, 400));
 
     // Act
     const merged = local.merge(PlayerProgress.empty(LINES));
@@ -105,7 +103,7 @@ describe('PlayerProgress.merge', () => {
   it('should_return_same_result_when_merge_order_is_swapped', () => {
     // Arrange
     const a = progress(900, level(1, 3, 500), level(3, 0, 50));
-    const b = progress(1100, level(1, 1, 900, true), level(2, 2, 700));
+    const b = progress(1100, level(1, 1, 900, completed), level(2, 2, 700));
 
     // Act
     const ab = a.merge(b);
@@ -118,7 +116,7 @@ describe('PlayerProgress.merge', () => {
   it('should_not_change_result_when_merge_is_applied_twice', () => {
     // Arrange
     const a = progress(900, level(1, 3, 500));
-    const b = progress(1100, level(1, 1, 900, true), level(2, 2, 700));
+    const b = progress(1100, level(1, 1, 900, completed), level(2, 2, 700));
     const once = a.merge(b);
 
     // Act
@@ -144,26 +142,26 @@ describe('PlayerProgress.merge', () => {
 describe('PlayerProgress.recordFor', () => {
   it('should_return_record_when_level_has_been_played', () => {
     // Arrange
-    const played = progress(0, level(1, 3, 1200, true), level(2, 1, 400));
+    const played = progress(0, level(1, 3, 1200, completed), level(2, 1, 400));
 
     // Act
-    const record = played.recordFor(2);
+    const record = played.recordFor(LevelNumber.of(2));
 
     // Assert
-    expect(record && { ...record }).toEqual({
+    expect(record && recordView(record)).toEqual({
       number: 2,
-      stars: 1,
+      state: 'unlocked',
+      bestStars: 1,
       bestScore: 400,
-      completed: false,
     });
   });
 
   it('should_return_null_when_level_has_no_record', () => {
     // Arrange
-    const played = progress(0, level(1, 3, 1200, true));
+    const played = progress(0, level(1, 3, 1200, completed));
 
     // Act
-    const record = played.recordFor(2);
+    const record = played.recordFor(LevelNumber.of(2));
 
     // Assert
     expect(record).toBeNull();

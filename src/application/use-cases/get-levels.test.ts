@@ -1,11 +1,12 @@
 import { LevelDefinition } from '@/domain/levels/level-definition';
 import { GameId } from '@/domain/shared/game-id';
 import { LevelRecord } from '@/domain/progress/level-record';
-import { PlayerProgress } from '@/domain/progress/player-progress';
+import { LevelState } from '@/domain/progress/level-state';
 
 import { FakeLevel } from '../../../tests/fakes/fake-level';
 import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level-repository';
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
+import { levelRecord, playerProgress } from '../../../tests/fakes/progress-fixtures';
 import { GetLevelsUseCase } from './get-levels';
 
 const FIT = GameId.of('hexa-fit');
@@ -13,7 +14,7 @@ const FIT = GameId.of('hexa-fit');
 const levels = new InMemoryLevelRepository([1, 2, 3].map((n) => new FakeLevel(FIT, n)));
 
 const progressWith = (...records: LevelRecord[]) =>
-  new InMemoryProgressRepository(PlayerProgress.create({ gameId: FIT, highScore: 0, records }));
+  new InMemoryProgressRepository(playerProgress(FIT, 0, ...records));
 
 const unlockedOf = (result: readonly { level: LevelDefinition; unlocked: boolean }[]) =>
   result.map(({ level, unlocked }) => ({ number: level.number.value, unlocked }));
@@ -36,9 +37,7 @@ describe('GetLevelsUseCase', () => {
 
   it('should_unlock_next_level_when_previous_level_is_completed', async () => {
     // Arrange
-    const progress = progressWith(
-      LevelRecord.create({ number: 1, stars: 2, bestScore: 300, completed: true }),
-    );
+    const progress = progressWith(levelRecord(1, 2, 300, LevelState.completed));
     const useCase = new GetLevelsUseCase(levels, progress);
 
     // Act
@@ -54,9 +53,7 @@ describe('GetLevelsUseCase', () => {
 
   it('should_keep_next_level_locked_when_previous_level_is_played_but_not_completed', async () => {
     // Arrange
-    const progress = progressWith(
-      LevelRecord.create({ number: 1, stars: 0, bestScore: 50, completed: false }),
-    );
+    const progress = progressWith(levelRecord(1, 0, 50));
     const useCase = new GetLevelsUseCase(levels, progress);
 
     // Act

@@ -1,47 +1,44 @@
+import { LevelNumber } from '../levels/level-number';
+import { Score } from '../shared/score';
+import { Stars } from '../shared/stars';
+import { LevelState } from './level-state';
 import { InvalidProgressError } from './progress-errors';
 
-export type Stars = 0 | 1 | 2 | 3;
-
 export interface LevelRecordProps {
-  readonly number: number;
-  readonly stars: number;
-  readonly bestScore: number;
-  readonly completed: boolean;
+  readonly number: LevelNumber;
+  readonly state: LevelState;
+  readonly bestStars: Stars;
+  readonly bestScore: Score;
 }
 
-/** Best result of a player on one level. Immutable: merge returns a new record. */
+/**
+ * Entity inside the progress aggregate, identified by its level number: the best result of a player on
+ * one level. Immutable: merge returns a new record.
+ */
 export class LevelRecord {
   private constructor(
-    readonly number: number,
-    readonly stars: Stars,
-    readonly bestScore: number,
-    readonly completed: boolean,
+    readonly number: LevelNumber,
+    readonly state: LevelState,
+    readonly bestStars: Stars,
+    readonly bestScore: Score,
   ) {}
 
   static create(props: LevelRecordProps): LevelRecord {
-    if (!Number.isInteger(props.number) || props.number < 1) {
-      throw new InvalidProgressError(`Level number must be an integer >= 1, got ${props.number}`);
+    if (props.state === LevelState.locked) {
+      throw new InvalidProgressError(
+        `Level ${props.number.value} has a record, so it cannot be locked`,
+      );
     }
-    if (!isStars(props.stars)) {
-      throw new InvalidProgressError(`Stars must be an integer from 0 to 3, got ${props.stars}`);
-    }
-    if (!Number.isInteger(props.bestScore) || props.bestScore < 0) {
-      throw new InvalidProgressError(`Best score must be an integer >= 0, got ${props.bestScore}`);
-    }
-    return new LevelRecord(props.number, props.stars, props.bestScore, props.completed);
+    return new LevelRecord(props.number, props.state, props.bestStars, props.bestScore);
   }
 
   /** Same rule as the backend: highest stars, highest best score, completed on either side. */
   merge(other: LevelRecord): LevelRecord {
-    return LevelRecord.create({
-      number: this.number,
-      stars: Math.max(this.stars, other.stars),
-      bestScore: Math.max(this.bestScore, other.bestScore),
-      completed: this.completed || other.completed,
-    });
+    return new LevelRecord(
+      this.number,
+      this.state.max(other.state),
+      this.bestStars.max(other.bestStars),
+      this.bestScore.max(other.bestScore),
+    );
   }
-}
-
-function isStars(value: number): value is Stars {
-  return Number.isInteger(value) && value >= 0 && value <= 3;
 }

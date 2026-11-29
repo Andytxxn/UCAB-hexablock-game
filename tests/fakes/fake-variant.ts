@@ -109,7 +109,7 @@ export class FakeProgressModel implements IProgressModel {
   record(progress: PlayerProgress, result: GameResult): PlayerProgress {
     return PlayerProgress.create({
       gameId: progress.gameId,
-      highScore: Math.max(progress.highScore, result.finalScore.score.value),
+      highScore: progress.highScore.max(result.finalScore.score),
       records: progress.records,
     });
   }
