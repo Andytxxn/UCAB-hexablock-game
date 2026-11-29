@@ -2,31 +2,19 @@ import { AuthorizationDecorator } from '@/application/aspects/authorization-deco
 import { LoggingDecorator } from '@/application/aspects/logging-decorator';
 import { NotAuthenticatedError } from '@/application/aspects/not-authenticated-error';
 import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
-import { toGameId } from '@/domain/progress/game-id';
-import { LevelRecord } from '@/domain/progress/level-record';
-import { PlayerProgress } from '@/domain/progress/player-progress';
+import { GameId } from '@/domain/shared/game-id';
+import { LevelState } from '@/domain/progress/level-state';
 
 import { FakeClock } from '../fakes/fake-clock';
 import { InMemoryAuthSession } from '../fakes/in-memory-auth-session';
 import { InMemoryProgressRepository } from '../fakes/in-memory-progress-repository';
+import { levelRecord, playerProgress, progressView as view } from '../fakes/progress-fixtures';
 import { RecordingLogger } from '../fakes/recording-logger';
 
-const SORT = toGameId('hexa-sort');
+const SORT = GameId.of('hexa-sort');
 
 const progress = (highScore: number, level: number) =>
-  PlayerProgress.create({
-    gameId: SORT,
-    highScore,
-    records: [
-      LevelRecord.create({ number: level, stars: 1, bestScore: highScore, completed: true }),
-    ],
-  });
-
-/** Public data of a progress, so results can be compared with toEqual. */
-const view = (p: PlayerProgress) => ({
-  highScore: p.highScore,
-  records: p.records.map((r) => ({ ...r })),
-});
+  playerProgress(SORT, highScore, levelRecord(level, 1, highScore, LevelState.completed));
 
 describe('SyncProgressUseCase wrapped by the logging and authorization aspects', () => {
   it('should_log_failure_and_leave_progress_untouched_when_no_session', async () => {

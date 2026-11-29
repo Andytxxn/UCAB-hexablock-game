@@ -2,7 +2,7 @@ import { LevelDefinition } from '../levels/level-definition';
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
 import { InvalidValueError } from '../shared/invalid-value-error';
-import { GameId } from './game-id';
+import { GameId } from '../shared/game-id';
 
 export interface GameResultProps {
   readonly gameId: GameId;

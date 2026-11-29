@@ -2,10 +2,10 @@ import { InvalidValueError } from '../shared/invalid-value-error';
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
 import { Score } from '../shared/score';
-import { toGameId } from './game-id';
+import { GameId } from '../shared/game-id';
 import { GameResult } from './game-result';
 
-const gameId = toGameId('hexa-lines');
+const gameId = GameId.of('hexa-lines');
 const final = FinalScore.of(Score.of(300));
 
 describe('GameResult', () => {

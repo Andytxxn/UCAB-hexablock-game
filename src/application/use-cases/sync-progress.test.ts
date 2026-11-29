@@ -1,30 +1,27 @@
-import { toGameId } from '@/domain/progress/game-id';
-import { LevelRecord, LevelRecordProps } from '@/domain/progress/level-record';
-import { PlayerProgress } from '@/domain/progress/player-progress';
+import { GameId } from '@/domain/shared/game-id';
+import { LevelState } from '@/domain/progress/level-state';
 
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
+import {
+  levelRecord,
+  playerProgress,
+  progressView as view,
+} from '../../../tests/fakes/progress-fixtures';
 import { UnavailableProgressRepository } from '../../../tests/fakes/unavailable-progress-repository';
 import { SyncProgressUseCase } from './sync-progress';
 
-const SORT = toGameId('hexa-sort');
+const SORT = GameId.of('hexa-sort');
 
-const progress = (highScore: number, ...records: LevelRecordProps[]) =>
-  PlayerProgress.create({ gameId: SORT, highScore, records: records.map(LevelRecord.create) });
-
-/** Public data of a progress, so results can be compared with toEqual. */
-const view = (p: PlayerProgress) => ({
-  highScore: p.highScore,
-  records: p.records.map((r) => ({ ...r })),
-});
+const { completed } = LevelState;
 
 describe('SyncProgressUseCase', () => {
   it('should_save_merged_progress_in_both_repositories_when_local_and_remote_differ', async () => {
     // Arrange
     const local = new InMemoryProgressRepository(
-      progress(900, { number: 1, stars: 3, bestScore: 500, completed: true }),
+      playerProgress(SORT, 900, levelRecord(1, 3, 500, completed)),
     );
     const remote = new InMemoryProgressRepository(
-      progress(1200, { number: 2, stars: 1, bestScore: 400, completed: false }),
+      playerProgress(SORT, 1200, levelRecord(2, 1, 400)),
     );
     const useCase = new SyncProgressUseCase(local, remote);
 
@@ -35,8 +32,8 @@ describe('SyncProgressUseCase', () => {
     const expected = {
       highScore: 1200,
       records: [
-        { number: 1, stars: 3, bestScore: 500, completed: true },
-        { number: 2, stars: 1, bestScore: 400, completed: false },
+        { number: 1, state: 'completed', bestStars: 3, bestScore: 500 },
+        { number: 2, state: 'unlocked', bestStars: 1, bestScore: 400 },
       ],
     };
     expect({
@@ -47,7 +44,7 @@ describe('SyncProgressUseCase', () => {
 
   it('should_keep_local_progress_unchanged_when_remote_is_unavailable', async () => {
     // Arrange
-    const before = progress(900, { number: 1, stars: 3, bestScore: 500, completed: true });
+    const before = playerProgress(SORT, 900, levelRecord(1, 3, 500, completed));
     const local = new InMemoryProgressRepository(before);
     const useCase = new SyncProgressUseCase(local, new UnavailableProgressRepository());
 

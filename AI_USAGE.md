@@ -63,27 +63,29 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 003 — Progress domain and driven ports
 
-- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/driven-ports`
+- **Dates:** 2026-11-28 → 2026-11-29 · **Authors:** Isabella Napolitano, Matias Leon · **Branches / PRs:** `feature/driven-ports` (#7), `refactor/progress-value-objects`
 - **Task:** Model player progress with the sync merge rule shared with the backend, a minimal level definition, and the driven ports the use cases need (progress, levels, leaderboard, auth, clock, logger).
 - **Tool:** Claude Code — Claude Opus 5.5
-- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md) and [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
   - 2026-11-28: plan, without code, `GameId`, `LevelRecord` and `PlayerProgress.merge()` (same rule as the backend), a minimal `LevelDefinition` and seven driven ports, with interface signatures and the list of merge tests.
   - 2026-11-28: split the auth inputs into register and login, trim the tests to the essential ones, then implement the plan with TDD.
   - 2026-11-28: add the negative high score and duplicate level cases to `PlayerProgress.create`, test first; leave `recordFor()` for later.
   - 2026-11-28: explain every file of the branch and one merge test, in Spanish, to defend it in class.
+  - 2026-11-29: apply the agreed design to the progress code: value objects and the design rules, and remove the repeated stars logic.
 - **Result obtained:**
   - A plan with signatures and test list; three design questions put to the team (`GameId` model, difficulty type, empty load).
   - `src/domain/progress/` (`game-id`, `level-record`, `player-progress`, `progress-errors`, with tests), `src/domain/levels/level-definition.ts`, seven ports in `src/application/ports/out/`, and the "Progress and sync" README section.
   - The `PlayerProgress.create` validation and its two table cases.
   - An explanation of each file (what, example, why that layer) and of the AAA parts of the commutativity test (not committed).
-- **Team modifications:** the AI proposed a single `Credentials { username, password }`; the team split it into `RegisterInput { username, email, password }` and `LoginInput { email, password }` to match the backend. The team cut the 13 proposed merge tests down to 8, dropping the associativity test and repeated cases. The team chose a branded open `GameId`, `'easy' | 'medium' | 'hard'` difficulty and an empty `PlayerProgress` on load, asked for the `create()` validations, and deferred `recordFor()` until `GetLevels` needs it.
+  - A single `Stars` value object; `GameId` as a shared value object; `LevelId`, `LevelNumber`, `Difficulty` and `LevelState`; `LevelDefinition` as an abstract entity; `LevelRecord` and `PlayerProgress` holding value objects only; the unlock rule moved from `GetLevelsUseCase` to `PlayerProgress.stateOf()`; ports taking a `LevelNumber`; README and first approach updated.
+- **Team modifications:** the AI proposed a single `Credentials { username, password }`; the team split it into `RegisterInput { username, email, password }` and `LoginInput { email, password }` to match the backend. The team cut the 13 proposed merge tests down to 8, dropping the associativity test and repeated cases. The team chose a branded open `GameId`, `'easy' | 'medium' | 'hard'` difficulty and an empty `PlayerProgress` on load, asked for the `create()` validations, and deferred `recordFor()` until `GetLevels` needs it. On the second branch the team chose which divergences from the design to fix (value objects, the unlock rule in the aggregate, `LevelDefinition` as an entity, ports with `LevelNumber`) and identified `LevelRecord` by `LevelNumber` instead of the design's `LevelId`, to match the backend's progress JSON.
 
 ### Entry 004 — Application use cases
 
 - **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/account-use-cases`
 - **Task:** Add the `IUseCase` input port and the use cases that do not need the game engine (levels, sync, leaderboard, login, register), generic over the game, with hand-written fakes for the ports.
 - **Tool:** Claude Code — Claude Opus 5.5
-- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md) and [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
   - 2026-11-28: plan, without code, `IUseCase<TIn, TOut>`, five use cases (`GetLevels` with `recordFor()`, `SyncProgress` with two progress repositories, `GetLeaderboard`, `Login`, `Register`) and hand-written fakes, with signatures and 2–3 tests each; then implement it with TDD.
   - 2026-11-28: define typed `InvalidCredentialsError` and `AccountAlreadyExistsError` in the auth port, throw them from the fake and assert the error type in the tests.
   - 2026-11-28: explain each use case, its constructor-injected ports, the SOLID principle behind it, what a fake is, and the sync test with the server down, in Spanish, to defend it in class.
@@ -98,7 +100,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/use-case-aspects`
 - **Task:** Separate cross-cutting concerns from business code (SPEC AOP-01 to AOP-05) with decorators over the generic `IUseCase`, without an AOP library.
 - **Tool:** Claude Code — Claude Opus 5.5
-- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md) and [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
   - 2026-11-28: plan, without code, `UseCaseDecorator`, a `LoggingDecorator` (name, duration with `IClock`, outcome, rethrow, no passwords or tokens) and an `AuthorizationDecorator` (`NotAuthenticatedError` without a session), with a test wrapping `SyncProgressUseCase` with both and the README AOP section; then implement it with TDD and only green commits.
   - 2026-11-28: explain AOP, the Decorator pattern and OCP/SRP/DIP, both decorators with an example, why logging goes outermost and what the combined test proves, in Spanish, to defend it in class.
 - **Result obtained:**

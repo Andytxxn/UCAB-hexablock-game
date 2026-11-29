@@ -19,13 +19,14 @@ import { IBoardShape } from '@/domain/hex/board-shape';
 import { HexBoard } from '@/domain/hex/hex-board';
 import { HexCoord } from '@/domain/hex/hex-coord';
 import { ElapsedTime } from '@/domain/shared/elapsed-time';
-import { FinalScore, Stars } from '@/domain/shared/final-score';
+import { FinalScore } from '@/domain/shared/final-score';
+import { Stars } from '@/domain/shared/stars';
 import { GameStatus } from '@/domain/shared/game-status';
 import { Points, Score } from '@/domain/shared/score';
 import { TurnNumber } from '@/domain/shared/turn-number';
 import { BaseVariantFactory } from '@/domain/engine/variant-factory';
 import { GameResult } from '@/domain/progress/game-result';
-import { toGameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 import { IProgressModel } from '@/domain/progress/progress-model';
 import { Seed } from '@/domain/shared/seed';
@@ -108,7 +109,7 @@ export class FakeProgressModel implements IProgressModel {
   record(progress: PlayerProgress, result: GameResult): PlayerProgress {
     return PlayerProgress.create({
       gameId: progress.gameId,
-      highScore: Math.max(progress.highScore, result.finalScore.score.value),
+      highScore: progress.highScore.max(result.finalScore.score),
       records: progress.records,
     });
   }
@@ -116,7 +117,7 @@ export class FakeProgressModel implements IProgressModel {
 
 /** The initial total is the seed, so a test can see which seed the match started from. */
 export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
-  readonly gameId = toGameId('fake-game');
+  readonly gameId = GameId.of('fake-game');
 
   constructor(protected readonly undoLimit: UndoLimit = UndoLimit.none) {
     super();

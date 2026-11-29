@@ -1,11 +1,12 @@
 import { IUseCase } from '@/application/ports/in/use-case';
 import { ILeaderboardGateway, LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
-import { GameId } from '@/domain/progress/game-id';
+import { LevelNumber } from '@/domain/levels/level-number';
+import { GameId } from '@/domain/shared/game-id';
 
 export interface GetLeaderboardInput {
   readonly gameId: GameId;
   /** Ranking of one level; omitted for the game-wide ranking. */
-  readonly level?: number;
+  readonly level?: LevelNumber;
   readonly limit: number;
 }
 

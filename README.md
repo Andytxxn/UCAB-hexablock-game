@@ -59,27 +59,35 @@ synchronous.
 ### Progress and sync
 
 `PlayerProgress` (`src/domain/progress/player-progress.ts`) is the aggregate root of a player's progress in
-one game; `LevelRecord` holds the best result on one level. Both are immutable and validate on creation
-(stars are integers from 0 to 3, scores are never negative).
+one game; `LevelRecord` is the entity inside it that holds the best result on one level, identified by its
+`LevelNumber` (the backend's progress JSON identifies levels the same way). Both are immutable and hold
+value objects only: `GameId`, `Score` (high score and best score), `LevelNumber`, `Stars` and `LevelState`
+(locked · unlocked · completed). A record cannot be `locked`, because a level with a record has been played.
 
 `PlayerProgress.merge(other)` is the sync conflict rule and **must stay identical to the backend's**:
 
 - `highScore`: the higher one.
-- Per level: the higher `stars`, the higher `bestScore`, and `completed` if it is true on either side.
+- Per level: the higher `bestStars`, the higher `bestScore`, and the further `state` (completed on either
+  side wins; the adapter maps it to the backend's `completed` flag).
 - A level present on one side only is kept.
 
-Every field is a maximum (or an OR), so the merge is commutative (local/remote order does not matter),
-idempotent (syncing twice changes nothing), and `PlayerProgress.empty(gameId)` is its identity. Merging
-progress of two different games throws `ProgressMismatchError`.
+Every field is a maximum, so the merge is commutative (local/remote order does not matter), idempotent
+(syncing twice changes nothing), and `PlayerProgress.empty(gameId)` is its identity. Merging progress of two
+different games throws `ProgressMismatchError`.
 
-`GameId` (`src/domain/progress/game-id.ts`) is a **branded string**, created with `toGameId()`. The domain
-only checks its format (lowercase kebab-case). Which ids exist (`hexa-lines`, `hexa-fit`, `hexa-sort`,
+The unlock rule is an invariant of the aggregate, so it lives in `PlayerProgress.stateOf(level)`, not in a
+use case: a played level keeps its own state, level 1 is always unlocked, and level n unlocks once level
+n − 1 is completed. `GetLevelsUseCase` only asks for it.
+
+`GameId` (`src/domain/shared/game-id.ts`) is a value object created with `GameId.of()`. The domain only
+checks its format (lowercase kebab-case). Which ids exist (`hexa-lines`, `hexa-fit`, `hexa-sort`,
 `hexa-merge`) is decided by the variant modules registered in `main/`, so a fifth variant needs no domain
 change. Trade-off: there is no compile-time exhaustiveness over the ids, so the registry catches an unknown
 but well-formed id at runtime.
 
-`LevelDefinition` (`src/domain/levels/level-definition.ts`) is an interface, not the abstract class of the
-first approach: it has no behaviour, and each variant's level type extends it.
+`LevelDefinition` (`src/domain/levels/level-definition.ts`) is an abstract entity identified by its
+`LevelId`, with `gameId`, `number: LevelNumber` and `difficulty: Difficulty`. Its constructor is protected:
+only a variant's level type (`FitLevel`, `SortLevel`) can be created.
 
 ## Generic engine
 
@@ -165,14 +173,15 @@ UCAB-hexablock-game/
 ├── src/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens
 │   ├── domain/                 # Entities — DDD tactical patterns, no loose primitives
-│   │   ├── shared/             #   value objects used by several modules: Score, Points, Stars, Seed,
-│   │   │                       #   SourceCursor, UndoLimit...
+│   │   ├── shared/             #   value objects used by several modules: GameId, Score, Points, Stars,
+│   │   │                       #   Seed, SourceCursor, UndoLimit...
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
 │   │   ├── engine/             #   GameEngine, IGameRules, BaseGameRules, GameState, TurnResult, lifecycle,
 │   │   │                       #   undo (Snapshot, SnapshotHistory), domain events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
-│   │   ├── levels/             #   LevelDefinition, FitLevel, SortLevel and their builders
-│   │   ├── progress/           #   GameId, PlayerProgress (aggregate), LevelRecord, IProgressModel
+│   │   ├── levels/             #   LevelDefinition, LevelId, LevelNumber, Difficulty, FitLevel, SortLevel
+│   │   │                       #   and their builders
+│   │   ├── progress/           #   PlayerProgress (aggregate), LevelRecord, LevelState, IProgressModel
 │   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
 │   │       ├── hexa-lines/     #   domain service and its GameId constant
 │   │       ├── hexa-fit/

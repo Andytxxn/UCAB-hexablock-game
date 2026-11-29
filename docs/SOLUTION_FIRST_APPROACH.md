@@ -108,9 +108,9 @@ operations that return a new instance (`score.add(points)`). No setters.
 | Value object | Wraps | Invariant | Used by |
 |---|---|---|---|
 | `GameId` | text | non-empty, kebab-case; values agreed with the backend | factory, levels, progress |
-| `LevelId` | text | non-empty | levels, progress |
-| `LevelNumber` | integer | ≥ 1 | levels |
-| `Difficulty` | closed set | values to be defined by the team | levels |
+| `LevelId` | text | non-empty | levels |
+| `LevelNumber` | integer | ≥ 1; `isFirst()`, `previous()` | levels, progress |
+| `Difficulty` | closed set | easy · medium · hard | levels |
 | `HexCoord` | integers `q`, `r` | both integers | everywhere |
 | `HexDirection`, `Axis` | closed sets | 6 and 3 instances | geometry, `Merge` slides |
 | `RotationSteps` | integer | 0 to 5, normalised modulo 6 | `Piece.rotated` |
@@ -136,12 +136,12 @@ operations that return a new instance (`score.add(points)`). No setters.
 | `ColorStack` | ordered `Color`s | non-empty; capacity to be defined | Sort |
 | `NumberTile` | integer | power of two ≥ 2 | Merge |
 | `Combo`, `TokenCount`, `GoalTarget` | integer | ≥ 1 | events, `SortLevel` |
-| `LevelState` | closed set | locked · unlocked · completed | `LevelRecord` |
+| `LevelState` | closed set | locked · unlocked · completed, ordered; `max(other)` | `LevelRecord`, `PlayerProgress.stateOf` |
 
 **Entities** have an identity that outlives their attribute values:
 
 - `LevelDefinition` and its subclasses, identified by `LevelId` (section 3.10).
-- `LevelRecord`, identified by `LevelId`, inside the progress aggregate (section 3.11).
+- `LevelRecord`, identified by `LevelNumber`, inside the progress aggregate (section 3.11).
 
 **Aggregates**, each changed only through its root:
 
@@ -541,10 +541,14 @@ equals the area of the figure.
 
 - `PlayerProgress`: aggregate root, identity `GameId` (one per variant on the device). Holds the
   `LevelRecord`s and the high score (`Score`). Invariants: levels unlock in order; stars and high score never
-  go down. It changes only through its own methods (`recordLevel(level: LevelId, score: FinalScore)`,
+  go down. It changes only through its own methods (`recordLevel(level: LevelNumber, score: FinalScore)`,
   `recordHighScore(score: Score)`), and each returns a new aggregate.
-- `LevelRecord`: entity inside the aggregate, identity `LevelId`. Holds `state: LevelState`,
+- `LevelRecord`: entity inside the aggregate, identity `LevelNumber`, the same key the backend's progress
+  JSON uses. Holds `state: LevelState` (never `locked`: a record means the level was played),
   `bestStars: Stars` and `bestScore: Score`.
+- `stateOf(level: LevelNumber): LevelState` is the unlock rule: a played level keeps its own state, the
+  first level is unlocked, and any other unlocks once the one before it is completed. `GetLevelsUseCase`
+  only asks for it.
 - `merge(other: PlayerProgress): PlayerProgress` takes the maximum of each field. It is the conflict rule
   for syncing, and the backend applies the same one.
 - `GameResult`: value object with `gameId: GameId`, `level: LevelId?`, `outcome: GameStatus` and

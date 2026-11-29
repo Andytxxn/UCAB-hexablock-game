@@ -1,6 +1,6 @@
 import { IUseCase } from '@/application/ports/in/use-case';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
-import { GameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 
 export interface SyncProgressInput {
   readonly gameId: GameId;

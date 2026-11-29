@@ -3,12 +3,13 @@ import {
   LeaderboardEntry,
   LeaderboardQuery,
 } from '@/application/ports/out/leaderboard-gateway';
-import { GameId } from '@/domain/progress/game-id';
+import { LevelNumber } from '@/domain/levels/level-number';
+import { GameId } from '@/domain/shared/game-id';
 
 export interface SeededRanking {
   readonly gameId: GameId;
   /** Omitted for the game-wide ranking. */
-  readonly level?: number;
+  readonly level?: LevelNumber;
   readonly entries: readonly LeaderboardEntry[];
 }
 
@@ -17,7 +18,9 @@ export class FakeLeaderboardGateway implements ILeaderboardGateway {
   constructor(private readonly rankings: readonly SeededRanking[]) {}
 
   async getTop(gameId: GameId, query: LeaderboardQuery): Promise<readonly LeaderboardEntry[]> {
-    const ranking = this.rankings.find((r) => r.gameId === gameId && r.level === query.level);
+    const ranking = this.rankings.find(
+      (r) => r.gameId.equals(gameId) && r.level?.value === query.level?.value,
+    );
     return (ranking?.entries ?? []).slice(0, query.limit);
   }
 }
