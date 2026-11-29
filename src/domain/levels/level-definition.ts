@@ -1,4 +1,4 @@
-import { GameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 

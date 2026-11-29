@@ -1,5 +1,5 @@
 import { LevelDefinition } from '../levels/level-definition';
-import { GameId } from '../progress/game-id';
+import { GameId } from '../shared/game-id';
 import { IProgressModel } from '../progress/progress-model';
 import { Seed } from '../shared/seed';
 import { UndoLimit } from '../shared/undo-limit';

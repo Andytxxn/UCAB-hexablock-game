@@ -1,4 +1,4 @@
-import { toGameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { LevelRecord, LevelRecordProps } from '@/domain/progress/level-record';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
@@ -6,7 +6,7 @@ import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progr
 import { UnavailableProgressRepository } from '../../../tests/fakes/unavailable-progress-repository';
 import { SyncProgressUseCase } from './sync-progress';
 
-const SORT = toGameId('hexa-sort');
+const SORT = GameId.of('hexa-sort');
 
 const progress = (highScore: number, ...records: LevelRecordProps[]) =>
   PlayerProgress.create({ gameId: SORT, highScore, records: records.map(LevelRecord.create) });

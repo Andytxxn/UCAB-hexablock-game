@@ -2,7 +2,7 @@ import { AuthorizationDecorator } from '@/application/aspects/authorization-deco
 import { LoggingDecorator } from '@/application/aspects/logging-decorator';
 import { NotAuthenticatedError } from '@/application/aspects/not-authenticated-error';
 import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
-import { toGameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
@@ -11,7 +11,7 @@ import { InMemoryAuthSession } from '../fakes/in-memory-auth-session';
 import { InMemoryProgressRepository } from '../fakes/in-memory-progress-repository';
 import { RecordingLogger } from '../fakes/recording-logger';
 
-const SORT = toGameId('hexa-sort');
+const SORT = GameId.of('hexa-sort');
 
 const progress = (highScore: number, level: number) =>
   PlayerProgress.create({

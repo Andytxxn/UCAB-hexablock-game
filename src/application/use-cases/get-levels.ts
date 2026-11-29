@@ -2,7 +2,7 @@ import { IUseCase } from '@/application/ports/in/use-case';
 import { ILevelRepository } from '@/application/ports/out/level-repository';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { GameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
 export interface GetLevelsInput {

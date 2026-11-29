@@ -1,4 +1,4 @@
-import { GameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
 /** Where progress is stored. Implemented by the local (SQLite) and the remote (API) repositories. */

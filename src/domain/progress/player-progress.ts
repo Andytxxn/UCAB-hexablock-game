@@ -1,4 +1,4 @@
-import { GameId } from './game-id';
+import { GameId } from '../shared/game-id';
 import { LevelRecord } from './level-record';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
@@ -45,8 +45,8 @@ export class PlayerProgress {
   }
 
   merge(other: PlayerProgress): PlayerProgress {
-    if (other.gameId !== this.gameId) {
-      throw new ProgressMismatchError(this.gameId, other.gameId);
+    if (!other.gameId.equals(this.gameId)) {
+      throw new ProgressMismatchError(this.gameId.value, other.gameId.value);
     }
     const byLevel = new Map<number, LevelRecord>();
     for (const record of [...this.records, ...other.records]) {

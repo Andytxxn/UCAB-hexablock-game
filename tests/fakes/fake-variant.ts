@@ -26,7 +26,7 @@ import { Points, Score } from '@/domain/shared/score';
 import { TurnNumber } from '@/domain/shared/turn-number';
 import { BaseVariantFactory } from '@/domain/engine/variant-factory';
 import { GameResult } from '@/domain/progress/game-result';
-import { toGameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 import { IProgressModel } from '@/domain/progress/progress-model';
 import { Seed } from '@/domain/shared/seed';
@@ -117,7 +117,7 @@ export class FakeProgressModel implements IProgressModel {
 
 /** The initial total is the seed, so a test can see which seed the match started from. */
 export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
-  readonly gameId = toGameId('fake-game');
+  readonly gameId = GameId.of('fake-game');
 
   constructor(protected readonly undoLimit: UndoLimit = UndoLimit.none) {
     super();

@@ -1,9 +1,9 @@
-import { toGameId } from './game-id';
+import { GameId } from '../shared/game-id';
 import { LevelRecord, LevelRecordProps } from './level-record';
 import { PlayerProgress } from './player-progress';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
-const LINES = toGameId('hexa-lines');
+const LINES = GameId.of('hexa-lines');
 
 const level = (number: number, stars: number, bestScore: number, completed = false) =>
   LevelRecord.create({ number, stars, bestScore, completed });
@@ -131,7 +131,7 @@ describe('PlayerProgress.merge', () => {
   it('should_throw_when_merging_progress_of_different_games', () => {
     // Arrange
     const lines = progress(100);
-    const fit = PlayerProgress.empty(toGameId('hexa-fit'));
+    const fit = PlayerProgress.empty(GameId.of('hexa-fit'));
 
     // Act
     const merge = () => lines.merge(fit);

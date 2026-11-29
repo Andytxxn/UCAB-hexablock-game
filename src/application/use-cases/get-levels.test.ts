@@ -1,5 +1,5 @@
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { toGameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
@@ -7,7 +7,7 @@ import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level-re
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
 import { GetLevelsUseCase } from './get-levels';
 
-const FIT = toGameId('hexa-fit');
+const FIT = GameId.of('hexa-fit');
 
 const levelDef = (number: number): LevelDefinition => ({
   id: `fit-${number}`,

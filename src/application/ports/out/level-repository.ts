@@ -1,5 +1,5 @@
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { GameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 
 export interface ILevelRepository {
   /** Levels of a game, sorted by number. */

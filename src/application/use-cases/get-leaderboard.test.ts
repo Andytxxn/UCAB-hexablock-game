@@ -1,9 +1,9 @@
-import { toGameId } from '@/domain/progress/game-id';
+import { GameId } from '@/domain/shared/game-id';
 
 import { FakeLeaderboardGateway } from '../../../tests/fakes/fake-leaderboard-gateway';
 import { GetLeaderboardUseCase } from './get-leaderboard';
 
-const MERGE = toGameId('hexa-merge');
+const MERGE = GameId.of('hexa-merge');
 
 const gateway = new FakeLeaderboardGateway([
   {
