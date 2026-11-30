@@ -133,3 +133,49 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-29 15:08:40 UTC-04:00 · `refactor/progress-value-objects` · session `2d83249f`
 
 > haz pull de los cambios nuevos, si no hay nada nuevo abre pr
+
+## 2026-11-30 19:27:04 UTC-04:00 · `refactor/progress-value-objects` · session `f7e85b40`
+
+> haz pull de los cambios nuevos en el repo y explicamelos
+
+## 2026-11-30 19:32:20 UTC-04:00 · `develop` · session `f7e85b40`
+
+> Muy bien, vamos a modificar la arquitectura del game. Ya no vamos a utilizar patrones de DD táctico. Entiéndase value objects, entidades agregados. Para simplificar el diseño de la aplicación, lo que sí se tiene que mantener y no es negociable es lo que enuncia el enunciado. Es decir, los patrones de diseño, la arquitectura clean, la programación AOP, lo que ya tenemos identificado, solamente que vamos a reestructurar la capa de dominio para que no utilice necesariamente DDD táctico. Además, hay un par de cosas que hay que corregir. Por ejemplo, el engine no debe implementar la interfaz undoable porque eso viola fuertemente ISP. Esa excepción documentada realmente no está justificada bien, o sea, eso está incorrecto. Además, también vamos a quitar el tema de los value objects en exceso, porque además hay muchos tipos que tratan de lo mismo y siento que hay duplicación de lógica. Por eso es que también quiero salir de táctico. Quiero, eso sí, mantener la arquitectura clean, donde en la capa de dominio estén las reglas de negocio y la capa de aplicación sea la que orqueste y que tenga los casos de uso, y también tener los adaptadores de interfaz para los frameworks. Entonces, reestructurar la capa de dominio con estos cambios, que sea más simplificada, pero que no tenga dependencias y que trate de las reglas puras del negocio.
+
+## 2026-11-30 19:44:16 UTC-04:00 · `develop` · session `f7e85b40`
+
+> vamos con la A, el decorator
+
+## 2026-11-30 19:48:27 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> <task-notification>
+> <task-id>abd9743b8744df0e8</task-id>
+> <tool-use-id>toolu_01Up37wvdNXzRpmnroSv6K4w</tool-use-id>
+> <output-file>C:\Users\matia\AppData\Local\Temp\claude\070a11abffca8c9a\f7e85b40-8511-4349-a286-c4fb30c4054f\tasks\abd9743b8744df0e8.output</output-file>
+> <status>completed</status>
+> <summary>Agent "Builder check on design doc" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>I found one question that matters before planning. Everything else the design either settles or leaves to the builder.
+>
+> **1. Does Hexa Merge get redo, or only undo?**
+>
+> - **The conflict:** the spec gives Hexa Merge undo only: FUN-08 says "Undo and redo in Hexa Fit. Undo of one move in Hexa Merge", and MRG-09 says "Undo of one move". The design wraps every variant with an undo limit above zero in the same `UndoableMatch`, which implements the full `IUndoable` (`undo`, `redo`, `canUndo`, `canRedo`). So Hexa Merge would get a working redo that the spec never asks for.
+> - **Why it matters:** the design exists to fix an ISP violation (methods a variant does not use), and one of its anti-goals is "any engine or match carrying methods that do nothing for its variant". Today's code also gives Merge a redo (`UndoLimit.of(1)` with a redo stack), so "keep current behaviour" and "follow FUN-08" lead to different designs.
+> - **How the answer changes the plan:**
+>   - **If Merge keeps redo:** the plan follows the design as written. I would add one line to the README explaining why Merge offers more than FUN-08 requires.
+>   - **If Merge must not have redo:** `IUndoable` splits into an undo interface and a redo interface. The variant factory needs a second setting next to `undoLimit` (for example "redo allowed"), so the choice stays in configuration and never becomes a check on the variant type. The `createMatch` return shape changes from `{ match, undo }` to something like `{ match, undo, redo }`. The decorator needs either two classes or a history that can't redo, and the tests and README rows change to match. That touches the interface, the factory, the decorator and the docs, so I can't guess it and fix it later cheaply.
+>
+> **Also check before planning:** the document's header says "Status: pending approval". If the team hasn't approved it yet, especially undo approach A and dropping the field validation (`InvalidProgressError`, the duplicate-level check, the number checks), the plan could be built on decisions that still change.
+>
+> I didn't treat the following as questions, because the design settles them or I can decide them myself:
+> - **The `IRestorable` loophole:** the variants without undo get the bare `GameEngine` back, typed only as `IMatch`, so `snapshot()`/`restore()` are still public on the object. I'd extend `tests/architecture/single-entry-point` to forbid importing `GameEngine` or `IRestorable` outside `src/domain/engine/`. The team caught this same kind of bypass before (AI_USAGE, the entry that describes the engine's two ways to play a move).
+> - **The error `HexCoord` throws:** it keeps its integer check, but `InvalidValueError` is being removed, so it needs a replacement.
+> - **The "Entities" layer name:** it stays in the docs. It comes from Clean Architecture (SPEC section 6), not from DDD.
+>
+> The backend repository has no progress code yet, so I couldn't check the claim that the merge rule is "identical to the backend's" against real code.</result>
+> <usage><subagent_tokens>121739</subagent_tokens><tool_uses>12</tool_uses><duration_ms>138215</duration_ms></usage>
+> </task-notification>
+
+## 2026-11-30 19:54:31 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> si, merge tambien puede rehacer
