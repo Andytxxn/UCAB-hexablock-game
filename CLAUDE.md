@@ -29,7 +29,8 @@ The backend lives in the sibling repository `UCAB-hexablock-api`.
 
 - **One engine, not four games.** Board, rendering, persistence and game flow are written once. Each variant
   is an instantiation of the generic engine (`HexBoard<TCell>`, `IGameRules<TCell, TMove, TState>`,
-  `GameEngine<TCell, TMove, TState>`, `IPieceSource<TPiece>`, `IScoringPolicy<TState>`), never a copy.
+  `GameEngine<TCell, TMove, TState, TStats>`, `IPieceSource<TPiece>`, `IScoringPolicy<TState, TStats>`),
+  never a copy.
 - **No conditionals on the variant type** inside the engine, the use cases or the shared screens. A fifth
   variant must be addable with new classes or configuration only (`docs/EXTENSIBILITY.md`).
 - **Clean Architecture**, four layers, dependencies point inward only. The engine and the variant rules live

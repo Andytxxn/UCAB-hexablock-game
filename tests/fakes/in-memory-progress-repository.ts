@@ -1,20 +1,23 @@
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
+import { GameProgress } from '@/domain/progress/game-progress';
 import { GameId } from '@/domain/shared/game-id';
-import { PlayerProgress } from '@/domain/progress/player-progress';
-import { emptyProgress } from '@/domain/progress/progress-rules';
 
-export class InMemoryProgressRepository implements IProgressRepository {
-  private readonly stored = new Map<string, PlayerProgress>();
+export class InMemoryProgressRepository<TProgress> implements IProgressRepository<TProgress> {
+  private readonly stored = new Map<string, GameProgress<TProgress>>();
 
-  constructor(...seed: PlayerProgress[]) {
+  /** `empty` is what a game with nothing stored loads as. */
+  constructor(
+    private readonly empty: TProgress,
+    ...seed: GameProgress<TProgress>[]
+  ) {
     seed.forEach((progress) => this.stored.set(progress.gameId, progress));
   }
 
-  async load(gameId: GameId): Promise<PlayerProgress> {
-    return this.stored.get(gameId) ?? emptyProgress(gameId);
+  async load(gameId: GameId): Promise<GameProgress<TProgress>> {
+    return this.stored.get(gameId) ?? { gameId, progress: this.empty };
   }
 
-  async save(progress: PlayerProgress): Promise<void> {
+  async save(progress: GameProgress<TProgress>): Promise<void> {
     this.stored.set(progress.gameId, progress);
   }
 }

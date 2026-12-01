@@ -1,10 +1,15 @@
-import { FinalScore } from '../shared/final-score';
-import { Score } from '../shared/score';
 import { GameEvent } from './game-event';
 
-/** Strategy: how a variant scores. Kept apart from the rules so it can be swapped without touching them. */
-export interface IScoringPolicy<TState> {
-  /** Points earned by one accepted turn, never negative. */
-  points(before: TState, after: TState, events: readonly GameEvent[]): number;
-  finalScore(end: TState, score: Score, elapsedMs: number): FinalScore;
+/**
+ * Strategy: how a variant scores. Kept apart from the rules so it can be swapped without touching them.
+ * `TStats` is whatever the variant measures (score, stars, moves, time); the engine holds it without
+ * looking inside. The policy keeps nothing between calls: each method returns new stats.
+ */
+export interface IScoringPolicy<TState, TStats> {
+  /** The stats of a match that has just started. */
+  initialStats(): TStats;
+  /** The stats after one accepted turn. */
+  update(stats: TStats, before: TState, after: TState, events: readonly GameEvent[]): TStats;
+  /** The stats of the match as it ends now (for example with its elapsed time). */
+  final(stats: TStats): TStats;
 }

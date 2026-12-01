@@ -17,6 +17,11 @@
 >   `validMoves` removed from `IGameRules`, and the variant factory receiving a seed instead of a generator.
 > - **Revised on 2026-11-30:** sections 3.0, 3.2, 3.5, 3.11 and the value-object vocabulary throughout are
 >   superseded by `docs/superpowers/specs/2026-11-30-simplify-domain-design.md` (see the notes there).
+> - **Revised on 2026-12-01:** the lifecycle and pause (sections 3.2 to 3.4), `GameStatus`, `Score`,
+>   `FinalScore`, `GameResult` and `PlayerProgress` are gone. The rules end the match (`canContinue`, and
+>   `GameWon`/`GameLost` among their events), the scoring policy keeps generic `TStats`, and progress is
+>   `GameProgress<TProgress>`. See the README, "Generic engine" and "Progress and sync", and the revision
+>   section of the design above.
 >
 > The sibling document for the backend is `docs/SOLUTION_FIRST_APPROACH.md` in `UCAB-hexablock-api`.
 
@@ -318,6 +323,9 @@ it with an early exit, so the common case (a move exists) is cheap. Fit has no d
 5. If `status` is no longer `playing`, change the lifecycle and publish `GameLost` or `GameWon`.
 
 ### 3.4 Lifecycle (State)
+
+> **Removed on 2026-12-01:** pause is not a requirement and the rules decide when the match ends
+> (`IGameRules.canContinue`), so there is no lifecycle. Kept below as history.
 
 Four states: `PlayingState`, `PausedState`, `GameOverState` and `VictoryState`.
 

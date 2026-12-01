@@ -12,10 +12,10 @@ export interface SyncProgressInput {
  * backend merges it with its own (the conflict rule lives only there) and returns the result, which
  * replaces the local one. A failed request leaves the local progress untouched.
  */
-export class SyncProgressUseCase implements IUseCase<SyncProgressInput, void> {
+export class SyncProgressUseCase<TProgress> implements IUseCase<SyncProgressInput, void> {
   constructor(
-    private readonly local: IProgressRepository,
-    private readonly backend: IProgressGateway,
+    private readonly local: IProgressRepository<TProgress>,
+    private readonly backend: IProgressGateway<TProgress>,
   ) {}
 
   async execute({ gameId }: SyncProgressInput): Promise<void> {

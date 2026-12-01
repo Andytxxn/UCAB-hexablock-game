@@ -1,7 +1,6 @@
 import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant';
 import { RecordingListener } from '../../../tests/fakes/recording-listener';
 
-import { GameStatus } from '../shared/game-status';
 import { GameEventBus } from './game-event-bus';
 
 describe('BaseVariantFactory', () => {
@@ -14,7 +13,6 @@ describe('BaseVariantFactory', () => {
 
     // Assert
     expect(match.state.total).toBe(42);
-    expect(match.status).toBe(GameStatus.Playing);
   });
 
   it('should_play_with_the_rules_and_scoring_of_its_variant', () => {
@@ -25,7 +23,7 @@ describe('BaseVariantFactory', () => {
     match.submitMove(FakeMove.adding(6));
 
     // Assert
-    expect(match.score.value).toBe(6);
+    expect(match.stats.points).toBe(6);
   });
 
   it('should_undo_moves_played_through_the_match_when_the_variant_allows_it', () => {
@@ -37,7 +35,7 @@ describe('BaseVariantFactory', () => {
     undo?.undo();
 
     // Assert
-    expect(match.score.value).toBe(0);
+    expect(match.stats.points).toBe(0);
   });
 
   it('should_return_no_undo_when_the_variant_has_none', () => {

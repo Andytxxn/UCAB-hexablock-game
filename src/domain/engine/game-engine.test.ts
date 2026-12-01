@@ -1,3 +1,4 @@
+import { FakeClock } from '../../../tests/fakes/fake-clock';
 import {
   FakeMove,
   FakeRules,
@@ -7,34 +8,33 @@ import {
 } from '../../../tests/fakes/fake-variant';
 import { RecordingListener } from '../../../tests/fakes/recording-listener';
 
-import { GameStatus } from '../shared/game-status';
 import { GameEngine } from './game-engine';
 import { GameLost, GameWon } from './game-event';
 import { GameEventBus } from './game-event-bus';
 import { RejectionReason } from './turn-result';
 
-function newEngine(initial = new FakeState()) {
+function newEngine(initial = new FakeState(), scoring = new FakeScoring()) {
   const bus = new GameEventBus();
   const listener = new RecordingListener();
   bus.subscribe(listener);
-  const engine = new GameEngine(initial, new FakeRules(), new FakeScoring(), bus);
+  const engine = new GameEngine(initial, new FakeRules(), scoring, bus);
   return { engine, listener };
 }
 
 describe('GameEngine', () => {
-  it('should_be_playing_with_zero_score_when_created', () => {
+  it('should_start_with_the_initial_stats_of_its_scoring_when_created', () => {
     // Arrange
     const { engine } = newEngine();
 
     // Act
-    const { status, score } = engine;
+    const { stats } = engine;
 
     // Assert
-    expect(status).toBe(GameStatus.Playing);
-    expect(score.value).toBe(0);
+    expect(stats.points).toBe(0);
+    expect(stats.moves).toBe(0);
   });
 
-  it('should_keep_the_new_state_and_add_its_points_when_the_move_is_accepted', () => {
+  it('should_keep_the_new_state_and_update_the_stats_when_the_move_is_accepted', () => {
     // Arrange
     const { engine } = newEngine();
 
@@ -45,10 +45,11 @@ describe('GameEngine', () => {
     expect(result.accepted()).toBe(true);
     expect(engine.state.total).toBe(5);
     expect(engine.state.turn).toBe(1);
-    expect(engine.score.value).toBe(5);
+    expect(engine.stats.points).toBe(5);
+    expect(engine.stats.moves).toBe(1);
   });
 
-  it('should_keep_state_and_score_when_the_move_is_invalid', () => {
+  it('should_keep_state_and_stats_when_the_move_is_invalid', () => {
     // Arrange
     const { engine } = newEngine();
     engine.submitMove(FakeMove.adding(3));
@@ -57,9 +58,9 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.invalid());
 
     // Assert
-    expect(result.reason).toBe(RejectionReason.InvalidMove);
+    expect(result.rejectedFor(RejectionReason.InvalidMove)).toBe(true);
     expect(engine.state.total).toBe(3);
-    expect(engine.score.value).toBe(3);
+    expect(engine.stats.moves).toBe(1);
   });
 
   it('should_publish_the_turn_events_when_the_move_is_accepted', () => {
@@ -84,56 +85,7 @@ describe('GameEngine', () => {
     expect(listener.heard).toStrictEqual([]);
   });
 
-  it('should_reject_moves_as_not_playing_when_paused', () => {
-    // Arrange
-    const { engine } = newEngine();
-    engine.pause();
-
-    // Act
-    const result = engine.submitMove(FakeMove.adding(5));
-
-    // Assert
-    expect(result.reason).toBe(RejectionReason.NotPlaying);
-    expect(engine.score.value).toBe(0);
-  });
-
-  it('should_still_report_playing_when_paused', () => {
-    // Arrange
-    const { engine } = newEngine();
-
-    // Act
-    engine.pause();
-
-    // Assert
-    expect(engine.status).toBe(GameStatus.Playing);
-  });
-
-  it('should_keep_the_outcome_when_paused_after_the_end', () => {
-    // Arrange
-    const { engine } = newEngine();
-    engine.submitMove(FakeMove.losing());
-
-    // Act
-    engine.pause();
-
-    // Assert
-    expect(engine.status).toBe(GameStatus.Lost);
-  });
-
-  it('should_accept_moves_again_when_resumed', () => {
-    // Arrange
-    const { engine } = newEngine();
-    engine.pause();
-    engine.resume();
-
-    // Act
-    const result = engine.submitMove(FakeMove.adding(5));
-
-    // Assert
-    expect(result.accepted()).toBe(true);
-  });
-
-  it('should_end_as_won_and_publish_game_won_when_the_move_wins', () => {
+  it('should_publish_the_end_the_rules_announce_when_the_move_wins', () => {
     // Arrange
     const { engine, listener } = newEngine();
 
@@ -141,11 +93,10 @@ describe('GameEngine', () => {
     engine.submitMove(FakeMove.winning(2));
 
     // Assert
-    expect(engine.status).toBe(GameStatus.Won);
     expect(listener.heard).toStrictEqual([new PointsAdded(2), new GameWon()]);
   });
 
-  it('should_end_as_lost_and_publish_game_lost_when_the_move_loses', () => {
+  it('should_publish_the_end_the_rules_announce_when_the_move_loses', () => {
     // Arrange
     const { engine, listener } = newEngine();
 
@@ -153,11 +104,10 @@ describe('GameEngine', () => {
     engine.submitMove(FakeMove.losing());
 
     // Assert
-    expect(engine.status).toBe(GameStatus.Lost);
     expect(listener.heard.at(-1)).toStrictEqual(new GameLost());
   });
 
-  it('should_reject_moves_as_not_playing_when_the_match_is_over', () => {
+  it('should_reject_moves_as_not_playing_when_the_rules_say_the_match_cannot_continue', () => {
     // Arrange
     const { engine } = newEngine();
     engine.submitMove(FakeMove.losing());
@@ -166,58 +116,46 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.adding(1));
 
     // Assert
-    expect(result.reason).toBe(RejectionReason.NotPlaying);
+    expect(result.rejectedFor(RejectionReason.NotPlaying)).toBe(true);
+    expect(engine.stats.moves).toBe(1);
   });
 
-  it('should_stay_over_when_resumed_after_the_end', () => {
+  it('should_reject_every_move_when_the_initial_state_cannot_continue', () => {
     // Arrange
-    const { engine } = newEngine();
-    engine.submitMove(FakeMove.winning());
-
-    // Act
-    engine.resume();
-
-    // Assert
-    expect(engine.submitMove(FakeMove.adding(1)).reason).toBe(RejectionReason.NotPlaying);
-  });
-
-  it('should_compute_the_final_score_from_the_score_and_the_elapsed_time', () => {
-    // Arrange
-    const { engine } = newEngine();
-    engine.submitMove(FakeMove.winning(7));
-
-    // Act
-    const final = engine.finalScore(45_000);
-
-    // Assert
-    expect(final.score).toBe(7);
-    expect(final.stars).toBe(3);
-  });
-
-  it('should_start_from_the_status_of_the_initial_state', () => {
-    // Arrange
-    const { engine } = newEngine(new FakeState(0, GameStatus.Won));
+    const { engine } = newEngine(new FakeState(0, true));
 
     // Act
     const result = engine.submitMove(FakeMove.adding(1));
 
     // Assert
-    expect(engine.status).toBe(GameStatus.Won);
-    expect(result.reason).toBe(RejectionReason.NotPlaying);
+    expect(result.rejectedFor(RejectionReason.NotPlaying)).toBe(true);
   });
 
-  it('should_ignore_a_restore_when_the_match_is_not_playing', () => {
+  it('should_return_the_final_stats_of_its_scoring_when_asked', () => {
+    // Arrange
+    const { engine } = newEngine(new FakeState(), new FakeScoring(new FakeClock(1_000, 46_000)));
+    engine.submitMove(FakeMove.winning(7));
+
+    // Act
+    const final = engine.finalStats();
+
+    // Assert
+    expect(final.points).toBe(7);
+    expect(final.elapsedMs).toBe(45_000);
+  });
+
+  it('should_ignore_a_restore_when_the_match_cannot_continue', () => {
     // Arrange
     const { engine } = newEngine();
     const start = engine.snapshot();
     engine.submitMove(FakeMove.adding(3));
-    engine.pause();
+    engine.submitMove(FakeMove.losing());
 
     // Act
     engine.restore(start);
 
     // Assert
     expect(engine.state.total).toBe(3);
-    expect(engine.score.value).toBe(3);
+    expect(engine.stats.moves).toBe(2);
   });
 });

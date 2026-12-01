@@ -16,8 +16,8 @@ import { IUndoable } from './undoable';
  * null when the variant has no undo. When it is not null, both are the same UndoableMatch, so every move
  * goes through the undo history.
  */
-export interface NewMatch<TMove extends IMove, TState> {
-  readonly match: IMatch<TMove, TState>;
+export interface NewMatch<TMove extends IMove, TState, TStats> {
+  readonly match: IMatch<TMove, TState, TStats>;
   readonly undo: IUndoable | null;
 }
 
@@ -27,10 +27,16 @@ export interface NewMatch<TMove extends IMove, TState> {
  * a variant that draws at random (Hexa Lines, Hexa Merge) receives its seeded generator in its concrete
  * factory's constructor (MRG-08), so the variants without randomness carry no seed.
  */
-export interface IGameVariantFactory<TCell, TMove extends IMove, TState extends GameState<TCell>> {
+export interface IGameVariantFactory<
+  TCell,
+  TMove extends IMove,
+  TState extends GameState<TCell>,
+  TStats,
+  TProgress,
+> {
   readonly gameId: GameId;
-  createMatch(bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState>;
-  createProgressModel(): IProgressModel;
+  createMatch(bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState, TStats>;
+  createProgressModel(): IProgressModel<TProgress, TStats>;
 }
 
 /**
@@ -41,20 +47,22 @@ export abstract class BaseVariantFactory<
   TCell,
   TMove extends IMove,
   TState extends GameState<TCell>,
-> implements IGameVariantFactory<TCell, TMove, TState> {
+  TStats,
+  TProgress,
+> implements IGameVariantFactory<TCell, TMove, TState, TStats, TProgress> {
   abstract readonly gameId: GameId;
   /** Moves the player can undo: 0 none, n bounded, Infinity unlimited. */
   protected abstract readonly undoLimit: number;
   protected abstract createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
-  protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState>;
+  protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState, TStats>;
   protected abstract createInitialState(level?: LevelDefinition): TState;
-  abstract createProgressModel(): IProgressModel;
+  abstract createProgressModel(): IProgressModel<TProgress, TStats>;
 
   /**
    * Factory Method: assembles the match the same way for every variant, and wraps it in the undo
    * decorator when the variant's undo limit allows undo. That is configuration, not a check on the variant.
    */
-  createMatch(bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState> {
+  createMatch(bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState, TStats> {
     const engine = new GameEngine(
       this.createInitialState(level),
       this.createRules(level),
