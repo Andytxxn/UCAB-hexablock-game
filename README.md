@@ -63,10 +63,14 @@ The domain holds a player's progress as plain data, typed by the kind of game. `
 (`src/domain/progress/game-progress.ts`) is `{ gameId, progress }`, where `TProgress` is the shape the game's
 progress model keeps, so no game carries fields that only make sense for another:
 
-- `EndlessProgress` (Hexa Lines, Hexa Merge): `{ highScore }`.
-- `LevelProgress` (Hexa Fit, Hexa Sort): `{ levels }`, where each `LevelRecord` is the best result on one
-  level: `{ number, state, bestStars, bestScore }`, identified by its level number (the backend's progress
-  JSON identifies levels the same way).
+- `EndlessProgress<TStats>` (Hexa Lines, Hexa Merge): `{ best? }`, the stats of the best match, absent
+  until the first one ends.
+- `LevelProgress<TStats>` (Hexa Fit, Hexa Sort, `src/domain/levels/`): `{ levels }`, where each
+  `LevelRecord<TStats>` is the best result on one level: `{ number, state, best }`, identified by its level
+  number (the backend's progress JSON identifies levels the same way).
+
+Both keep the variant's own `TStats` (the same type its `IScoringPolicy` produces), so stars, score, moves or
+time are whatever that variant measures; which result counts as best is its progress model's decision.
 
 `IProgressModel<TProgress, TStats>` (Strategy) turns the final stats of a match into new progress
 (`record`) and gives the empty progress of a player who has never played (`empty`). The repositories and the
@@ -82,7 +86,7 @@ the local progress. The rule is written once, in the backend, so the two sides c
 request leaves the local progress untouched. Sync runs when no match is being saved (when the app starts,
 after a finished match is stored), because the answer replaces the local progress.
 
-The unlock rule is `levelState(progress, level)` (`src/domain/progress/progress-rules.ts`), in the domain, not in a use case. It only takes a `LevelProgress`, so it cannot be asked of an endless game: a played level keeps
+The unlock rule is `levelState(progress, level)` (`src/domain/levels/level-rules.ts`), in the domain, not in a use case. It only takes a `LevelProgress`, so it cannot be asked of an endless game: a played level keeps
 its own state, level 1 is always unlocked, and level n unlocks once level n − 1 is completed.
 `GetLevelsUseCase` only asks for it.
 
@@ -195,10 +199,9 @@ UCAB-hexablock-game/
 │   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, TurnResult,
 │   │   │                       #   undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
-│   │   ├── levels/             #   LevelDefinition, Difficulty, FitLevel, SortLevel
-│   │   │                       #   and their builders
-│   │   ├── progress/           #   GameProgress, EndlessProgress, LevelProgress, LevelRecord, LevelState,
-│   │   │                       #   unlock rule, IProgressModel
+│   │   ├── levels/             #   LevelDefinition, Difficulty, FitLevel, SortLevel and their builders,
+│   │   │                       #   LevelProgress, LevelRecord, LevelState, unlock rule
+│   │   ├── progress/           #   GameProgress, EndlessProgress, IProgressModel
 │   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
 │   │       ├── hexa-lines/     #   domain service and its GameId constant
 │   │       ├── hexa-fit/
