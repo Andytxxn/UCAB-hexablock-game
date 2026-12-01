@@ -7,9 +7,9 @@ interface MoveRecord<TState> {
 }
 
 /**
- * Memento caretaker, internal to GameEngine: the snapshots of the moves that can still be undone or redone,
- * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge, none in Lines and Sort).
- * It never looks inside a snapshot; only the engine restores them.
+ * Memento caretaker, owned by UndoableMatch: the snapshots of the moves that can still be undone or redone,
+ * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge).
+ * It never looks inside a snapshot; the decorator hands them back to the engine to restore.
  */
 export class SnapshotHistory<TState> {
   private done: readonly MoveRecord<TState>[] = [];

@@ -191,3 +191,64 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-30 20:11:42 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
 
 > Directo
+
+## 2026-11-30 20:25:11 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> <task-notification>
+> <task-id>a74734d804d1c00f2</task-id>
+> <tool-use-id>toolu_01PYxeaAqmztCfeTuCJj1bUS</tool-use-id>
+> <output-file>C:\Users\matia\AppData\Local\Temp\claude\070a11abffca8c9a\f7e85b40-8511-4349-a286-c4fb30c4054f\tasks\a74734d804d1c00f2.output</output-file>
+> <status>completed</status>
+> <summary>Agent "Final whole-branch code review" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>I reviewed the whole branch (a3dc300..37c6c65) and found no Critical or Important issues. I recommend merging, ideally after the Minor fixes below. Tests, typecheck and lint all pass (17 suites, 85 tests). I changed no files.
+>
+> ### What the branch does well
+> - **Undo moved out of the engine.** `GameEngine` no longer has undo methods and implements only `IMatch` and `IRestorable` (`game-engine.ts:22-23`). Hexa Lines and Hexa Sort carry no undo methods at all.
+> - **One way to play a move.** When undo is on, the factory returns the same `UndoableMatch` as both `match` and `undo` (`variant-factory.ts:64-67`), so no move can skip the history. The choice depends on the undo limit, not on which variant it is.
+> - **Pause behaviour lives in the lifecycle states.** The "stay paused on undo" change is handled by a `restoreTo` method on each lifecycle state, with no conditional in the engine (`lifecycle.ts:35,56-58,77`).
+> - **The merge rule is unchanged.** `mergeRecords` in `progress-rules.ts:56-63` keeps the old `LevelRecord.merge` behaviour: the further state, the max of each field, the left side's number. Its tests check that merging is order-independent, that merging twice changes nothing, and that merging with empty progress changes nothing.
+> - **No enum misuse or variant conditionals.** There is no `const enum` and no check on the variant type anywhere in `src`. The domain imports nothing from outside `src/domain`.
+> - **Docs and rulings.** The README matches the code: the Decorator row, the ISP paragraph, the plain-data rule and the single-entry-point paragraph. All five executor rulings are sound.
+>
+> ### The five Review Focus items
+> 1. **Unlimited undo works.** With a limit of `Infinity`, `Math.max(0, n - Infinity)` is 0, so the history keeps every move (`snapshot-history.ts:24`). It is tested.
+> 2. **Undo after losing works.** The finished state goes back to playing, and the next move is accepted. Tested at `undoable-match.test.ts:131`.
+> 3. **Undo while paused works**, with one leaky path and redo untested (Minor 1 and 2).
+> 4. **Duplicate records merge correctly.** Two records for the same level collapse into one with the max of each field. Tested at `progress-rules.test.ts:74`.
+> 5. **A rejected move records nothing.** History is only written when the move is accepted (`undoable-match.ts:45`). Tested at `undoable-match.test.ts:65`.
+>
+> ### Issues
+>
+> **Critical:** none. **Important:** none.
+>
+> **Minor**
+>
+> 1. **The pause can be lost by redoing into a win.** `lifecycle.ts:57` and `lifecycle.ts:77`.
+>    - What happens: while paused, redoing a winning move takes the match out of the paused state into the "won" state. The won state does not remember the pause. A following undo goes straight back to playing.
+>    - Steps: win, undo, pause, redo, undo.
+>    - Consequence: the match accepts moves although the player never resumed. That is the exact symptom this branch set out to remove, on a narrow path.
+>    - Fix: decide whether a paused match that redoes into a finished state should come back paused, and pin the answer with a test.
+>
+> 2. **Redo while paused has no test.** The Review Focus says "undo **or redo**", but only undo is tested (`undoable-match.test.ts:157`). Redo uses the same code today, so nothing is broken. A refactor that splits the two paths would go unnoticed.
+>
+> 3. **The unlimited-undo test cannot tell unlimited from a bounded limit.** `undoable-match.test.ts:144-155` plays and undoes only 3 moves, so any limit of 3 or more passes. A bug that silently caps `Infinity` would not be caught. Play more moves than any plausible bound, or compare against limit 1 in the same test.
+>
+> 4. **Some DDD vocabulary is still in the code.** The spec's goal is "no tactical DDD vocabulary … in code or docs", but these remain:
+>    - `src/domain/engine/game-state.ts:4`: "Part of the match aggregate"
+>    - `src/domain/engine/game-event.ts:2`: "made of value objects"
+>
+>    Consequence: these comments describe a model the README now says the team does not use.
+>
+> 5. **A comment still says the history belongs to the engine.** `src/domain/engine/snapshot-history.ts:10` says "Memento caretaker, internal to GameEngine…". The decorator owns it now (`undoable-match.ts:21`). Someone following the comment would look for the history in the wrong class.
+>
+> ### Declined to judge
+> - **`AI_USAGE.md` entries 006 and 007 are not updated on the branch.** The plan (line 341) leaves this to `/open-pr`, and "Team modifications" must come from the team.
+> - **The backend repo's docs still name `PlayerProgress.merge()` and value objects** (`UCAB-hexablock-api/docs/SOLUTION_FIRST_APPROACH.md:71,75,77`). That is a different repository, outside this branch.
+> - **Undo and redo publish no `GameWon` or `GameLost` event when restoring a finished state.** The old engine behaved the same way, so behaviour is preserved, and the spec says nothing about it.
+> - **Validation removed along with the old wrapper types** (score never negative, stars 0–3, integer undo limit, game-id format). The spec drops these on purpose and moves validation to the adapters. The undo limit is a constant in each variant factory.
+> - **On a variant without undo, the returned match is the bare engine.** At runtime it still has `snapshot()` and `restore()`, reachable only through a cast. The spec accepts typing it as `IMatch` as enough protection.
+>
+> Not checked: the 58-line prompt-log addition (`docs/ai-usage/prompts/matias-leon.md`), and the plan file beyond its AI_USAGE line.</result>
+> <usage><subagent_tokens>132190</subagent_tokens><tool_uses>18</tool_uses><duration_ms>111603</duration_ms></usage>
+> </task-notification>
