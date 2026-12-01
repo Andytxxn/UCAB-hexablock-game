@@ -179,3 +179,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-30 19:54:31 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
 
 > si, merge tambien puede rehacer
+
+## 2026-11-30 20:06:09 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> modificacion al disenio, usar enums en lugar de pipes con varias string, los enums son mas limpios, menos propensos a errores y mas faciles de modificar.

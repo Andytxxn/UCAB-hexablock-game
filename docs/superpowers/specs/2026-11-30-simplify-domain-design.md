@@ -19,7 +19,9 @@ in the README does not justify it. Undo moves to a Decorator that only the varia
 - The domain holds the business rules only, as plain TypeScript: no imports from outside `src/domain/`,
   no framework, no tactical DDD vocabulary (value object, entity, aggregate) in code or docs.
 - Values that carry no behaviour become primitives or plain readonly interfaces. Closed sets become
-  string-literal unions.
+  string enums (team decision, 2026-11-30: cleaner, harder to mistype and easier to change than unions of
+  string literals). Regular `enum` with string values, never `const enum`: Babel compiles each file on its
+  own and does not support `const enum` across files.
 - `GameEngine` no longer implements `IUndoable`. Undo and redo live in a Decorator, `UndoableMatch`, built
   only for the variants with an undo limit above zero (Hexa Fit: unlimited, Hexa Merge: one move).
 - Every behaviour that exists today keeps working and stays tested: the engine flow, the lifecycle, undo and
@@ -72,11 +74,11 @@ The team picked **A**.
 | `Stars` | `number` (0–3) | The scoring policies produce them; their tests pin the range. |
 | `Seed`, `ElapsedTime`, `TurnNumber` | `number` (`elapsedMs` in names) | — |
 | `UndoLimit` | `number`: `0` none, `n` bounded, `Infinity` unlimited | `keepLatest` becomes a slice inside the history. |
-| `GameStatus` | `type GameStatus = 'playing' \| 'won' \| 'lost'` | `isOver` becomes `status !== 'playing'` where needed. |
-| `LevelState` | `type LevelState = 'locked' \| 'unlocked' \| 'completed'` | Ordering lives in the merge function (rank table). |
-| `Difficulty` | `type Difficulty = 'easy' \| 'medium' \| 'hard'` | — |
+| `GameStatus` | `enum GameStatus { Playing = 'playing', Won = 'won', Lost = 'lost' }` | `isOver` becomes `status !== GameStatus.Playing` where needed. |
+| `LevelState` | `enum LevelState { Locked = 'locked', Unlocked = 'unlocked', Completed = 'completed' }` | Ordering lives in the merge function (rank table keyed by the enum). |
+| `Difficulty` | `enum Difficulty { Easy = 'easy', Medium = 'medium', Hard = 'hard' }` | — |
 | `LevelId`, `LevelNumber` | `string`, `number` | `isFirst`/`previous` become `n === 1` / `n - 1` in the unlock function. |
-| `RejectionReason` | `type RejectionReason = 'not-playing' \| 'invalid-move'` | — |
+| `RejectionReason` | `enum RejectionReason { NotPlaying = 'not-playing', InvalidMove = 'invalid-move' }` | — |
 | `InvalidValueError`, `requireNaturalNumber`, `InvalidProgressError` | removed | See "Validation" below. |
 
 `HexCoord` stays a small class: it has real behaviour (`key`, `equals`, and later neighbours and rotation).
@@ -90,11 +92,11 @@ Architecture's term (SPEC section 6), not DDD's. `HexBoard`, the lifecycle state
 - `LevelDefinition` becomes an interface `{ id: string; gameId: GameId; number: number; difficulty:
   Difficulty }`. Variant levels (`FitLevel`, `SortLevel`, later) extend it; their Builders validate the
   configuration files.
-- `LevelRecord` becomes `{ number: number; state: 'unlocked' | 'completed'; bestStars: number; bestScore:
-  number }`. The type itself forbids a `locked` record, so the runtime check goes away.
+- `LevelRecord` becomes `{ number: number; state: LevelState.Unlocked | LevelState.Completed; bestStars:
+  number; bestScore: number }`. The type itself forbids a `locked` record, so the runtime check goes away.
 - `PlayerProgress` becomes `{ gameId: GameId; highScore: number; levels: readonly LevelRecord[] }`.
-- `GameResult` becomes `{ gameId: GameId; outcome: 'won' | 'lost'; finalScore: FinalScore; level?:
-  LevelDefinition }`. The type forbids a `playing` outcome.
+- `GameResult` becomes `{ gameId: GameId; outcome: GameStatus.Won | GameStatus.Lost; finalScore:
+  FinalScore; level?: LevelDefinition }`. The type forbids a `Playing` outcome.
 - The rules move to `src/domain/progress/progress-rules.ts` as pure functions:
   - `emptyProgress(gameId)`.
   - `mergeProgress(a, b)`: same rule as today and as the backend (max of every field, a level on one side
