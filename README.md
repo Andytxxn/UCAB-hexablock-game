@@ -106,7 +106,7 @@ types and plugs in its rules, scoring and factory.
 
 | Piece | File | Pattern / role |
 |---|---|---|
-| `IMatch<TMove, TState, TStats>`, `GameEngine<TCell, TMove, TState, TStats>` | `match.ts`, `game-engine.ts` | The match the application plays: `submitMove` plays, `stats` are the stats so far and `finalStats()` the stats as the match ends. `GameEngine` implements it for every variant; state and stats change only through it. Before playing a move it asks the rules whether the match can continue and whether the move is valid. It keeps no undo history and knows no scoring |
+| `IPlayable<TMove, TState, TStats>`, `GameEngine<TCell, TMove, TState, TStats>` | `playable.ts`, `game-engine.ts` | Playing a match: `submitMove` plays, `stats` are the stats so far and `finalStats()` the stats as the match ends. `GameEngine` implements it for every variant; state and stats change only through it. Before playing a move it asks the rules whether the match can continue and whether the move is valid. It keeps no undo history and knows no scoring |
 | `IGameRules` | `game-rules.ts` | **Strategy**: whether a move is valid, what it does (`playTurn` returns the new state and its events) and whether the match can continue (`canContinue`). The rules end the match: the move that ends it carries `GameWon` or `GameLost` among its events |
 | `IScoringPolicy<TState, TStats>` | `scoring-policy.ts` | **Strategy**: what a variant measures. `TStats` is its own shape (score, stars, moves, time); the policy creates it (`initialStats`), updates it after each accepted turn with the state before and after and the events (`update`), and closes it (`final`, for example with the elapsed time read from `IClock`). It keeps nothing between calls, so undo restores the stats with the state |
 | `UndoableMatch`, `IMatch`, `IUndoable` | `undoable-match.ts`, `match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
@@ -140,9 +140,12 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 
 **A match changes in one place.** The application starts a match with `factory.createMatch(bus, level?)`, which returns the `IMatch` to play and undo with. It is always the decorator, so no move can skip the undo history, and the application never asks which variant it plays. The match screen shows the undo and redo buttons only while `canUndo()` or `canRedo()` is true, so they never appear in Hexa Lines and Hexa Sort, nor in Hexa Fit before the first move. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
 
-**ISP.** Every match has the undo methods, and their one client, the match screen, uses them in every
-variant: undo is a capability whose size is configured (0 in Hexa Lines and Hexa Sort), not a feature some
-matches lack, so nobody depends on methods it does not use. The engine implements only `IPlayable`.
+**ISP, a deliberate trade-off.** `IPlayable` (`playable.ts`) and `IUndoable` (`undoable.ts`) stay separate,
+and the engine implements only `IPlayable`. But `IMatch` (`match.ts`), what the application plays, joins
+both, so every match has the undo methods, even in Hexa Lines and Hexa Sort, whose limit is 0. That bends
+ISP on purpose: the application never has to check whether a game can undo, so there is no variant check
+outside the factories and the engine stays one generic engine. Undo is a capability whose size is
+configured, not a feature some matches lack; the cost is two methods that always answer false there.
 `snapshot()` and `restore()` are on every engine, but they work the same in all variants and only the
 decorator depends on `IRestorable`.
 
