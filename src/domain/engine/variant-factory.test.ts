@@ -5,12 +5,12 @@ import { GameStatus } from '../shared/game-status';
 import { GameEventBus } from './game-event-bus';
 
 describe('BaseVariantFactory', () => {
-  it('should_start_the_match_from_the_initial_state_of_the_seed', () => {
+  it('should_start_the_match_from_the_seed_given_to_the_factory', () => {
     // Arrange
-    const factory = new FakeVariantFactory();
+    const factory = new FakeVariantFactory(0, 42);
 
     // Act
-    const { match } = factory.createMatch(42, new GameEventBus());
+    const { match } = factory.createMatch(new GameEventBus());
 
     // Assert
     expect(match.state.total).toBe(42);
@@ -19,7 +19,7 @@ describe('BaseVariantFactory', () => {
 
   it('should_play_with_the_rules_and_scoring_of_its_variant', () => {
     // Arrange
-    const { match } = new FakeVariantFactory().createMatch(0, new GameEventBus());
+    const { match } = new FakeVariantFactory().createMatch(new GameEventBus());
 
     // Act
     match.submitMove(FakeMove.adding(6));
@@ -30,7 +30,7 @@ describe('BaseVariantFactory', () => {
 
   it('should_undo_moves_played_through_the_match_when_the_variant_allows_it', () => {
     // Arrange
-    const { match, undo } = new FakeVariantFactory(1).createMatch(0, new GameEventBus());
+    const { match, undo } = new FakeVariantFactory(1).createMatch(new GameEventBus());
     match.submitMove(FakeMove.adding(5));
 
     // Act
@@ -45,7 +45,7 @@ describe('BaseVariantFactory', () => {
     const factory = new FakeVariantFactory(0);
 
     // Act
-    const { undo } = factory.createMatch(0, new GameEventBus());
+    const { undo } = factory.createMatch(new GameEventBus());
 
     // Assert
     expect(undo).toBeNull();
@@ -56,7 +56,7 @@ describe('BaseVariantFactory', () => {
     const bus = new GameEventBus();
     const listener = new RecordingListener();
     bus.subscribe(listener);
-    const { match } = new FakeVariantFactory().createMatch(0, bus);
+    const { match } = new FakeVariantFactory().createMatch(bus);
 
     // Act
     match.submitMove(FakeMove.adding(1));

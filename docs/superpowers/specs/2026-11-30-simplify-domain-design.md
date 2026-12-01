@@ -194,3 +194,6 @@ Prototype (`copy()`). Builder stays planned for the level files.
   goes to progress and the API).
 - `finalScore(elapsedMs)` keeps its parameter: FIT-06 gives Hexa Fit's stars by moves **and time**, and
   the clock lives outside the domain (a pause stops it), so the application passes the elapsed time.
+- **No seed in `createMatch`.** It becomes `createMatch(bus, level?)`. A variant that draws at random (Hexa
+  Lines, Hexa Merge) receives its seeded generator in its concrete factory's constructor, which keeps
+  MRG-08 (injectable, reproducible); Hexa Fit and Hexa Sort carry no seed.

@@ -263,3 +263,16 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > 4.porque finalScore requiere elapsedMs?
 > 5.trata points como un value object, y llamalo score, ese si merece ser uno.
 > 7. en general, evita condiciones if else evaluando el valor de un atributo ej: instanceof AcceptedTurn;turn.status === GameStatus.Won; en estos casos, es mejor que esas clases definan su propio comportamiento.
+
+## 2026-12-01 09:27:48 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> cual es la razon de ser de newmatch? porque no retornar un match directamente? ademas, por que seed es obligatorio, no deberia ser opcional?
+
+## 2026-12-01 09:32:01 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> haz pull para verificar si hay cambios nuevos
+
+## 2026-12-01 12:46:59 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> coloca la semilla inyectada por constructor en las factories
+>   que la necesitan.

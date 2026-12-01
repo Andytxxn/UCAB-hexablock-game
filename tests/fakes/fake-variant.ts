@@ -100,11 +100,14 @@ export class FakeProgressModel implements IProgressModel {
   }
 }
 
-/** The initial total is the seed, so a test can see which seed the match started from. */
+/** The seed comes through the constructor and is the initial total, so a test can see it was used. */
 export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
   readonly gameId = 'fake-game';
 
-  constructor(protected readonly undoLimit = 0) {
+  constructor(
+    protected readonly undoLimit = 0,
+    private readonly seed = 0,
+  ) {
     super();
   }
 
@@ -116,8 +119,8 @@ export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, F
     return new FakeScoring();
   }
 
-  protected createInitialState(seed: number): FakeState {
-    return new FakeState(seed);
+  protected createInitialState(): FakeState {
+    return new FakeState(this.seed);
   }
 
   createProgressModel(): FakeProgressModel {

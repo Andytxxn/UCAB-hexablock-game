@@ -5,7 +5,7 @@ import { GameEventBus } from './game-event-bus';
 
 /** A match of the fake variant with the given undo limit, through its factory like the application. */
 function undoable(limit = Infinity) {
-  const { match, undo } = new FakeVariantFactory(limit).createMatch(0, new GameEventBus());
+  const { match, undo } = new FakeVariantFactory(limit).createMatch(new GameEventBus());
   if (!undo) throw new Error('A variant with an undo limit above 0 must return an undo');
   return { match, undo };
 }

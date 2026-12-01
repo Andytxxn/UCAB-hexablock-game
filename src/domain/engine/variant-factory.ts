@@ -23,13 +23,13 @@ export interface NewMatch<TMove extends IMove, TState> {
 
 /**
  * Abstract Factory: one per variant. Its public face is all the application needs, and `createMatch` is
- * the only way to start a match. `level` is absent in the endless variants; a random generator, when the
- * variant needs one, is injected into the concrete factory's constructor, and each match only brings its
- * seed.
+ * the only way to start a match. `level` is absent in the endless variants. Randomness is not part of it:
+ * a variant that draws at random (Hexa Lines, Hexa Merge) receives its seeded generator in its concrete
+ * factory's constructor (MRG-08), so the variants without randomness carry no seed.
  */
 export interface IGameVariantFactory<TCell, TMove extends IMove, TState extends GameState<TCell>> {
   readonly gameId: GameId;
-  createMatch(seed: number, bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState>;
+  createMatch(bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState>;
   createProgressModel(): IProgressModel;
 }
 
@@ -47,16 +47,16 @@ export abstract class BaseVariantFactory<
   protected abstract readonly undoLimit: number;
   protected abstract createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
   protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState>;
-  protected abstract createInitialState(seed: number, level?: LevelDefinition): TState;
+  protected abstract createInitialState(level?: LevelDefinition): TState;
   abstract createProgressModel(): IProgressModel;
 
   /**
    * Factory Method: assembles the match the same way for every variant, and wraps it in the undo
    * decorator when the variant's undo limit allows undo. That is configuration, not a check on the variant.
    */
-  createMatch(seed: number, bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState> {
+  createMatch(bus: GameEventBus, level?: LevelDefinition): NewMatch<TMove, TState> {
     const engine = new GameEngine(
-      this.createInitialState(seed, level),
+      this.createInitialState(level),
       this.createRules(level),
       this.createScoring(level),
       bus,

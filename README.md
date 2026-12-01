@@ -103,7 +103,7 @@ types and plugs in its rules, scoring and factory.
 | `UndoableMatch`, `IUndoable` | `undoable-match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Only the variants with an undo limit above zero get it (Hexa Fit: unlimited, Hexa Merge: one move), so Hexa Lines and Hexa Sort carry no undo methods at all. Hexa Merge also offers redo, beyond FUN-08, because one interface serves both variants and redo really works there |
 | `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing unless the match is being played); `UndoableMatch` takes a snapshot of its state and score before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. Undo and redo work only while the match is being played: not while paused, and not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
-| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand |
+| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets its seeded generator through its factory's constructor, so `createMatch` takes no seed |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 
 A move returns a `TurnResult`: accepted, with what it produced (new state, events in order, status), or
@@ -111,7 +111,7 @@ rejected, with the reason (nothing changed). Callers ask it (`accepted()`, `reas
 an accepted turn (`ifAccepted`); nothing checks its type with `instanceof`.
 
 **Plain data.** The domain does not use DDD tactical patterns (entities, aggregates) as a rule. Numbers and
-strings are primitives (`stars`, `seed`, `elapsedMs`, `turn`, and the undo limit, where `0` means none and
+strings are primitives (`stars`, `elapsedMs`, `turn`, and the undo limit, where `0` means none and
 `Infinity` unlimited); closed sets are string enums (`GameStatus`, `RejectionReason`, `LevelState`,
 `Difficulty`); `FinalScore` is an interface. The one value object is `Score` (`src/domain/shared/score.ts`):
 the match's running score, which starts at zero, only grows by whole points and is never changed in place.
@@ -127,7 +127,7 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
   states, never use them.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
 
-**A match changes in one place.** The application starts a match with `factory.createMatch(seed, bus, level?)`, which returns `{ match, undo }`: `match` is the `IMatch` to play and `undo` is the same object as an `IUndoable`, or `null` when the variant has no undo. When the variant has undo, `match` is the decorator, so no move can skip the undo history. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
+**A match changes in one place.** The application starts a match with `factory.createMatch(bus, level?)`, which returns `{ match, undo }`: `match` is the `IMatch` to play and `undo` is the same object as an `IUndoable`, or `null` when the variant has no undo. When the variant has undo, `match` is the decorator, so no move can skip the undo history. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
 
 **ISP.** No match carries a method it does not use: the undo methods exist only in `UndoableMatch`, and the
 application sees the engine only as `IMatch`. `snapshot()` and `restore()` are on every engine, but they
