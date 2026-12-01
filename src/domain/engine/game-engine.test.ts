@@ -11,7 +11,7 @@ import { GameStatus } from '../shared/game-status';
 import { GameEngine } from './game-engine';
 import { GameLost, GameWon } from './game-event';
 import { GameEventBus } from './game-event-bus';
-import { AcceptedTurn, RejectedTurn, RejectionReason } from './turn-result';
+import { RejectionReason } from './turn-result';
 
 function newEngine(initial = new FakeState()) {
   const bus = new GameEventBus();
@@ -42,7 +42,7 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.adding(5));
 
     // Assert
-    expect(result).toBeInstanceOf(AcceptedTurn);
+    expect(result.accepted()).toBe(true);
     expect(engine.state.total).toBe(5);
     expect(engine.state.turn).toBe(1);
     expect(engine.score).toBe(5);
@@ -57,7 +57,7 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.invalid());
 
     // Assert
-    expect(result).toStrictEqual(new RejectedTurn(RejectionReason.InvalidMove));
+    expect(result.reason).toBe(RejectionReason.InvalidMove);
     expect(engine.state.total).toBe(3);
     expect(engine.score).toBe(3);
   });
@@ -93,7 +93,7 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.adding(5));
 
     // Assert
-    expect(result).toStrictEqual(new RejectedTurn(RejectionReason.NotPlaying));
+    expect(result.reason).toBe(RejectionReason.NotPlaying);
     expect(engine.score).toBe(0);
   });
 
@@ -130,7 +130,7 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.adding(5));
 
     // Assert
-    expect(result).toBeInstanceOf(AcceptedTurn);
+    expect(result.accepted()).toBe(true);
   });
 
   it('should_end_as_won_and_publish_game_won_when_the_move_wins', () => {
@@ -166,7 +166,7 @@ describe('GameEngine', () => {
     const result = engine.submitMove(FakeMove.adding(1));
 
     // Assert
-    expect(result).toStrictEqual(new RejectedTurn(RejectionReason.NotPlaying));
+    expect(result.reason).toBe(RejectionReason.NotPlaying);
   });
 
   it('should_stay_over_when_resumed_after_the_end', () => {
@@ -178,9 +178,7 @@ describe('GameEngine', () => {
     engine.resume();
 
     // Assert
-    expect(engine.submitMove(FakeMove.adding(1))).toStrictEqual(
-      new RejectedTurn(RejectionReason.NotPlaying),
-    );
+    expect(engine.submitMove(FakeMove.adding(1)).reason).toBe(RejectionReason.NotPlaying);
   });
 
   it('should_compute_the_final_score_from_the_score_and_the_elapsed_time', () => {
@@ -205,6 +203,6 @@ describe('GameEngine', () => {
 
     // Assert
     expect(engine.status).toBe(GameStatus.Won);
-    expect(result).toStrictEqual(new RejectedTurn(RejectionReason.NotPlaying));
+    expect(result.reason).toBe(RejectionReason.NotPlaying);
   });
 });

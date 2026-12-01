@@ -4,7 +4,7 @@ import { IMatch } from './match';
 import { IMove } from './move';
 import { IRestorable } from './snapshot';
 import { SnapshotHistory } from './snapshot-history';
-import { AcceptedTurn, TurnResult } from './turn-result';
+import { TurnResult } from './turn-result';
 import { IUndoable } from './undoable';
 
 /**
@@ -42,7 +42,7 @@ export class UndoableMatch<TMove extends IMove, TState>
   submitMove(move: TMove): TurnResult<TState> {
     const before = this.inner.snapshot();
     const result = this.inner.submitMove(move);
-    if (result instanceof AcceptedTurn) {
+    if (result.accepted()) {
       this.history.record(before, this.inner.snapshot());
     }
     return result;

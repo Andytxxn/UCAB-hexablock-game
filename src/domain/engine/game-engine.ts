@@ -51,9 +51,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
 
   submitMove(move: TMove): TurnResult<TState> {
     const result = this.lifecycle.submit(() => this.rules.playTurn(this.current, move));
-    if (result instanceof AcceptedTurn) {
-      this.accept(result);
-    }
+    result.ifAccepted((turn) => this.accept(turn));
     return result;
   }
 

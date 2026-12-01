@@ -10,12 +10,7 @@ import { GameState } from '@/domain/engine/game-state';
 import { IMove } from '@/domain/engine/move';
 import { IScoringPolicy } from '@/domain/engine/scoring-policy';
 import { FinalScore } from '@/domain/shared/final-score';
-import {
-  AcceptedTurn,
-  RejectedTurn,
-  RejectionReason,
-  TurnResult,
-} from '@/domain/engine/turn-result';
+import { RejectionReason, TurnResult } from '@/domain/engine/turn-result';
 import { IBoardShape } from '@/domain/hex/board-shape';
 import { HexBoard } from '@/domain/hex/hex-board';
 import { HexCoord } from '@/domain/hex/hex-coord';
@@ -86,10 +81,10 @@ export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
 
   playTurn(state: FakeState, move: FakeMove): TurnResult<FakeState> {
     if (!this.isValid(state, move)) {
-      return new RejectedTurn(RejectionReason.InvalidMove);
+      return TurnResult.reject(RejectionReason.InvalidMove);
     }
     const next = new FakeState(state.total + move.points, move.outcome, state.turn + 1);
-    return new AcceptedTurn(next, [new PointsAdded(move.points)], move.outcome);
+    return TurnResult.accept(next, [new PointsAdded(move.points)], move.outcome);
   }
 
   status(state: FakeState): GameStatus {

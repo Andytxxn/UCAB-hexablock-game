@@ -2,7 +2,7 @@ import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant'
 
 import { GameStatus } from '../shared/game-status';
 import { GameEventBus } from './game-event-bus';
-import { AcceptedTurn, RejectedTurn, RejectionReason } from './turn-result';
+import { RejectionReason } from './turn-result';
 
 /** A match of the fake variant with the given undo limit, through its factory like the application. */
 function undoable(limit = Infinity) {
@@ -125,7 +125,7 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.status).toBe(GameStatus.Playing);
-    expect(match.submitMove(FakeMove.adding(1))).toBeInstanceOf(AcceptedTurn);
+    expect(match.submitMove(FakeMove.adding(1)).accepted()).toBe(true);
   });
 
   it('should_be_playing_again_when_the_losing_move_is_undone', () => {
@@ -138,7 +138,7 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.status).toBe(GameStatus.Playing);
-    expect(match.submitMove(FakeMove.adding(1))).toBeInstanceOf(AcceptedTurn);
+    expect(match.submitMove(FakeMove.adding(1)).accepted()).toBe(true);
   });
 
   it('should_undo_every_move_when_the_limit_is_unlimited', () => {
@@ -165,8 +165,6 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.score).toBe(0);
-    expect(match.submitMove(FakeMove.adding(1))).toEqual(
-      new RejectedTurn(RejectionReason.NotPlaying),
-    );
+    expect(match.submitMove(FakeMove.adding(1)).reason).toBe(RejectionReason.NotPlaying);
   });
 });

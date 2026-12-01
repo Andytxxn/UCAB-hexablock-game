@@ -252,3 +252,14 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > Not checked: the 58-line prompt-log addition (`docs/ai-usage/prompts/matias-leon.md`), and the plan file beyond its AI_USAGE line.</result>
 > <usage><subagent_tokens>132190</subagent_tokens><tool_uses>18</tool_uses><duration_ms>111603</duration_ms></usage>
 > </task-notification>
+
+## 2026-12-01 08:05:02 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> Cambios a realizar a la nueva implementacion:
+>
+> 1. No usar instance of, en esos casos, conviene tener objectos que no sean anemicos, por ejemplo, en lugar de result instanceof AcceptedTurn, que solo hay un TurnResult con funciones como acepted(), otro ejemplo a modificar es turn.status === GameStatus.Won.
+> 2. quita restoreTo en lifecyle, deja solo lifecycle for ya que hay ambiguedad ahorita, dos metodos que hacen lo mismo, agrega un metodo en lifecycle llamada canRestore(), que solo ses verdadero cuando este playing y agrega esa condicion al restoreTo del engine.
+> 3. en lifecyle, que no se tenga que this.lifecycle = this.lifecycle.pause();, sino que ese mismo metodo cambie el lifecycle: this.lifecycle.pause();
+> 4.porque finalScore requiere elapsedMs?
+> 5.trata points como un value object, y llamalo score, ese si merece ser uno.
+> 7. en general, evita condiciones if else evaluando el valor de un atributo ej: instanceof AcceptedTurn;turn.status === GameStatus.Won; en estos casos, es mejor que esas clases definan su propio comportamiento.

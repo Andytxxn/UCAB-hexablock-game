@@ -1,5 +1,5 @@
 import { GameStatus } from '../shared/game-status';
-import { RejectedTurn, RejectionReason, TurnResult } from './turn-result';
+import { RejectionReason, TurnResult } from './turn-result';
 
 /**
  * State pattern: what the match does with a move, a pause or a resume depends on where it is in its life.
@@ -15,7 +15,7 @@ export interface ILifecycleState {
   restoreTo(status: GameStatus): ILifecycleState;
 }
 
-const notPlaying = new RejectedTurn(RejectionReason.NotPlaying);
+const notPlaying = TurnResult.reject(RejectionReason.NotPlaying);
 
 class PlayingState implements ILifecycleState {
   readonly status = GameStatus.Playing;

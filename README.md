@@ -106,8 +106,9 @@ types and plugs in its rules, scoring and factory.
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 
-A move returns a `TurnResult`: an `AcceptedTurn` (new state, events in order, status) or a `RejectedTurn`
-(reason; nothing changed). Narrow it with `instanceof AcceptedTurn`.
+A move returns a `TurnResult`: accepted, with what it produced (new state, events in order, status), or
+rejected, with the reason (nothing changed). Callers ask it (`accepted()`, `reason`) or pass it what to do with
+an accepted turn (`ifAccepted`); nothing checks its type with `instanceof`.
 
 **Plain data.** The domain does not use DDD tactical patterns (value objects, entities, aggregates).
 Numbers and strings are primitives (`score`, `stars`, `seed`, `elapsedMs`, `turn`, and the undo limit, where

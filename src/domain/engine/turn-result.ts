@@ -9,19 +9,44 @@ export enum RejectionReason {
   InvalidMove = 'invalid-move',
 }
 
-export class AcceptedTurn<TState> {
-  constructor(
-    readonly newState: TState,
-    /** In the order they happened. */
-    readonly events: readonly GameEvent[],
-    readonly status: GameStatus,
+/** What an accepted move produced. */
+export interface AcceptedTurn<TState> {
+  readonly newState: TState;
+  /** In the order they happened. */
+  readonly events: readonly GameEvent[];
+  readonly status: GameStatus;
+}
+
+/**
+ * The answer to a move: accepted, with what it produced, or rejected, with the reason. Callers ask it
+ * (`accepted()`) or hand it what to do with an accepted turn (`ifAccepted`) instead of checking its type.
+ */
+export class TurnResult<TState> {
+  private constructor(
+    private readonly turn: AcceptedTurn<TState> | null,
+    /** Why the move was rejected; null when it was accepted. */
+    readonly reason: RejectionReason | null,
   ) {}
-}
 
-/** The state is unchanged. */
-export class RejectedTurn {
-  constructor(readonly reason: RejectionReason) {}
-}
+  static accept<TState>(
+    newState: TState,
+    events: readonly GameEvent[],
+    status: GameStatus,
+  ): TurnResult<TState> {
+    return new TurnResult({ newState, events, status }, null);
+  }
 
-/** Narrow with `instanceof AcceptedTurn`. */
-export type TurnResult<TState> = AcceptedTurn<TState> | RejectedTurn;
+  /** The state is unchanged. */
+  static reject(reason: RejectionReason): TurnResult<never> {
+    return new TurnResult<never>(null, reason);
+  }
+
+  accepted(): boolean {
+    return this.turn !== null;
+  }
+
+  /** Runs `apply` with what the move produced; a rejected move runs nothing. */
+  ifAccepted(apply: (turn: AcceptedTurn<TState>) => void): void {
+    if (this.turn) apply(this.turn);
+  }
+}
