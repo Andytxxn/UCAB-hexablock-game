@@ -1,8 +1,6 @@
 import { LevelDefinition } from '../levels/level-definition';
 import { GameId } from '../shared/game-id';
 import { IProgressModel } from '../progress/progress-model';
-import { Seed } from '../shared/seed';
-import { UndoLimit } from '../shared/undo-limit';
 import { GameEngine } from './game-engine';
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
@@ -19,7 +17,7 @@ import { IScoringPolicy } from './scoring-policy';
 export interface IGameVariantFactory<TCell, TMove extends IMove, TState extends GameState<TCell>> {
   readonly gameId: GameId;
   createEngine(
-    seed: Seed,
+    seed: number,
     bus: GameEventBus,
     level?: LevelDefinition,
   ): GameEngine<TCell, TMove, TState>;
@@ -36,15 +34,16 @@ export abstract class BaseVariantFactory<
   TState extends GameState<TCell>,
 > implements IGameVariantFactory<TCell, TMove, TState> {
   abstract readonly gameId: GameId;
-  protected abstract readonly undoLimit: UndoLimit;
+  /** Moves the player can undo: 0 none, n bounded, Infinity unlimited. */
+  protected abstract readonly undoLimit: number;
   protected abstract createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
   protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState>;
-  protected abstract createInitialState(seed: Seed, level?: LevelDefinition): TState;
+  protected abstract createInitialState(seed: number, level?: LevelDefinition): TState;
   abstract createProgressModel(): IProgressModel;
 
   /** Factory Method: assembles the engine the same way for every variant. */
   createEngine(
-    seed: Seed,
+    seed: number,
     bus: GameEventBus,
     level?: LevelDefinition,
   ): GameEngine<TCell, TMove, TState> {

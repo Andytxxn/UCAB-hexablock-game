@@ -1,6 +1,4 @@
 import { LevelNumber } from '../levels/level-number';
-import { Score } from '../shared/score';
-import { Stars } from '../shared/stars';
 import { LevelState } from './level-state';
 import { InvalidProgressError } from './progress-errors';
 
@@ -14,8 +12,8 @@ const LEVEL_STATE_RANK: Record<LevelState, number> = {
 export interface LevelRecordProps {
   readonly number: LevelNumber;
   readonly state: LevelState;
-  readonly bestStars: Stars;
-  readonly bestScore: Score;
+  readonly bestStars: number;
+  readonly bestScore: number;
 }
 
 /**
@@ -26,8 +24,8 @@ export class LevelRecord {
   private constructor(
     readonly number: LevelNumber,
     readonly state: LevelState,
-    readonly bestStars: Stars,
-    readonly bestScore: Score,
+    readonly bestStars: number,
+    readonly bestScore: number,
   ) {}
 
   static create(props: LevelRecordProps): LevelRecord {
@@ -44,8 +42,8 @@ export class LevelRecord {
     return new LevelRecord(
       this.number,
       LEVEL_STATE_RANK[other.state] > LEVEL_STATE_RANK[this.state] ? other.state : this.state,
-      this.bestStars.max(other.bestStars),
-      this.bestScore.max(other.bestScore),
+      Math.max(this.bestStars, other.bestStars),
+      Math.max(this.bestScore, other.bestScore),
     );
   }
 }

@@ -1,12 +1,10 @@
 import { InvalidValueError } from '../shared/invalid-value-error';
-import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
-import { Score } from '../shared/score';
 import { GameId } from '../shared/game-id';
 import { GameResult } from './game-result';
 
 const gameId = GameId.of('hexa-lines');
-const final = FinalScore.of(Score.of(300));
+const final = { score: 300, stars: null };
 
 describe('GameResult', () => {
   it('should_throw_when_the_match_is_still_being_played', () => {
@@ -29,6 +27,6 @@ describe('GameResult', () => {
 
     // Assert
     expect(result.level).toBeNull();
-    expect(result.finalScore.score.value).toBe(300);
+    expect(result.finalScore.score).toBe(300);
   });
 });

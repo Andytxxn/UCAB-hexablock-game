@@ -1,5 +1,4 @@
 import { HexBoard } from '../hex/hex-board';
-import { TurnNumber } from '../shared/turn-number';
 
 /**
  * Common part of every variant's state. Part of the match aggregate, with no identity of its own: rules
@@ -9,7 +8,8 @@ import { TurnNumber } from '../shared/turn-number';
 export abstract class GameState<TCell> {
   protected constructor(
     readonly board: HexBoard<TCell>,
-    readonly turn: TurnNumber,
+    /** Moves accepted so far, from 0. */
+    readonly turn: number,
   ) {}
 
   abstract copy(): GameState<TCell>;

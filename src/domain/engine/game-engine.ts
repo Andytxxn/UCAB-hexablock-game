@@ -1,8 +1,5 @@
-import { ElapsedTime } from '../shared/elapsed-time';
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
-import { Score } from '../shared/score';
-import { UndoLimit } from '../shared/undo-limit';
 import { GameLost, GameWon } from './game-event';
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
@@ -33,7 +30,7 @@ export class GameEngine<
   TState extends GameState<TCell>,
 > implements IUndoable {
   private current: TState;
-  private points = Score.of(0);
+  private points = 0;
   /** The only record of where the match is: the status is derived from it. */
   private lifecycle: ILifecycleState;
   private readonly history: SnapshotHistory<TState>;
@@ -43,7 +40,7 @@ export class GameEngine<
     private readonly rules: IGameRules<TCell, TMove, TState>,
     private readonly scoring: IScoringPolicy<TState>,
     private readonly bus: GameEventBus,
-    undoLimit: UndoLimit,
+    undoLimit: number,
   ) {
     this.current = initial;
     this.lifecycle = lifecycleFor(rules.status(initial));
@@ -54,7 +51,7 @@ export class GameEngine<
     return this.current;
   }
 
-  get score(): Score {
+  get score(): number {
     return this.points;
   }
 
@@ -100,8 +97,8 @@ export class GameEngine<
     return this.history.canRedo();
   }
 
-  finalScore(elapsed: ElapsedTime): FinalScore {
-    return this.scoring.finalScore(this.current, this.points, elapsed);
+  finalScore(elapsedMs: number): FinalScore {
+    return this.scoring.finalScore(this.current, this.points, elapsedMs);
   }
 
   /** The state and the score: the score is not part of the state. */
@@ -117,7 +114,7 @@ export class GameEngine<
   }
 
   private accept(turn: AcceptedTurn<TState>): void {
-    this.points = this.points.add(this.scoring.points(this.current, turn.newState, turn.events));
+    this.points += this.scoring.points(this.current, turn.newState, turn.events);
     this.current = turn.newState;
     this.lifecycle = lifecycleFor(turn.status);
     turn.events.forEach((event) => this.bus.publish(event));

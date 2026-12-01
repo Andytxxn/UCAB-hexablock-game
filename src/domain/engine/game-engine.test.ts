@@ -7,15 +7,13 @@ import {
 } from '../../../tests/fakes/fake-variant';
 import { RecordingListener } from '../../../tests/fakes/recording-listener';
 
-import { ElapsedTime } from '../shared/elapsed-time';
 import { GameStatus } from '../shared/game-status';
-import { UndoLimit } from '../shared/undo-limit';
 import { GameEngine } from './game-engine';
 import { GameLost, GameWon } from './game-event';
 import { GameEventBus } from './game-event-bus';
 import { AcceptedTurn, RejectedTurn, RejectionReason } from './turn-result';
 
-function newEngine(initial = new FakeState(), undoLimit = UndoLimit.none) {
+function newEngine(initial = new FakeState(), undoLimit = 0) {
   const bus = new GameEventBus();
   const listener = new RecordingListener();
   bus.subscribe(listener);
@@ -23,7 +21,7 @@ function newEngine(initial = new FakeState(), undoLimit = UndoLimit.none) {
   return { engine, listener };
 }
 
-const withUndo = (limit = UndoLimit.unlimited) => newEngine(new FakeState(), limit).engine;
+const withUndo = (limit = Infinity) => newEngine(new FakeState(), limit).engine;
 
 describe('GameEngine undo and redo', () => {
   it('should_return_to_the_state_and_score_before_the_move_when_undone', () => {
@@ -37,7 +35,7 @@ describe('GameEngine undo and redo', () => {
 
     // Assert
     expect(engine.state.total).toBe(2);
-    expect(engine.score.value).toBe(2);
+    expect(engine.score).toBe(2);
   });
 
   it('should_return_to_the_state_and_score_after_the_move_when_redone', () => {
@@ -51,7 +49,7 @@ describe('GameEngine undo and redo', () => {
 
     // Assert
     expect(engine.state.total).toBe(5);
-    expect(engine.score.value).toBe(5);
+    expect(engine.score).toBe(5);
   });
 
   it('should_have_nothing_to_undo_when_no_move_was_played', () => {
@@ -116,7 +114,7 @@ describe('GameEngine undo and redo', () => {
 
   it('should_undo_no_further_than_its_limit', () => {
     // Arrange
-    const engine = withUndo(UndoLimit.of(1));
+    const engine = withUndo(1);
     engine.submitMove(FakeMove.adding(2));
     engine.submitMove(FakeMove.adding(5));
     engine.undo();
@@ -131,7 +129,7 @@ describe('GameEngine undo and redo', () => {
 
   it('should_never_allow_undo_when_the_variant_has_no_undo', () => {
     // Arrange
-    const engine = withUndo(UndoLimit.none);
+    const engine = withUndo(0);
     engine.submitMove(FakeMove.adding(4));
 
     // Act
@@ -166,7 +164,7 @@ describe('GameEngine', () => {
 
     // Assert
     expect(status).toBe(GameStatus.Playing);
-    expect(score.value).toBe(0);
+    expect(score).toBe(0);
   });
 
   it('should_keep_the_new_state_and_add_its_points_when_the_move_is_accepted', () => {
@@ -179,8 +177,8 @@ describe('GameEngine', () => {
     // Assert
     expect(result).toBeInstanceOf(AcceptedTurn);
     expect(engine.state.total).toBe(5);
-    expect(engine.state.turn.value).toBe(1);
-    expect(engine.score.value).toBe(5);
+    expect(engine.state.turn).toBe(1);
+    expect(engine.score).toBe(5);
   });
 
   it('should_keep_state_and_score_when_the_move_is_invalid', () => {
@@ -194,7 +192,7 @@ describe('GameEngine', () => {
     // Assert
     expect(result).toStrictEqual(new RejectedTurn(RejectionReason.InvalidMove));
     expect(engine.state.total).toBe(3);
-    expect(engine.score.value).toBe(3);
+    expect(engine.score).toBe(3);
   });
 
   it('should_publish_the_turn_events_when_the_move_is_accepted', () => {
@@ -229,7 +227,7 @@ describe('GameEngine', () => {
 
     // Assert
     expect(result).toStrictEqual(new RejectedTurn(RejectionReason.NotPlaying));
-    expect(engine.score.value).toBe(0);
+    expect(engine.score).toBe(0);
   });
 
   it('should_still_report_playing_when_paused', () => {
@@ -324,11 +322,11 @@ describe('GameEngine', () => {
     engine.submitMove(FakeMove.winning(7));
 
     // Act
-    const final = engine.finalScore(ElapsedTime.ofMillis(45_000));
+    const final = engine.finalScore(45_000);
 
     // Assert
-    expect(final.score.value).toBe(7);
-    expect(final.stars?.value).toBe(3);
+    expect(final.score).toBe(7);
+    expect(final.stars).toBe(3);
   });
 
   it('should_start_from_the_status_of_the_initial_state', () => {

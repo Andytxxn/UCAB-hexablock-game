@@ -1,13 +1,12 @@
 import { LevelNumber } from '../levels/level-number';
 import { GameId } from '../shared/game-id';
-import { Score } from '../shared/score';
 import { LevelRecord } from './level-record';
 import { LevelState } from './level-state';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
 export interface PlayerProgressProps {
   readonly gameId: GameId;
-  readonly highScore: Score;
+  readonly highScore: number;
   readonly records: readonly LevelRecord[];
 }
 
@@ -21,7 +20,7 @@ export interface PlayerProgressProps {
 export class PlayerProgress {
   private constructor(
     readonly gameId: GameId,
-    readonly highScore: Score,
+    readonly highScore: number,
     /** One record per level, sorted by level number. */
     readonly records: readonly LevelRecord[],
   ) {}
@@ -38,7 +37,7 @@ export class PlayerProgress {
   }
 
   static empty(gameId: GameId): PlayerProgress {
-    return PlayerProgress.create({ gameId, highScore: Score.of(0), records: [] });
+    return PlayerProgress.create({ gameId, highScore: 0, records: [] });
   }
 
   /** Record of one level, or null when the player has never played it. */
@@ -73,7 +72,7 @@ export class PlayerProgress {
     }
     return PlayerProgress.create({
       gameId: this.gameId,
-      highScore: this.highScore.max(other.highScore),
+      highScore: Math.max(this.highScore, other.highScore),
       records: [...byLevel.values()],
     });
   }

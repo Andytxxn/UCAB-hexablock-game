@@ -2,8 +2,6 @@ import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant'
 import { RecordingListener } from '../../../tests/fakes/recording-listener';
 
 import { GameStatus } from '../shared/game-status';
-import { Seed } from '../shared/seed';
-import { UndoLimit } from '../shared/undo-limit';
 import { GameEventBus } from './game-event-bus';
 
 describe('BaseVariantFactory', () => {
@@ -12,7 +10,7 @@ describe('BaseVariantFactory', () => {
     const factory = new FakeVariantFactory();
 
     // Act
-    const engine = factory.createEngine(Seed.of(42), new GameEventBus());
+    const engine = factory.createEngine(42, new GameEventBus());
 
     // Assert
     expect(engine.state.total).toBe(42);
@@ -21,21 +19,18 @@ describe('BaseVariantFactory', () => {
 
   it('should_play_with_the_rules_and_scoring_of_its_variant', () => {
     // Arrange
-    const engine = new FakeVariantFactory().createEngine(Seed.of(0), new GameEventBus());
+    const engine = new FakeVariantFactory().createEngine(0, new GameEventBus());
 
     // Act
     engine.submitMove(FakeMove.adding(6));
 
     // Assert
-    expect(engine.score.value).toBe(6);
+    expect(engine.score).toBe(6);
   });
 
   it('should_let_the_engine_undo_when_the_variant_allows_it', () => {
     // Arrange
-    const engine = new FakeVariantFactory(UndoLimit.of(1)).createEngine(
-      Seed.of(0),
-      new GameEventBus(),
-    );
+    const engine = new FakeVariantFactory(1).createEngine(0, new GameEventBus());
     engine.submitMove(FakeMove.adding(3));
 
     // Act
@@ -47,10 +42,7 @@ describe('BaseVariantFactory', () => {
 
   it('should_give_the_engine_no_undo_when_the_variant_has_none', () => {
     // Arrange
-    const engine = new FakeVariantFactory(UndoLimit.none).createEngine(
-      Seed.of(0),
-      new GameEventBus(),
-    );
+    const engine = new FakeVariantFactory(0).createEngine(0, new GameEventBus());
 
     // Act
     engine.submitMove(FakeMove.adding(3));
@@ -64,7 +56,7 @@ describe('BaseVariantFactory', () => {
     const bus = new GameEventBus();
     const listener = new RecordingListener();
     bus.subscribe(listener);
-    const engine = new FakeVariantFactory().createEngine(Seed.of(0), bus);
+    const engine = new FakeVariantFactory().createEngine(0, bus);
 
     // Act
     engine.submitMove(FakeMove.adding(1));

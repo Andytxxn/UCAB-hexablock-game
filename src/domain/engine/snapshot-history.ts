@@ -1,4 +1,3 @@
-import { UndoLimit } from '../shared/undo-limit';
 import { Snapshot } from './snapshot';
 
 /** One accepted move, as the match looked before and after it. */
@@ -16,11 +15,13 @@ export class SnapshotHistory<TState> {
   private done: readonly MoveRecord<TState>[] = [];
   private undone: MoveRecord<TState>[] = [];
 
-  constructor(private readonly limit: UndoLimit) {}
+  /** 0 keeps nothing, Infinity keeps every move. */
+  constructor(private readonly limit: number) {}
 
   /** A new move forgets whatever could be redone. */
   record(before: Snapshot<TState>, after: Snapshot<TState>): void {
-    this.done = this.limit.keepLatest([...this.done, { before, after }]);
+    const done = [...this.done, { before, after }];
+    this.done = done.slice(Math.max(0, done.length - this.limit));
     this.undone = [];
   }
 

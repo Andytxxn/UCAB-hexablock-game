@@ -6,7 +6,6 @@ import {
 } from '../../../tests/fakes/progress-fixtures';
 import { LevelNumber } from '../levels/level-number';
 import { GameId } from '../shared/game-id';
-import { Score } from '../shared/score';
 import { LevelRecord } from './level-record';
 import { LevelState } from './level-state';
 import { PlayerProgress } from './player-progress';
@@ -23,7 +22,7 @@ describe('PlayerProgress.create', () => {
     // Arrange
     const props = {
       gameId: LINES,
-      highScore: Score.of(0),
+      highScore: 0,
       records: [level(1, 1, 100), level(1, 3, 900)],
     };
 
@@ -45,7 +44,7 @@ describe('PlayerProgress.merge', () => {
     const merged = local.merge(remote);
 
     // Assert
-    expect(merged.highScore.value).toBe(1200);
+    expect(merged.highScore).toBe(1200);
   });
 
   it('should_keep_highest_stars_and_best_score_when_level_exists_on_both_sides', () => {
