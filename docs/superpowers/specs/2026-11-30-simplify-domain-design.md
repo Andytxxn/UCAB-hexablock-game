@@ -1,6 +1,6 @@
 # Simplify the domain layer — design
 
-**Date:** 2026-11-30 · **Branch:** `refactor/simplify-domain` · **Status:** pending approval
+**Date:** 2026-11-30 · **Branch:** `refactor/simplify-domain` · **Status:** approved (2026-11-30)
 
 ## Intent
 

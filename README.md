@@ -58,36 +58,37 @@ synchronous.
 
 ### Progress and sync
 
-`PlayerProgress` (`src/domain/progress/player-progress.ts`) is the aggregate root of a player's progress in
-one game; `LevelRecord` is the entity inside it that holds the best result on one level, identified by its
-`LevelNumber` (the backend's progress JSON identifies levels the same way). Both are immutable and hold
-value objects only: `GameId`, `Score` (high score and best score), `LevelNumber`, `Stars` and `LevelState`
-(locked · unlocked · completed). A record cannot be `locked`, because a level with a record has been played.
+The domain holds a player's progress as plain data. `PlayerProgress`
+(`src/domain/progress/player-progress.ts`) is `{ gameId, highScore, levels }`, and each `LevelRecord` is the
+best result on one level: `{ number, state, bestStars, bestScore }`, identified by its level number (the
+backend's progress JSON identifies levels the same way). `LevelState` is a string enum (locked · unlocked ·
+completed). A record's type only allows `Unlocked` or `Completed`, because a level with a record has been
+played.
 
-`PlayerProgress.merge(other)` is the sync conflict rule and **must stay identical to the backend's**:
+The rules over that data are pure functions in `src/domain/progress/progress-rules.ts`.
+`mergeProgress(a, b)` is the sync conflict rule and **must stay identical to the backend's**:
 
 - `highScore`: the higher one.
 - Per level: the higher `bestStars`, the higher `bestScore`, and the further `state` (completed on either
   side wins; the adapter maps it to the backend's `completed` flag).
-- A level present on one side only is kept.
+- A level present on one side only is kept, and two records of the same level are merged into one.
 
 Every field is a maximum, so the merge is commutative (local/remote order does not matter), idempotent
-(syncing twice changes nothing), and `PlayerProgress.empty(gameId)` is its identity. Merging progress of two
+(syncing twice changes nothing), and `emptyProgress(gameId)` is its identity. Merging progress of two
 different games throws `ProgressMismatchError`.
 
-The unlock rule is an invariant of the aggregate, so it lives in `PlayerProgress.stateOf(level)`, not in a
-use case: a played level keeps its own state, level 1 is always unlocked, and level n unlocks once level
-n − 1 is completed. `GetLevelsUseCase` only asks for it.
+The unlock rule is `levelState(progress, level)`, also in the domain, not in a use case: a played level keeps
+its own state, level 1 is always unlocked, and level n unlocks once level n − 1 is completed.
+`GetLevelsUseCase` only asks for it.
 
-`GameId` (`src/domain/shared/game-id.ts`) is a value object created with `GameId.of()`. The domain only
-checks its format (lowercase kebab-case). Which ids exist (`hexa-lines`, `hexa-fit`, `hexa-sort`,
-`hexa-merge`) is decided by the variant modules registered in `main/`, so a fifth variant needs no domain
-change. Trade-off: there is no compile-time exhaustiveness over the ids, so the registry catches an unknown
-but well-formed id at runtime.
+`GameId` (`src/domain/shared/game-id.ts`) is a `string`. Which ids exist (`hexa-lines`, `hexa-fit`,
+`hexa-sort`, `hexa-merge`) is decided by the variant modules registered in `main/`, so a fifth variant needs
+no domain change. Trade-off: there is no compile-time exhaustiveness over the ids, so the registry catches an
+unknown id at runtime.
 
-`LevelDefinition` (`src/domain/levels/level-definition.ts`) is an abstract entity identified by its
-`LevelId`, with `gameId`, `number: LevelNumber` and `difficulty: Difficulty`. Its constructor is protected:
-only a variant's level type (`FitLevel`, `SortLevel`) can be created.
+`LevelDefinition` (`src/domain/levels/level-definition.ts`) is an interface with `id`, `gameId`, `number`
+(from 1) and `difficulty: Difficulty`. Each variant's level type (`FitLevel`, `SortLevel`) extends it, and
+its builder validates the level file.
 
 ## Generic engine
 
@@ -96,32 +97,38 @@ types and plugs in its rules, scoring and factory.
 
 | Piece | File | Pattern / role |
 |---|---|---|
-| `GameEngine<TCell, TMove, TState>` | `game-engine.ts` | Root of the match aggregate: state, score, lifecycle and undo history change only through it. `submitMove` plays, `undo`/`redo` walk the history, `pause`/`resume` move the lifecycle |
+| `IMatch<TMove, TState>`, `GameEngine<TCell, TMove, TState>` | `match.ts`, `game-engine.ts` | The match the application plays: `submitMove` plays, `pause`/`resume` move the lifecycle. `GameEngine` implements it for every variant; state, score and lifecycle change only through it. It keeps no undo history |
 | `IGameRules`, `IScoringPolicy` | `game-rules.ts`, `scoring-policy.ts` | **Strategy**: what a move does, and how it scores |
-| `ILifecycleState` (playing, paused, victory, game over) | `lifecycle.ts` | **State**: the engine's only record of where the match is. Each state exposes its `GameStatus` (a paused match is still `playing`); a paused or finished match rejects moves with `RejectionReason.notPlaying` |
-| `Snapshot`, `SnapshotHistory` (internal), `IUndoable` | `snapshot.ts`, `snapshot-history.ts`, `undoable.ts` | **Memento**: the engine (originator) takes a snapshot of its state and score before and after each accepted move; the history (caretaker) keeps them, bounded by the variant's `UndoLimit`, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. `GameEngine` implements `IUndoable` |
+| `ILifecycleState` (playing, paused, victory, game over) | `lifecycle.ts` | **State**: the engine's only record of where the match is. Each state exposes its `GameStatus` (a paused match is still `playing`); a paused or finished match rejects moves with `RejectionReason.NotPlaying`. Undo during a pause keeps the pause |
+| `UndoableMatch`, `IUndoable` | `undoable-match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Only the variants with an undo limit above zero get it (Hexa Fit: unlimited, Hexa Merge: one move), so Hexa Lines and Hexa Sort carry no undo methods at all. Hexa Merge also offers redo, beyond FUN-08, because one interface serves both variants and redo really works there |
+| `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()` and `restore()`); `UndoableMatch` takes a snapshot of its state and score before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
-| `IGameVariantFactory`, `BaseVariantFactory.createEngine` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the engine. Its public face is `gameId`, `createEngine` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so an engine cannot be assembled by hand |
+| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 
 A move returns a `TurnResult`: an `AcceptedTurn` (new state, events in order, status) or a `RejectedTurn`
 (reason; nothing changed). Narrow it with `instanceof AcceptedTurn`.
 
-**Value objects.** The domain holds no loose primitives (`docs/SOLUTION_FIRST_APPROACH.md`, section 3.0).
-`src/domain/shared/` has `Score`, `Points`, `Stars`, `FinalScore`, `ElapsedTime`, `TurnNumber`, `Seed`,
-`UndoLimit` and `GameStatus`. Each one validates in `of()` and throws `InvalidValueError`; the application
-converts its primitives at the edge, for example `Seed.of(n)` or `ElapsedTime.ofMillis(ms)`.
+**Plain data.** The domain does not use DDD tactical patterns (value objects, entities, aggregates).
+Numbers and strings are primitives (`score`, `stars`, `seed`, `elapsedMs`, `turn`, and the undo limit, where
+`0` means none and `Infinity` unlimited); closed sets are string enums (`GameStatus`, `RejectionReason`,
+`LevelState`, `Difficulty`); `FinalScore` is an interface. Classes remain only where there is behaviour:
+the engine, the decorator, the lifecycle states, `HexBoard` and `HexCoord`. The domain trusts its types:
+untrusted data (storage, the API, level files) is validated where it enters, in the adapters, with zod.
 
 **Bounded generics.**
 
 - `TMove extends IMove`: the engine only accepts moves.
 - `TState extends GameState<TCell>`: every state has a board and a turn count, and the rules can `copy()` it.
-- `Snapshot<TState>` and `SnapshotHistory<TState>` are unbounded: they only hold states, never use them.
+- `TState` is unbounded in `IMatch`, `UndoableMatch`, `Snapshot` and `SnapshotHistory`: they only hold
+  states, never use them.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
 
-**A match changes in one place.** The application starts a match with `factory.createEngine(seed, bus, level?)` and changes it through the engine, so no move can skip the undo history. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or imports `SnapshotHistory`, since TypeScript has no package-private members.
+**A match changes in one place.** The application starts a match with `factory.createMatch(seed, bus, level?)`, which returns `{ match, undo }`: `match` is the `IMatch` to play and `undo` is the same object as an `IUndoable`, or `null` when the variant has no undo. When the variant has undo, `match` is the decorator, so no move can skip the undo history. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
 
-**ISP cost.** Every engine implements `IUndoable`, also in Hexa Lines and Hexa Sort, which have no undo: there `canUndo()` is always `false` and `undo()` and `redo()` do nothing. The alternative, an undoable engine only for Fit and Merge, would bring back two ways to play a move or a type check on the variant in the use cases. The cost is four methods that do nothing in two variants; the gain is one way to play and one undo use case for the four games. The screen disables the button with `canUndo()`.
+**ISP.** No match carries a method it does not use: the undo methods exist only in `UndoableMatch`, and the
+application sees the engine only as `IMatch`. `snapshot()` and `restore()` are on every engine, but they
+work the same in all variants and only the decorator depends on `IRestorable`.
 
 **Testing with the engine.** `tests/fakes/fake-variant.ts` is a complete fake variant (rules, scoring,
 progress model and `FakeVariantFactory`) with a one-cell board and a running total. The engine is tested
@@ -172,16 +179,15 @@ one aspect applies to the four games without changes.
 UCAB-hexablock-game/
 ├── src/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens
-│   ├── domain/                 # Entities — DDD tactical patterns, no loose primitives
-│   │   ├── shared/             #   value objects used by several modules: GameId, Score, Points, Stars,
-│   │   │                       #   Seed, SourceCursor, UndoLimit...
+│   ├── domain/                 # Entities — business rules as plain data, enums and pure functions
+│   │   ├── shared/             #   types used by several modules: GameId, GameStatus, FinalScore...
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
-│   │   ├── engine/             #   GameEngine, IGameRules, BaseGameRules, GameState, TurnResult, lifecycle,
-│   │   │                       #   undo (Snapshot, SnapshotHistory), domain events, IPieceSource,
+│   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, TurnResult,
+│   │   │                       #   lifecycle, undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
-│   │   ├── levels/             #   LevelDefinition, LevelId, LevelNumber, Difficulty, FitLevel, SortLevel
+│   │   ├── levels/             #   LevelDefinition, Difficulty, FitLevel, SortLevel
 │   │   │                       #   and their builders
-│   │   ├── progress/           #   PlayerProgress (aggregate), LevelRecord, LevelState, IProgressModel
+│   │   ├── progress/           #   PlayerProgress, LevelRecord, LevelState, progress rules, IProgressModel
 │   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
 │   │       ├── hexa-lines/     #   domain service and its GameId constant
 │   │       ├── hexa-fit/
