@@ -1,10 +1,10 @@
 import { GameId } from '@/domain/shared/game-id';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 
-/** Where progress is stored. Implemented by the local (SQLite) and the remote (API) repositories. */
+/** Where the device keeps progress (SQLite), so the game works without network. */
 export interface IProgressRepository {
-  /** Returns `PlayerProgress.empty(gameId)` when nothing is stored for that game. */
+  /** Returns `emptyProgress(gameId)` when nothing is stored for that game. */
   load(gameId: GameId): Promise<PlayerProgress>;
-  /** The game id travels inside the aggregate. */
+  /** The game id travels inside the progress. */
   save(progress: PlayerProgress): Promise<void>;
 }

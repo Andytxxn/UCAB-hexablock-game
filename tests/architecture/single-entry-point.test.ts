@@ -25,7 +25,7 @@ describe('single entry point to a match', () => {
     expect(bypasses).toHaveLength(1);
   });
 
-  it.each(['snapshot-history'])(
+  it.each(['snapshot-history', 'snapshot', 'game-engine'])(
     'should_report_a_bypass_when_the_internal_%s_is_imported_outside_the_engine_module',
     (internal) => {
       // Arrange
@@ -43,6 +43,17 @@ describe('single entry point to a match', () => {
       expect(bypasses).toHaveLength(1);
     },
   );
+
+  it('should_report_a_bypass_when_an_undoable_match_is_built_outside_the_engine_module', () => {
+    // Arrange
+    const files = [file('application/use-cases/start-game.ts', 'new UndoableMatch(engine, 1);')];
+
+    // Act
+    const bypasses = findEngineBypasses(files);
+
+    // Assert
+    expect(bypasses).toHaveLength(1);
+  });
 
   it('should_accept_the_engine_module_building_and_wiring_its_own_parts', () => {
     // Arrange

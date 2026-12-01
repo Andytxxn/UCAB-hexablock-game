@@ -3,6 +3,7 @@ import { ILevelRepository } from '@/application/ports/out/level-repository';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
 import { LevelDefinition } from '@/domain/levels/level-definition';
 import { LevelState } from '@/domain/progress/level-state';
+import { levelState } from '@/domain/progress/progress-rules';
 import { GameId } from '@/domain/shared/game-id';
 
 export interface GetLevelsInput {
@@ -14,7 +15,7 @@ export interface LevelWithState {
   readonly state: LevelState;
 }
 
-/** Levels of any game with their state, read from the local progress, which owns the unlock rule. */
+/** Levels of any game with their state, read from the local progress with the domain's unlock rule. */
 export class GetLevelsUseCase implements IUseCase<GetLevelsInput, readonly LevelWithState[]> {
   constructor(
     private readonly levels: ILevelRepository,
@@ -26,6 +27,6 @@ export class GetLevelsUseCase implements IUseCase<GetLevelsInput, readonly Level
       this.levels.findAll(gameId),
       this.progress.load(gameId),
     ]);
-    return levels.map((level) => ({ level, state: progress.stateOf(level.number) }));
+    return levels.map((level) => ({ level, state: levelState(progress, level.number) }));
   }
 }

@@ -2,61 +2,53 @@ import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant'
 import { RecordingListener } from '../../../tests/fakes/recording-listener';
 
 import { GameStatus } from '../shared/game-status';
-import { Seed } from '../shared/seed';
-import { UndoLimit } from '../shared/undo-limit';
 import { GameEventBus } from './game-event-bus';
 
 describe('BaseVariantFactory', () => {
-  it('should_start_the_engine_from_the_initial_state_of_the_seed', () => {
+  it('should_start_the_match_from_the_seed_given_to_the_factory', () => {
     // Arrange
-    const factory = new FakeVariantFactory();
+    const factory = new FakeVariantFactory(0, 42);
 
     // Act
-    const engine = factory.createEngine(Seed.of(42), new GameEventBus());
+    const { match } = factory.createMatch(new GameEventBus());
 
     // Assert
-    expect(engine.state.total).toBe(42);
-    expect(engine.status).toBe(GameStatus.playing);
+    expect(match.state.total).toBe(42);
+    expect(match.status).toBe(GameStatus.Playing);
   });
 
   it('should_play_with_the_rules_and_scoring_of_its_variant', () => {
     // Arrange
-    const engine = new FakeVariantFactory().createEngine(Seed.of(0), new GameEventBus());
+    const { match } = new FakeVariantFactory().createMatch(new GameEventBus());
 
     // Act
-    engine.submitMove(FakeMove.adding(6));
+    match.submitMove(FakeMove.adding(6));
 
     // Assert
-    expect(engine.score.value).toBe(6);
+    expect(match.score.value).toBe(6);
   });
 
-  it('should_let_the_engine_undo_when_the_variant_allows_it', () => {
+  it('should_undo_moves_played_through_the_match_when_the_variant_allows_it', () => {
     // Arrange
-    const engine = new FakeVariantFactory(UndoLimit.of(1)).createEngine(
-      Seed.of(0),
-      new GameEventBus(),
-    );
-    engine.submitMove(FakeMove.adding(3));
+    const { match, undo } = new FakeVariantFactory(1).createMatch(new GameEventBus());
+    match.submitMove(FakeMove.adding(5));
 
     // Act
-    engine.undo();
+    undo?.undo();
 
     // Assert
-    expect(engine.state.total).toBe(0);
+    expect(match.score.value).toBe(0);
   });
 
-  it('should_give_the_engine_no_undo_when_the_variant_has_none', () => {
+  it('should_return_no_undo_when_the_variant_has_none', () => {
     // Arrange
-    const engine = new FakeVariantFactory(UndoLimit.none).createEngine(
-      Seed.of(0),
-      new GameEventBus(),
-    );
+    const factory = new FakeVariantFactory(0);
 
     // Act
-    engine.submitMove(FakeMove.adding(3));
+    const { undo } = factory.createMatch(new GameEventBus());
 
     // Assert
-    expect(engine.canUndo()).toBe(false);
+    expect(undo).toBeNull();
   });
 
   it('should_publish_the_match_events_on_the_given_bus', () => {
@@ -64,10 +56,10 @@ describe('BaseVariantFactory', () => {
     const bus = new GameEventBus();
     const listener = new RecordingListener();
     bus.subscribe(listener);
-    const engine = new FakeVariantFactory().createEngine(Seed.of(0), bus);
+    const { match } = new FakeVariantFactory().createMatch(bus);
 
     // Act
-    engine.submitMove(FakeMove.adding(1));
+    match.submitMove(FakeMove.adding(1));
 
     // Assert
     expect(listener.heard).toHaveLength(1);

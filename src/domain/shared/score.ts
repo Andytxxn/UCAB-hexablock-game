@@ -1,32 +1,19 @@
-import { requireNaturalNumber } from './invalid-value-error';
-
-/** Points earned by one turn. Never negative. */
-export class Points {
-  private constructor(readonly value: number) {}
-
-  static of(value: number): Points {
-    return new Points(requireNaturalNumber(value, 'Points'));
-  }
-}
-
-/** Accumulated score of a match. Never negative; it only grows by adding points. */
+/**
+ * Value object: the points a match has earned so far. It starts at zero and only grows, one turn at a
+ * time; adding returns a new score and never changes this one.
+ */
 export class Score {
   private constructor(readonly value: number) {}
 
-  static of(value: number): Score {
-    return new Score(requireNaturalNumber(value, 'Score'));
+  static zero(): Score {
+    return new Score(0);
   }
 
-  add(points: Points): Score {
-    return new Score(this.value + points.value);
-  }
-
-  /** The higher of the two: a best score or a high score never goes down. */
-  max(other: Score): Score {
-    return other.value > this.value ? other : this;
-  }
-
-  equals(other: Score): boolean {
-    return this.value === other.value;
+  /** The points of one turn: a whole number, never negative. */
+  add(points: number): Score {
+    if (!Number.isInteger(points) || points < 0) {
+      throw new RangeError(`A turn scores a whole number of points, never negative: ${points}`);
+    }
+    return new Score(this.value + points);
   }
 }

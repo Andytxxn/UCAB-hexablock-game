@@ -1,5 +1,3 @@
-import { InvalidValueError } from '../shared/invalid-value-error';
-
 /** Axial coordinate (q, r) of a hexagonal cell. */
 export class HexCoord {
   private constructor(
@@ -9,7 +7,7 @@ export class HexCoord {
 
   static of(q: number, r: number): HexCoord {
     if (!Number.isInteger(q) || !Number.isInteger(r)) {
-      throw new InvalidValueError(`Hex coordinates must be integers, got (${q}, ${r})`);
+      throw new RangeError(`Hex coordinates must be integers, got (${q}, ${r})`);
     }
     return new HexCoord(q, r);
   }

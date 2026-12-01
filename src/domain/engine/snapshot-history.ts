@@ -1,4 +1,3 @@
-import { UndoLimit } from '../shared/undo-limit';
 import { Snapshot } from './snapshot';
 
 /** One accepted move, as the match looked before and after it. */
@@ -8,19 +7,21 @@ interface MoveRecord<TState> {
 }
 
 /**
- * Memento caretaker, internal to GameEngine: the snapshots of the moves that can still be undone or redone,
- * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge, none in Lines and Sort).
- * It never looks inside a snapshot; only the engine restores them.
+ * Memento caretaker, owned by UndoableMatch: the snapshots of the moves that can still be undone or redone,
+ * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge).
+ * It never looks inside a snapshot; the decorator hands them back to the engine to restore.
  */
 export class SnapshotHistory<TState> {
   private done: readonly MoveRecord<TState>[] = [];
   private undone: MoveRecord<TState>[] = [];
 
-  constructor(private readonly limit: UndoLimit) {}
+  /** 0 keeps nothing, Infinity keeps every move. */
+  constructor(private readonly limit: number) {}
 
   /** A new move forgets whatever could be redone. */
   record(before: Snapshot<TState>, after: Snapshot<TState>): void {
-    this.done = this.limit.keepLatest([...this.done, { before, after }]);
+    const done = [...this.done, { before, after }];
+    this.done = done.slice(Math.max(0, done.length - this.limit));
     this.undone = [];
   }
 

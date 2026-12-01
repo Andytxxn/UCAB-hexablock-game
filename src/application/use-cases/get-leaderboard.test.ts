@@ -1,10 +1,7 @@
-import { LevelNumber } from '@/domain/levels/level-number';
-import { GameId } from '@/domain/shared/game-id';
-
 import { FakeLeaderboardGateway } from '../../../tests/fakes/fake-leaderboard-gateway';
 import { GetLeaderboardUseCase } from './get-leaderboard';
 
-const MERGE = GameId.of('hexa-merge');
+const MERGE = 'hexa-merge';
 
 const gateway = new FakeLeaderboardGateway([
   {
@@ -16,7 +13,7 @@ const gateway = new FakeLeaderboardGateway([
   },
   {
     gameId: MERGE,
-    level: LevelNumber.of(3),
+    level: 3,
     entries: [
       { rank: 1, username: 'luis', score: 1500 },
       { rank: 2, username: 'ana', score: 1200 },
@@ -42,7 +39,7 @@ describe('GetLeaderboardUseCase', () => {
     const useCase = new GetLeaderboardUseCase(gateway);
 
     // Act
-    const entries = await useCase.execute({ gameId: MERGE, level: LevelNumber.of(3), limit: 2 });
+    const entries = await useCase.execute({ gameId: MERGE, level: 3, limit: 2 });
 
     // Assert
     expect(entries).toEqual([

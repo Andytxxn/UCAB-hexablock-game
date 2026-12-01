@@ -15,6 +15,8 @@
 > - **Revised on 2026-11-28** with Claude Code (Claude Opus 5.5) after a team review: DDD tactical patterns
 >   and no loose primitives in the domain (section 3.0), pure piece sources whose position lives in the state,
 >   `validMoves` removed from `IGameRules`, and the variant factory receiving a seed instead of a generator.
+> - **Revised on 2026-11-30:** sections 3.0, 3.2, 3.5, 3.11 and the value-object vocabulary throughout are
+>   superseded by `docs/superpowers/specs/2026-11-30-simplify-domain-design.md` (see the notes there).
 >
 > The sibling document for the backend is `docs/SOLUTION_FIRST_APPROACH.md` in `UCAB-hexablock-api`.
 
@@ -82,6 +84,11 @@ state mapper and a level parser from `infrastructure/`. The screens only see `IV
 ## 3. Layer 1: domain
 
 ### 3.0 Modelling rules: DDD tactical patterns
+
+> **Superseded on 2026-11-30** by `docs/superpowers/specs/2026-11-30-simplify-domain-design.md`: the domain
+> no longer uses DDD tactical patterns (plain data, string enums and pure functions instead of value objects,
+> entities and aggregates), and undo moved from `GameEngine` to the `UndoableMatch` decorator. The README
+> describes the code as it is.
 
 **The rule.** No loose primitives in the domain. Every number, string or flag that carries domain meaning
 lives inside a value object that checks its invariant when it is created. That covers attributes,
@@ -237,6 +244,11 @@ How they are meant to be used:
 
 ### 3.2 GameEngine
 
+> **Superseded on 2026-11-30** by `docs/superpowers/specs/2026-11-30-simplify-domain-design.md`: the domain
+> no longer uses DDD tactical patterns (plain data, string enums and pure functions instead of value objects,
+> entities and aggregates), and undo moved from `GameEngine` to the `UndoableMatch` decorator. The README
+> describes the code as it is.
+
 ```
 class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>> implements IUndoable {
   - state: TState
@@ -324,6 +336,11 @@ the domain resolves instantly, and blocking input while animating is the ViewMod
 `pause()` and hands the elapsed time to `finalScore` as an `ElapsedTime`.
 
 ### 3.5 Undo (Memento)
+
+> **Superseded on 2026-11-30** by `docs/superpowers/specs/2026-11-30-simplify-domain-design.md`: the domain
+> no longer uses DDD tactical patterns (plain data, string enums and pure functions instead of value objects,
+> entities and aggregates), and undo moved from `GameEngine` to the `UndoableMatch` decorator. The README
+> describes the code as it is.
 
 The engine is the **originator**: it takes a snapshot of itself before and after each accepted move and is
 the only one that restores them. `SnapshotHistory` is the **caretaker**: it keeps the pairs without looking
@@ -539,6 +556,11 @@ equals the area of the figure.
 
 ### 3.11 Progress
 
+> **Superseded on 2026-11-30** by `docs/superpowers/specs/2026-11-30-simplify-domain-design.md`: the domain
+> no longer uses DDD tactical patterns (plain data, string enums and pure functions instead of value objects,
+> entities and aggregates), and undo moved from `GameEngine` to the `UndoableMatch` decorator. The README
+> describes the code as it is.
+
 - `PlayerProgress`: aggregate root, identity `GameId` (one per variant on the device). Holds the
   `LevelRecord`s and the high score (`Score`). Invariants: levels unlock in order; stars and high score never
   go down. It changes only through its own methods (`recordLevel(level: LevelNumber, score: FinalScore)`,
@@ -550,7 +572,9 @@ equals the area of the figure.
   first level is unlocked, and any other unlocks once the one before it is completed. `GetLevelsUseCase`
   only asks for it.
 - `merge(other: PlayerProgress): PlayerProgress` takes the maximum of each field. It is the conflict rule
-  for syncing, and the backend applies the same one.
+  for syncing, and the backend applies the same one. *(Superseded on 2026-12-01: the rule lives only in the
+  backend; the client sends its progress and keeps what the backend returns. See the README, "Progress and
+  sync".)*
 - `GameResult`: value object with `gameId: GameId`, `level: LevelId?`, `outcome: GameStatus` and
   `finalScore: FinalScore`.
 - `IProgressModel.record(progress: PlayerProgress, result: GameResult): PlayerProgress`, with three
@@ -598,6 +622,8 @@ All implement `IUseCase<TIn, TOut>` with a single `execute()`. None is duplicate
 - `SaveProgressUseCase` asks for `engine.finalScore(elapsed)`, applies the `IProgressModel` and saves through
   `IProgressRepository`.
 - `SyncProgressUseCase` loads local and remote, joins them with `PlayerProgress.merge()` and saves to both.
+  *(Superseded on 2026-12-01: it sends the local progress through `IProgressGateway.sync` and saves the
+  merged progress the backend returns.)*
 
 ### 4.3 Ports
 
