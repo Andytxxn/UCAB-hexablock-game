@@ -1,4 +1,3 @@
-import { LevelNumber } from '@/domain/levels/level-number';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { LevelState } from '@/domain/progress/level-state';
 import { PlayerProgress } from '@/domain/progress/player-progress';
@@ -12,7 +11,7 @@ export const levelRecord = (
   state: LevelState = LevelState.Unlocked,
 ): LevelRecord =>
   LevelRecord.create({
-    number: LevelNumber.of(number),
+    number,
     state,
     bestStars: stars,
     bestScore,
@@ -26,7 +25,7 @@ export const playerProgress = (
 
 /** Plain data of a record, so results can be compared with toEqual. */
 export const recordView = (record: LevelRecord) => ({
-  number: record.number.value,
+  number: record.number,
   state: record.state,
   bestStars: record.bestStars,
   bestScore: record.bestScore,

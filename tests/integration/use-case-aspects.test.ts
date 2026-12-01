@@ -2,7 +2,6 @@ import { AuthorizationDecorator } from '@/application/aspects/authorization-deco
 import { LoggingDecorator } from '@/application/aspects/logging-decorator';
 import { NotAuthenticatedError } from '@/application/aspects/not-authenticated-error';
 import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
-import { GameId } from '@/domain/shared/game-id';
 import { LevelState } from '@/domain/progress/level-state';
 
 import { FakeClock } from '../fakes/fake-clock';
@@ -11,7 +10,7 @@ import { InMemoryProgressRepository } from '../fakes/in-memory-progress-reposito
 import { levelRecord, playerProgress, progressView as view } from '../fakes/progress-fixtures';
 import { RecordingLogger } from '../fakes/recording-logger';
 
-const SORT = GameId.of('hexa-sort');
+const SORT = 'hexa-sort';
 
 const progress = (highScore: number, level: number) =>
   playerProgress(SORT, highScore, levelRecord(level, 1, highScore, LevelState.Completed));

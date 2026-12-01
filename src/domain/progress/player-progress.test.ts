@@ -4,14 +4,12 @@ import {
   progressView as view,
   recordView,
 } from '../../../tests/fakes/progress-fixtures';
-import { LevelNumber } from '../levels/level-number';
-import { GameId } from '../shared/game-id';
 import { LevelRecord } from './level-record';
 import { LevelState } from './level-state';
 import { PlayerProgress } from './player-progress';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
-const LINES = GameId.of('hexa-lines');
+const LINES = 'hexa-lines';
 const completed = LevelState.Completed;
 
 const progress = (highScore: number, ...records: LevelRecord[]) =>
@@ -128,7 +126,7 @@ describe('PlayerProgress.merge', () => {
   it('should_throw_when_merging_progress_of_different_games', () => {
     // Arrange
     const lines = progress(100);
-    const fit = PlayerProgress.empty(GameId.of('hexa-fit'));
+    const fit = PlayerProgress.empty('hexa-fit');
 
     // Act
     const merge = () => lines.merge(fit);
@@ -144,7 +142,7 @@ describe('PlayerProgress.recordFor', () => {
     const played = progress(0, level(1, 3, 1200, completed), level(2, 1, 400));
 
     // Act
-    const record = played.recordFor(LevelNumber.of(2));
+    const record = played.recordFor(2);
 
     // Assert
     expect(record && recordView(record)).toEqual({
@@ -160,7 +158,7 @@ describe('PlayerProgress.recordFor', () => {
     const played = progress(0, level(1, 3, 1200, completed));
 
     // Act
-    const record = played.recordFor(LevelNumber.of(2));
+    const record = played.recordFor(2);
 
     // Assert
     expect(record).toBeNull();
@@ -173,7 +171,7 @@ describe('PlayerProgress.stateOf', () => {
     const empty = PlayerProgress.empty(LINES);
 
     // Act
-    const state = empty.stateOf(LevelNumber.of(1));
+    const state = empty.stateOf(1);
 
     // Assert
     expect(state).toBe(LevelState.Unlocked);
@@ -184,7 +182,7 @@ describe('PlayerProgress.stateOf', () => {
     const played = progress(0, level(1, 2, 300, completed));
 
     // Act
-    const state = played.stateOf(LevelNumber.of(2));
+    const state = played.stateOf(2);
 
     // Assert
     expect(state).toBe(LevelState.Unlocked);
@@ -195,7 +193,7 @@ describe('PlayerProgress.stateOf', () => {
     const played = progress(0, level(1, 0, 50));
 
     // Act
-    const state = played.stateOf(LevelNumber.of(2));
+    const state = played.stateOf(2);
 
     // Assert
     expect(state).toBe(LevelState.Locked);
@@ -206,7 +204,7 @@ describe('PlayerProgress.stateOf', () => {
     const played = progress(0, level(1, 3, 900, completed));
 
     // Act
-    const state = played.stateOf(LevelNumber.of(1));
+    const state = played.stateOf(1);
 
     // Assert
     expect(state).toBe(LevelState.Completed);

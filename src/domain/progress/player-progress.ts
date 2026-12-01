@@ -1,4 +1,3 @@
-import { LevelNumber } from '../levels/level-number';
 import { GameId } from '../shared/game-id';
 import { LevelRecord } from './level-record';
 import { LevelState } from './level-state';
@@ -26,12 +25,10 @@ export class PlayerProgress {
   ) {}
 
   static create(props: PlayerProgressProps): PlayerProgress {
-    const sorted = [...props.records].sort((a, b) => a.number.value - b.number.value);
-    const duplicate = sorted.find(
-      (record, i) => i > 0 && sorted[i - 1]?.number.equals(record.number),
-    );
+    const sorted = [...props.records].sort((a, b) => a.number - b.number);
+    const duplicate = sorted.find((record, i) => i > 0 && sorted[i - 1]?.number === record.number);
     if (duplicate) {
-      throw new InvalidProgressError(`More than one record for level ${duplicate.number.value}`);
+      throw new InvalidProgressError(`More than one record for level ${duplicate.number}`);
     }
     return new PlayerProgress(props.gameId, props.highScore, sorted);
   }
@@ -41,34 +38,33 @@ export class PlayerProgress {
   }
 
   /** Record of one level, or null when the player has never played it. */
-  recordFor(level: LevelNumber): LevelRecord | null {
-    return this.records.find((record) => record.number.equals(level)) ?? null;
+  recordFor(level: number): LevelRecord | null {
+    return this.records.find((record) => record.number === level) ?? null;
   }
 
   /**
    * Levels unlock in order: a played level keeps its own state, the first level is always open, and
    * any other opens once the one before it is completed.
    */
-  stateOf(level: LevelNumber): LevelState {
+  stateOf(level: number): LevelState {
     const record = this.recordFor(level);
     if (record) {
       return record.state;
     }
-    if (level.isFirst() || this.recordFor(level.previous())?.state === LevelState.Completed) {
+    if (level === 1 || this.recordFor(level - 1)?.state === LevelState.Completed) {
       return LevelState.Unlocked;
     }
     return LevelState.Locked;
   }
 
   merge(other: PlayerProgress): PlayerProgress {
-    if (!other.gameId.equals(this.gameId)) {
-      throw new ProgressMismatchError(this.gameId.value, other.gameId.value);
+    if (other.gameId !== this.gameId) {
+      throw new ProgressMismatchError(this.gameId, other.gameId);
     }
-    // Keyed by the number's value: maps compare objects by reference.
     const byLevel = new Map<number, LevelRecord>();
     for (const record of [...this.records, ...other.records]) {
-      const existing = byLevel.get(record.number.value);
-      byLevel.set(record.number.value, existing ? existing.merge(record) : record);
+      const existing = byLevel.get(record.number);
+      byLevel.set(record.number, existing ? existing.merge(record) : record);
     }
     return PlayerProgress.create({
       gameId: this.gameId,

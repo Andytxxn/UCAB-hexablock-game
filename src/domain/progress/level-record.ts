@@ -1,4 +1,3 @@
-import { LevelNumber } from '../levels/level-number';
 import { LevelState } from './level-state';
 import { InvalidProgressError } from './progress-errors';
 
@@ -10,7 +9,7 @@ const LEVEL_STATE_RANK: Record<LevelState, number> = {
 };
 
 export interface LevelRecordProps {
-  readonly number: LevelNumber;
+  readonly number: number;
   readonly state: LevelState;
   readonly bestStars: number;
   readonly bestScore: number;
@@ -22,7 +21,7 @@ export interface LevelRecordProps {
  */
 export class LevelRecord {
   private constructor(
-    readonly number: LevelNumber,
+    readonly number: number,
     readonly state: LevelState,
     readonly bestStars: number,
     readonly bestScore: number,
@@ -30,9 +29,7 @@ export class LevelRecord {
 
   static create(props: LevelRecordProps): LevelRecord {
     if (props.state === LevelState.Locked) {
-      throw new InvalidProgressError(
-        `Level ${props.number.value} has a record, so it cannot be locked`,
-      );
+      throw new InvalidProgressError(`Level ${props.number} has a record, so it cannot be locked`);
     }
     return new LevelRecord(props.number, props.state, props.bestStars, props.bestScore);
   }

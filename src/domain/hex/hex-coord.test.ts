@@ -1,4 +1,3 @@
-import { InvalidValueError } from '../shared/invalid-value-error';
 import { HexCoord } from './hex-coord';
 
 describe('HexCoord', () => {
@@ -13,7 +12,7 @@ describe('HexCoord', () => {
     const create = () => HexCoord.of(components.q, components.r);
 
     // Assert
-    expect(create).toThrow(InvalidValueError);
+    expect(create).toThrow(RangeError);
   });
 
   it('should_be_equal_when_both_components_match', () => {

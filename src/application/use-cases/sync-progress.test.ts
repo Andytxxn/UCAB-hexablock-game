@@ -1,4 +1,3 @@
-import { GameId } from '@/domain/shared/game-id';
 import { LevelState } from '@/domain/progress/level-state';
 
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
@@ -10,7 +9,7 @@ import {
 import { UnavailableProgressRepository } from '../../../tests/fakes/unavailable-progress-repository';
 import { SyncProgressUseCase } from './sync-progress';
 
-const SORT = GameId.of('hexa-sort');
+const SORT = 'hexa-sort';
 
 const completed = LevelState.Completed;
 

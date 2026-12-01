@@ -22,7 +22,6 @@ import { HexCoord } from '@/domain/hex/hex-coord';
 import { GameStatus } from '@/domain/shared/game-status';
 import { BaseVariantFactory } from '@/domain/engine/variant-factory';
 import { GameResult } from '@/domain/progress/game-result';
-import { GameId } from '@/domain/shared/game-id';
 import { PlayerProgress } from '@/domain/progress/player-progress';
 import { IProgressModel } from '@/domain/progress/progress-model';
 
@@ -111,7 +110,7 @@ export class FakeProgressModel implements IProgressModel {
 
 /** The initial total is the seed, so a test can see which seed the match started from. */
 export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
-  readonly gameId = GameId.of('fake-game');
+  readonly gameId = 'fake-game';
 
   constructor(protected readonly undoLimit = 0) {
     super();

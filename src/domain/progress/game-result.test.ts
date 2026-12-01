@@ -1,9 +1,8 @@
-import { InvalidValueError } from '../shared/invalid-value-error';
+import { InvalidProgressError } from './progress-errors';
 import { GameStatus } from '../shared/game-status';
-import { GameId } from '../shared/game-id';
 import { GameResult } from './game-result';
 
-const gameId = GameId.of('hexa-lines');
+const gameId = 'hexa-lines';
 const final = { score: 300, stars: null };
 
 describe('GameResult', () => {
@@ -15,7 +14,7 @@ describe('GameResult', () => {
     const create = () => GameResult.of({ gameId, outcome, finalScore: final });
 
     // Assert
-    expect(create).toThrow(InvalidValueError);
+    expect(create).toThrow(InvalidProgressError);
   });
 
   it('should_have_no_level_when_the_variant_is_endless', () => {
