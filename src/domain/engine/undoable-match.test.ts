@@ -22,7 +22,7 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.state.total).toBe(2);
-    expect(match.score).toBe(2);
+    expect(match.score.value).toBe(2);
   });
 
   it('should_return_to_the_state_and_score_after_the_move_when_redone', () => {
@@ -36,7 +36,7 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.state.total).toBe(5);
-    expect(match.score).toBe(5);
+    expect(match.score.value).toBe(5);
   });
 
   it('should_have_nothing_to_undo_when_no_move_was_played', () => {
@@ -124,7 +124,7 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.status).toBe(GameStatus.Won);
-    expect(match.score).toBe(4);
+    expect(match.score.value).toBe(4);
     expect(undo.canUndo()).toBe(false);
   });
 
@@ -151,7 +151,7 @@ describe('UndoableMatch', () => {
     [1, 2, 3].forEach(() => undo.undo());
 
     // Assert
-    expect(match.score).toBe(0);
+    expect(match.score.value).toBe(0);
     expect(undo.canUndo()).toBe(false);
   });
 
@@ -165,7 +165,7 @@ describe('UndoableMatch', () => {
     undo.undo();
 
     // Assert
-    expect(match.score).toBe(1);
+    expect(match.score.value).toBe(1);
     expect(undo.canUndo()).toBe(false);
   });
 
@@ -180,7 +180,7 @@ describe('UndoableMatch', () => {
     undo.redo();
 
     // Assert
-    expect(match.score).toBe(0);
+    expect(match.score.value).toBe(0);
     expect(undo.canRedo()).toBe(false);
   });
 
@@ -197,6 +197,6 @@ describe('UndoableMatch', () => {
     undo.undo();
 
     // Assert
-    expect(match.score).toBe(2);
+    expect(match.score.value).toBe(2);
   });
 });

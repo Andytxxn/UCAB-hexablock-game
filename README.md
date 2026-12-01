@@ -101,7 +101,7 @@ types and plugs in its rules, scoring and factory.
 | `IGameRules`, `IScoringPolicy` | `game-rules.ts`, `scoring-policy.ts` | **Strategy**: what a move does, and how it scores |
 | `Lifecycle`, its states (playing, paused, victory, game over) | `lifecycle.ts` | **State**: `Lifecycle` is the context, the engine's only record of where the match is; `pause()` and `resume()` change it in place. Each state exposes its `GameStatus` (a paused match is still `playing`), rejects moves with `RejectionReason.NotPlaying` when paused or finished, says whether undo is allowed (only while playing) and publishes how the match ended (`GameWon`, `GameLost`), so the engine checks no status |
 | `UndoableMatch`, `IUndoable` | `undoable-match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Only the variants with an undo limit above zero get it (Hexa Fit: unlimited, Hexa Merge: one move), so Hexa Lines and Hexa Sort carry no undo methods at all. Hexa Merge also offers redo, beyond FUN-08, because one interface serves both variants and redo really works there |
-| `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()` and `restore()`); `UndoableMatch` takes a snapshot of its state and score before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw |
+| `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing unless the match is being played); `UndoableMatch` takes a snapshot of its state and score before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. Undo and redo work only while the match is being played: not while paused, and not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
@@ -110,11 +110,13 @@ A move returns a `TurnResult`: accepted, with what it produced (new state, event
 rejected, with the reason (nothing changed). Callers ask it (`accepted()`, `reason`) or pass it what to do with
 an accepted turn (`ifAccepted`); nothing checks its type with `instanceof`.
 
-**Plain data.** The domain does not use DDD tactical patterns (value objects, entities, aggregates).
-Numbers and strings are primitives (`score`, `stars`, `seed`, `elapsedMs`, `turn`, and the undo limit, where
-`0` means none and `Infinity` unlimited); closed sets are string enums (`GameStatus`, `RejectionReason`,
-`LevelState`, `Difficulty`); `FinalScore` is an interface. Classes remain only where there is behaviour:
-the engine, the decorator, the lifecycle states, `HexBoard` and `HexCoord`. The domain trusts its types:
+**Plain data.** The domain does not use DDD tactical patterns (entities, aggregates) as a rule. Numbers and
+strings are primitives (`stars`, `seed`, `elapsedMs`, `turn`, and the undo limit, where `0` means none and
+`Infinity` unlimited); closed sets are string enums (`GameStatus`, `RejectionReason`, `LevelState`,
+`Difficulty`); `FinalScore` is an interface. The one value object is `Score` (`src/domain/shared/score.ts`):
+the match's running score, which starts at zero, only grows by whole points and is never changed in place.
+Classes remain only where there is behaviour: the engine, the decorator, the lifecycle, `TurnResult`, `Score`,
+`HexBoard` and `HexCoord`. The domain trusts its types:
 untrusted data (storage, the API, level files) is validated where it enters, in the adapters, with zod.
 
 **Bounded generics.**
@@ -181,7 +183,7 @@ UCAB-hexablock-game/
 ├── src/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens
 │   ├── domain/                 # Entities — business rules as plain data, enums and pure functions
-│   │   ├── shared/             #   types used by several modules: GameId, GameStatus, FinalScore...
+│   │   ├── shared/             #   types used by several modules: GameId, GameStatus, Score, FinalScore...
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
 │   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, TurnResult,
 │   │   │                       #   lifecycle, undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,

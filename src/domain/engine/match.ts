@@ -1,5 +1,6 @@
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
+import { Score } from '../shared/score';
 import { IMove } from './move';
 import { TurnResult } from './turn-result';
 
@@ -9,7 +10,7 @@ import { TurnResult } from './turn-result';
  */
 export interface IMatch<TMove extends IMove, TState> {
   readonly state: TState;
-  readonly score: number;
+  readonly score: Score;
   readonly status: GameStatus;
   submitMove(move: TMove): TurnResult<TState>;
   /** Only blocks moves: the clock lives outside the domain. */

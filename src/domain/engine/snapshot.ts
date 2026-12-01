@@ -1,7 +1,9 @@
+import { Score } from '../shared/score';
+
 /** Memento of a match: its state and score at one moment. Both, because the score is not in the state. */
 export interface Snapshot<TState> {
   readonly state: TState;
-  readonly score: number;
+  readonly score: Score;
 }
 
 /**

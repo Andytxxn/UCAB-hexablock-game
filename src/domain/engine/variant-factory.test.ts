@@ -25,7 +25,7 @@ describe('BaseVariantFactory', () => {
     match.submitMove(FakeMove.adding(6));
 
     // Assert
-    expect(match.score).toBe(6);
+    expect(match.score.value).toBe(6);
   });
 
   it('should_undo_moves_played_through_the_match_when_the_variant_allows_it', () => {
@@ -37,7 +37,7 @@ describe('BaseVariantFactory', () => {
     undo?.undo();
 
     // Assert
-    expect(match.score).toBe(0);
+    expect(match.score.value).toBe(0);
   });
 
   it('should_return_no_undo_when_the_variant_has_none', () => {

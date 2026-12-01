@@ -31,7 +31,7 @@ describe('GameEngine', () => {
 
     // Assert
     expect(status).toBe(GameStatus.Playing);
-    expect(score).toBe(0);
+    expect(score.value).toBe(0);
   });
 
   it('should_keep_the_new_state_and_add_its_points_when_the_move_is_accepted', () => {
@@ -45,7 +45,7 @@ describe('GameEngine', () => {
     expect(result.accepted()).toBe(true);
     expect(engine.state.total).toBe(5);
     expect(engine.state.turn).toBe(1);
-    expect(engine.score).toBe(5);
+    expect(engine.score.value).toBe(5);
   });
 
   it('should_keep_state_and_score_when_the_move_is_invalid', () => {
@@ -59,7 +59,7 @@ describe('GameEngine', () => {
     // Assert
     expect(result.reason).toBe(RejectionReason.InvalidMove);
     expect(engine.state.total).toBe(3);
-    expect(engine.score).toBe(3);
+    expect(engine.score.value).toBe(3);
   });
 
   it('should_publish_the_turn_events_when_the_move_is_accepted', () => {
@@ -94,7 +94,7 @@ describe('GameEngine', () => {
 
     // Assert
     expect(result.reason).toBe(RejectionReason.NotPlaying);
-    expect(engine.score).toBe(0);
+    expect(engine.score.value).toBe(0);
   });
 
   it('should_still_report_playing_when_paused', () => {
@@ -218,6 +218,6 @@ describe('GameEngine', () => {
 
     // Assert
     expect(engine.state.total).toBe(3);
-    expect(engine.score).toBe(3);
+    expect(engine.score.value).toBe(3);
   });
 });

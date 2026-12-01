@@ -10,6 +10,7 @@ import { GameState } from '@/domain/engine/game-state';
 import { IMove } from '@/domain/engine/move';
 import { IScoringPolicy } from '@/domain/engine/scoring-policy';
 import { FinalScore } from '@/domain/shared/final-score';
+import { Score } from '@/domain/shared/score';
 import { RejectionReason, TurnResult } from '@/domain/engine/turn-result';
 import { IBoardShape } from '@/domain/hex/board-shape';
 import { HexBoard } from '@/domain/hex/hex-board';
@@ -130,7 +131,7 @@ export class FakeScoring implements IScoringPolicy<FakeState> {
     return after.total - before.total;
   }
 
-  finalScore(_end: FakeState, score: number, elapsedMs: number): FinalScore {
-    return { score, stars: elapsedMs <= 60_000 ? 3 : 1 };
+  finalScore(_end: FakeState, score: Score, elapsedMs: number): FinalScore {
+    return { score: score.value, stars: elapsedMs <= 60_000 ? 3 : 1 };
   }
 }

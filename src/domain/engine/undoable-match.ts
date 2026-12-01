@@ -1,5 +1,6 @@
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
+import { Score } from '../shared/score';
 import { IMatch } from './match';
 import { IMove } from './move';
 import { IRestorable } from './snapshot';
@@ -31,7 +32,7 @@ export class UndoableMatch<TMove extends IMove, TState>
     return this.inner.state;
   }
 
-  get score(): number {
+  get score(): Score {
     return this.inner.score;
   }
 

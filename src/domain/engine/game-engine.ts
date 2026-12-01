@@ -1,5 +1,6 @@
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
+import { Score } from '../shared/score';
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
 import { GameState } from './game-state';
@@ -22,7 +23,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   implements IMatch<TMove, TState>, IRestorable<TState>
 {
   private current: TState;
-  private points = 0;
+  private currentScore = Score.zero();
   /** The only record of where the match is: the status is derived from it. */
   private readonly lifecycle: Lifecycle;
 
@@ -40,8 +41,8 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     return this.current;
   }
 
-  get score(): number {
-    return this.points;
+  get score(): Score {
+    return this.currentScore;
   }
 
   get status(): GameStatus {
@@ -63,12 +64,12 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   }
 
   finalScore(elapsedMs: number): FinalScore {
-    return this.scoring.finalScore(this.current, this.points, elapsedMs);
+    return this.scoring.finalScore(this.current, this.currentScore, elapsedMs);
   }
 
   /** The state and the score: the score is not part of the state. */
   snapshot(): Snapshot<TState> {
-    return { state: this.current, score: this.points };
+    return { state: this.current, score: this.currentScore };
   }
 
   canRestore(): boolean {
@@ -79,12 +80,14 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   restore(snapshot: Snapshot<TState>): void {
     if (!this.canRestore()) return;
     this.current = snapshot.state;
-    this.points = snapshot.score;
+    this.currentScore = snapshot.score;
     this.lifecycle.follow(this.rules.status(snapshot.state));
   }
 
   private accept(turn: AcceptedTurn<TState>): void {
-    this.points += this.scoring.points(this.current, turn.newState, turn.events);
+    this.currentScore = this.currentScore.add(
+      this.scoring.points(this.current, turn.newState, turn.events),
+    );
     this.current = turn.newState;
     this.lifecycle.follow(turn.status);
     turn.events.forEach((event) => this.bus.publish(event));
