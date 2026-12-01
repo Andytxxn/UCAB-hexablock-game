@@ -312,3 +312,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-01 17:37:43 UTC-04:00 · `refactor/generic-game-stats` · session `4d7c3b00`
 
 > haz commit de los cambios sobre el mismo pr 17 abierto
+
+## 2026-12-01 17:42:31 UTC-04:00 · `refactor/generic-game-stats` · session `f7e85b40`
+
+> bien, ahora vamos a iniciar una nueva tarea, igual de refactor, pero esta vez para solucionar el problema de newmatch, actualmente application al instanciar un motor usa la interfaz d eimatch, pero no se puede saber si se puede haer undo o no, por eso es que se creo un objeto llamado newmatch, que solucion puede aplicarse para que la aplicacion pueda usar un solo motor generico sin nada mas?
+
+## 2026-12-01 17:47:16 UTC-04:00 · `refactor/generic-game-stats` · session `f7e85b40`
+
+> si, IUndoable aparte y el boton en la presentacion no se deshabilita, sino que no se muestra directamente, solo cuando si existe can undo o can redo, asi en hexa fit al inicio no se va a ver.
+
+## 2026-12-01 17:47:46 UTC-04:00 · `refactor/single-match-interface` · session `f7e85b40`
+
+> si, IUndoable aparte y el boton en la presentacion no se deshabilita, sino que no se muestra directamente, solo cuando si existe can undo o can redo, asi en hexa fit al inicio no se va a ver. pero ojo, no implementes presentacion todavia, es solo una aclaratoria
+
+## 2026-12-01 18:04:28 UTC-04:00 · `refactor/single-match-interface` · session `4d7c3b00`
+
+> esta bien, pero separa Imatch y IPlayable en archivos separados. haz commit y abre pr
+
+## 2026-12-01 18:04:28 UTC-04:00 · `refactor/single-match-interface` · session `4d7c3b00`
+
+> esta bien, pero separa Imatch y IPlayable en archivos separados. haz commit y abre pr, tambien deja documentado brevemente el inciso de ISP que es un tradeoff para garantizar que l aplicacion no tenga que preocuparse de las validaciones sobre si un juego puede hacer undo o no, cumpliendo con mantener un motor generico general

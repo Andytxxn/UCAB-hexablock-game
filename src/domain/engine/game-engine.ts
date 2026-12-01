@@ -1,7 +1,7 @@
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
 import { GameState } from './game-state';
-import { IMatch } from './match';
+import { IPlayable } from './playable';
 import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
 import { IRestorable, Snapshot } from './snapshot';
@@ -17,7 +17,7 @@ import { acceptedTurn, rejectedTurn, RejectionReason, TurnResult } from './turn-
  * undo, takes and restores its snapshots. The engine itself keeps no history.
  */
 export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCell>, TStats>
-  implements IMatch<TMove, TState, TStats>, IRestorable<TState, TStats>
+  implements IPlayable<TMove, TState, TStats>, IRestorable<TState, TStats>
 {
   private current: TState;
   private currentStats: TStats;
