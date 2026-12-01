@@ -221,3 +221,13 @@ Prototype (`copy()`). Builder stays planned for the level files.
 - **Backend:** the progress JSON keeps its single shape and the adapters translate. The game-wide ranking of
   the level-based games is computed by the server from their levels (to agree with the API team), since the
   client no longer sends a high score for them.
+
+## Revision (team decision, 2026-12-01, `refactor/single-match-interface`)
+
+- **One match type, no `NewMatch`.** `createMatch` returns `IMatch` (`IPlayable` + `IUndoable`). Every
+  factory wraps its engine in `UndoableMatch` with the variant's undo limit, so the `undoLimit > 0` check is
+  gone; with a limit of 0 (Hexa Lines, Hexa Sort) the history keeps nothing and `canUndo()`/`canRedo()` are
+  always false. The engine implements only `IPlayable` and `IRestorable`. This replaces "Lines and Sort carry
+  no undo methods" from section 3: undo is now a capability of configured size, used by its one client in
+  every variant. The match screen shows the undo and redo buttons only while `canUndo()` or `canRedo()` is
+  true (presentation is not built yet).

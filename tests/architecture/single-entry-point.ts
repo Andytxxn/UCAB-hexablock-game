@@ -2,9 +2,8 @@ import { relative, sep } from 'node:path';
 
 import { SourceFile, SRC_DIR } from './dependency-rule';
 
-// A match is built by IGameVariantFactory.createMatch and played through IMatch (and IUndoable when the
-// variant has undo). TypeScript has no package-private, so this test keeps the rest of the code off the
-// engine's internals: building an engine or an undoable match by hand, or reaching snapshot/restore,
+// A match is built by IGameVariantFactory.createMatch and played through IMatch. TypeScript has no
+// package-private, so this test keeps the rest of the code off the engine's internals: building an engine or an undoable match by hand, or reaching snapshot/restore,
 // would let a move skip the undo history.
 const ENGINE_MODULE = ['domain', 'engine'].join(sep);
 const NEW_MATCH = /new\s+(GameEngine|UndoableMatch)\s*[<(]/;

@@ -6,7 +6,8 @@ interface MoveRecord<TSnapshot> {
 
 /**
  * Memento caretaker, owned by UndoableMatch: the snapshots of the moves that can still be undone or redone,
- * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge).
+ * bounded by the variant's undo limit (unlimited in Hexa Fit, one in Hexa Merge, none in Hexa Lines and
+ * Hexa Sort).
  * It never looks inside a snapshot; the decorator hands them back to the engine to restore.
  */
 export class SnapshotHistory<TSnapshot> {

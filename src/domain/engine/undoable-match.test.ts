@@ -4,20 +4,18 @@ import { GameEventBus } from './game-event-bus';
 
 /** A match of the fake variant with the given undo limit, through its factory like the application. */
 function undoable(limit = Infinity) {
-  const { match, undo } = new FakeVariantFactory(limit).createMatch(new GameEventBus());
-  if (!undo) throw new Error('A variant with an undo limit above 0 must return an undo');
-  return { match, undo };
+  return new FakeVariantFactory(limit).createMatch(new GameEventBus());
 }
 
 describe('UndoableMatch', () => {
   it('should_return_to_the_state_and_stats_before_the_move_when_undone', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.adding(2));
     match.submitMove(FakeMove.adding(5));
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
     expect(match.state.total).toBe(2);
@@ -26,12 +24,12 @@ describe('UndoableMatch', () => {
 
   it('should_return_to_the_state_and_stats_after_the_move_when_redone', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.adding(5));
-    undo.undo();
+    match.undo();
 
     // Act
-    undo.redo();
+    match.redo();
 
     // Assert
     expect(match.state.total).toBe(5);
@@ -40,10 +38,10 @@ describe('UndoableMatch', () => {
 
   it('should_have_nothing_to_undo_when_no_move_was_played', () => {
     // Arrange
-    const { undo } = undoable();
+    const match = undoable();
 
     // Act
-    const canUndo = undo.canUndo();
+    const canUndo = match.canUndo();
 
     // Assert
     expect(canUndo).toBe(false);
@@ -51,10 +49,10 @@ describe('UndoableMatch', () => {
 
   it('should_leave_the_match_untouched_when_undoing_with_nothing_to_undo', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
     expect(match.state.total).toBe(0);
@@ -62,104 +60,104 @@ describe('UndoableMatch', () => {
 
   it('should_not_record_a_rejected_move', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
 
     // Act
     match.submitMove(FakeMove.invalid());
 
     // Assert
-    expect(undo.canUndo()).toBe(false);
+    expect(match.canUndo()).toBe(false);
   });
 
   it('should_allow_redo_only_after_an_undo', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.adding(1));
-    const before = undo.canRedo();
+    const before = match.canRedo();
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
     expect(before).toBe(false);
-    expect(undo.canRedo()).toBe(true);
+    expect(match.canRedo()).toBe(true);
   });
 
   it('should_forget_the_redo_when_a_new_move_is_played', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.adding(1));
-    undo.undo();
+    match.undo();
 
     // Act
     match.submitMove(FakeMove.adding(3));
 
     // Assert
-    expect(undo.canRedo()).toBe(false);
+    expect(match.canRedo()).toBe(false);
   });
 
   it('should_undo_no_further_than_its_limit', () => {
     // Arrange
-    const { match, undo } = undoable(1);
+    const match = undoable(1);
     match.submitMove(FakeMove.adding(2));
     match.submitMove(FakeMove.adding(5));
-    undo.undo();
+    match.undo();
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
     expect(match.state.total).toBe(2);
-    expect(undo.canUndo()).toBe(false);
+    expect(match.canUndo()).toBe(false);
   });
 
   it('should_not_undo_the_winning_move_when_the_match_cannot_continue', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.winning(4));
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
     expect(match.stats.points).toBe(4);
-    expect(undo.canUndo()).toBe(false);
+    expect(match.canUndo()).toBe(false);
   });
 
   it('should_not_undo_the_losing_move_when_the_match_cannot_continue', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.adding(2));
     match.submitMove(FakeMove.losing());
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
-    expect(undo.canUndo()).toBe(false);
+    expect(match.canUndo()).toBe(false);
   });
 
   it('should_undo_every_move_when_the_limit_is_unlimited', () => {
     // Arrange
-    const { match, undo } = undoable(Infinity);
+    const match = undoable(Infinity);
     [1, 1, 1].forEach((points) => match.submitMove(FakeMove.adding(points)));
 
     // Act
-    [1, 2, 3].forEach(() => undo.undo());
+    [1, 2, 3].forEach(() => match.undo());
 
     // Assert
     expect(match.stats.points).toBe(0);
-    expect(undo.canUndo()).toBe(false);
+    expect(match.canUndo()).toBe(false);
   });
 
   it('should_count_one_move_less_when_a_move_is_undone', () => {
     // Arrange
-    const { match, undo } = undoable();
+    const match = undoable();
     match.submitMove(FakeMove.adding(1));
     match.submitMove(FakeMove.adding(1));
 
     // Act
-    undo.undo();
+    match.undo();
 
     // Assert
     expect(match.stats.moves).toBe(1);
