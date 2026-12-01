@@ -201,3 +201,23 @@ Prototype (`copy()`). Builder stays planned for the level files.
   remote side becomes `IProgressGateway.sync(progress)`: the client sends its local progress to
   `PUT /games/{gameId}/progress` and stores the merged progress the backend returns. The rule is written
   once, so client and backend cannot drift apart. This replaces the merge rule of section 2.
+
+## Revision (team decisions, 2026-12-01, `refactor/generic-game-stats`)
+
+- **No lifecycle, no pause, no `GameStatus`.** Pause is not a requirement. `IGameRules.canContinue(state)`
+  says whether the match goes on; the engine checks it, then `isValid`, before `playTurn`, so `playTurn`
+  only gets valid moves and returns `{ newState, events }`. The rules announce the end: the move that ends
+  the match carries `GameWon` or `GameLost` among its events. Undo and redo work only while the match can
+  continue.
+- **`TurnResult`** is `accepted()` or `rejectedFor(reason)`, with no generic and no nullable fields.
+- **Generic stats.** `Score`, `FinalScore` and `GameResult` are removed. The engine holds `TStats` without
+  looking inside; `IScoringPolicy<TState, TStats>` creates them (`initialStats`), updates them after each
+  accepted turn with the state before and after and the events (`update`), and closes them (`final`).
+  Elapsed time is part of `TStats`: the policy reads `IClock`, now declared in the domain. Snapshots hold
+  `{ state, stats }`, so an undone move is no longer counted.
+- **Generic progress.** `PlayerProgress` becomes `GameProgress<TProgress>` (`{ gameId, progress }`), with
+  `EndlessProgress { highScore }` and `LevelProgress { levels }`. `IProgressModel<TProgress, TStats>` has
+  `empty()` and `record(progress, stats)`; the repository and the gateway are typed by `TProgress`.
+- **Backend:** the progress JSON keeps its single shape and the adapters translate. The game-wide ranking of
+  the level-based games is computed by the server from their levels (to agree with the API team), since the
+  client no longer sends a high score for them.
