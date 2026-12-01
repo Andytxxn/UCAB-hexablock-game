@@ -2,7 +2,6 @@ import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant'
 
 import { GameStatus } from '../shared/game-status';
 import { GameEventBus } from './game-event-bus';
-import { RejectionReason } from './turn-result';
 
 /** A match of the fake variant with the given undo limit, through its factory like the application. */
 function undoable(limit = Infinity) {
@@ -115,30 +114,32 @@ describe('UndoableMatch', () => {
     expect(undo.canUndo()).toBe(false);
   });
 
-  it('should_be_playing_again_when_the_winning_move_is_undone', () => {
+  it('should_not_undo_the_winning_move_when_the_match_is_won', () => {
     // Arrange
     const { match, undo } = undoable();
-    match.submitMove(FakeMove.winning());
+    match.submitMove(FakeMove.winning(4));
 
     // Act
     undo.undo();
 
     // Assert
-    expect(match.status).toBe(GameStatus.Playing);
-    expect(match.submitMove(FakeMove.adding(1)).accepted()).toBe(true);
+    expect(match.status).toBe(GameStatus.Won);
+    expect(match.score).toBe(4);
+    expect(undo.canUndo()).toBe(false);
   });
 
-  it('should_be_playing_again_when_the_losing_move_is_undone', () => {
+  it('should_not_undo_the_losing_move_when_the_match_is_lost', () => {
     // Arrange
     const { match, undo } = undoable();
+    match.submitMove(FakeMove.adding(2));
     match.submitMove(FakeMove.losing());
 
     // Act
     undo.undo();
 
     // Assert
-    expect(match.status).toBe(GameStatus.Playing);
-    expect(match.submitMove(FakeMove.adding(1)).accepted()).toBe(true);
+    expect(match.status).toBe(GameStatus.Lost);
+    expect(undo.canUndo()).toBe(false);
   });
 
   it('should_undo_every_move_when_the_limit_is_unlimited', () => {
@@ -154,7 +155,7 @@ describe('UndoableMatch', () => {
     expect(undo.canUndo()).toBe(false);
   });
 
-  it('should_stay_paused_when_undoing_while_paused', () => {
+  it('should_not_undo_while_paused', () => {
     // Arrange
     const { match, undo } = undoable();
     match.submitMove(FakeMove.adding(1));
@@ -164,7 +165,38 @@ describe('UndoableMatch', () => {
     undo.undo();
 
     // Assert
+    expect(match.score).toBe(1);
+    expect(undo.canUndo()).toBe(false);
+  });
+
+  it('should_not_redo_while_paused', () => {
+    // Arrange
+    const { match, undo } = undoable();
+    match.submitMove(FakeMove.adding(1));
+    undo.undo();
+    match.pause();
+
+    // Act
+    undo.redo();
+
+    // Assert
     expect(match.score).toBe(0);
-    expect(match.submitMove(FakeMove.adding(1)).reason).toBe(RejectionReason.NotPlaying);
+    expect(undo.canRedo()).toBe(false);
+  });
+
+  it('should_undo_the_same_move_after_resuming_when_undo_was_refused_while_paused', () => {
+    // Arrange
+    const { match, undo } = undoable();
+    match.submitMove(FakeMove.adding(2));
+    match.submitMove(FakeMove.adding(5));
+    match.pause();
+    undo.undo();
+    match.resume();
+
+    // Act
+    undo.undo();
+
+    // Assert
+    expect(match.score).toBe(2);
   });
 });

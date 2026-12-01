@@ -11,8 +11,8 @@ export interface ILifecycleState {
   submit<TState>(play: () => TurnResult<TState>): TurnResult<TState>;
   pause(): ILifecycleState;
   resume(): ILifecycleState;
-  /** Where the match is after going back to a state the rules describe with this status (undo, redo). */
-  restoreTo(status: GameStatus): ILifecycleState;
+  /** Whether the match may go back to a snapshot (undo, redo): only while it is being played. */
+  canRestore(): boolean;
 }
 
 const notPlaying = TurnResult.reject(RejectionReason.NotPlaying);
@@ -32,8 +32,8 @@ class PlayingState implements ILifecycleState {
     return this;
   }
 
-  restoreTo(status: GameStatus): ILifecycleState {
-    return lifecycleFor(status);
+  canRestore(): boolean {
+    return true;
   }
 }
 
@@ -52,9 +52,8 @@ class PausedState implements ILifecycleState {
     return playingState;
   }
 
-  /** Going back to a state still in play keeps the pause. */
-  restoreTo(status: GameStatus): ILifecycleState {
-    return status === GameStatus.Playing ? this : lifecycleFor(status);
+  canRestore(): boolean {
+    return false;
   }
 }
 
@@ -74,8 +73,8 @@ class FinishedState implements ILifecycleState {
     return this;
   }
 
-  restoreTo(status: GameStatus): ILifecycleState {
-    return lifecycleFor(status);
+  canRestore(): boolean {
+    return false;
   }
 }
 

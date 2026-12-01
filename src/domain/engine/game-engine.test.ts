@@ -205,4 +205,19 @@ describe('GameEngine', () => {
     expect(engine.status).toBe(GameStatus.Won);
     expect(result.reason).toBe(RejectionReason.NotPlaying);
   });
+
+  it('should_ignore_a_restore_when_the_match_is_not_playing', () => {
+    // Arrange
+    const { engine } = newEngine();
+    const start = engine.snapshot();
+    engine.submitMove(FakeMove.adding(3));
+    engine.pause();
+
+    // Act
+    engine.restore(start);
+
+    // Assert
+    expect(engine.state.total).toBe(3);
+    expect(engine.score).toBe(3);
+  });
 });

@@ -10,5 +10,7 @@ export interface Snapshot<TState> {
  */
 export interface IRestorable<TState> {
   snapshot(): Snapshot<TState>;
+  /** False while the match is paused or over: a restore then does nothing. */
+  canRestore(): boolean;
   restore(snapshot: Snapshot<TState>): void;
 }

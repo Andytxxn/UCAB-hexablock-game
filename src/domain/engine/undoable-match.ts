@@ -60,21 +60,20 @@ export class UndoableMatch<TMove extends IMove, TState>
     return this.inner.finalScore(elapsedMs);
   }
 
+  /** Nothing to undo, or a paused or finished match, leaves the match and the history as they are. */
   undo(): void {
-    const snapshot = this.history.undo();
-    if (snapshot) this.inner.restore(snapshot);
+    if (this.canUndo()) this.inner.restore(this.history.undo()!);
   }
 
   redo(): void {
-    const snapshot = this.history.redo();
-    if (snapshot) this.inner.restore(snapshot);
+    if (this.canRedo()) this.inner.restore(this.history.redo()!);
   }
 
   canUndo(): boolean {
-    return this.history.canUndo();
+    return this.inner.canRestore() && this.history.canUndo();
   }
 
   canRedo(): boolean {
-    return this.history.canRedo();
+    return this.inner.canRestore() && this.history.canRedo();
   }
 }

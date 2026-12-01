@@ -72,14 +72,16 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     return { state: this.current, score: this.points };
   }
 
-  /**
-   * Goes back to a snapshot and recomputes the lifecycle from the rules, so undoing a winning or losing
-   * move resumes the match. A paused match stays paused.
-   */
+  canRestore(): boolean {
+    return this.lifecycle.canRestore();
+  }
+
+  /** Goes back to a snapshot, only while the match is being played, and follows the rules' status. */
   restore(snapshot: Snapshot<TState>): void {
+    if (!this.canRestore()) return;
     this.current = snapshot.state;
     this.points = snapshot.score;
-    this.lifecycle = this.lifecycle.restoreTo(this.rules.status(snapshot.state));
+    this.lifecycle = lifecycleFor(this.rules.status(snapshot.state));
   }
 
   private accept(turn: AcceptedTurn<TState>): void {
