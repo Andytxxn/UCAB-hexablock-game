@@ -173,3 +173,24 @@ Prototype (`copy()`). Builder stays planned for the level files.
 - Whether to keep `AcceptedTurn` / `RejectedTurn` as classes or move to a discriminated union (keep as
   classes unless it simplifies the code).
 - The order of the commits, as long as each is one logical change with the suite green.
+
+## Revision (team decisions, 2026-12-01)
+
+- **No type or value checks at the callers.** Classes carry their own behaviour instead of being checked
+  from outside (`instanceof AcceptedTurn`, `turn.status === GameStatus.Won`). `AcceptedTurn` and
+  `RejectedTurn` become one `TurnResult` with `accepted()`, `reason` and `ifAccepted(apply)`. The end of
+  the match (`GameWon`, `GameLost`) is published by the lifecycle's finished states, and `lifecycleFor`
+  is a lookup table.
+- **Lifecycle as the State context.** `Lifecycle` holds the current state and changes it itself
+  (`lifecycle.pause()`), so the engine never reassigns it. `restoreTo` is removed; `lifecycleFor` is the
+  only way to go from a status to a state.
+- **Undo and redo only while playing.** `canRestore()` is true only in the playing state. The engine's
+  `restore` does nothing otherwise, and `UndoableMatch.canUndo()`/`canRedo()` are false, so the history
+  does not move. Consequence: a won or lost match cannot be undone (in Hexa Merge, the move that fills the
+  board is final), and a paused match must be resumed first. This replaces "undoing a winning move resumes
+  the match" in section 3.
+- **`Score` is a value object**, the one exception to section 1: the running score of a match starts at
+  zero and grows only by whole, non-negative points. `FinalScore.score` stays a number (plain data that
+  goes to progress and the API).
+- `finalScore(elapsedMs)` keeps its parameter: FIT-06 gives Hexa Fit's stars by moves **and time**, and
+  the clock lives outside the domain (a pause stops it), so the application passes the elapsed time.
