@@ -1,7 +1,7 @@
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
 import { GameState } from './game-state';
-import { IPlayable } from './match';
+import { IPlayable } from './playable';
 import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
 import { IRestorable, Snapshot } from './snapshot';
