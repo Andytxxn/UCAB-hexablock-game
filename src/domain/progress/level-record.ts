@@ -1,46 +1,10 @@
 import { LevelState } from './level-state';
-import { InvalidProgressError } from './progress-errors';
 
-/** Order of the states: a merge keeps the further one. */
-const LEVEL_STATE_RANK: Record<LevelState, number> = {
-  [LevelState.Locked]: 0,
-  [LevelState.Unlocked]: 1,
-  [LevelState.Completed]: 2,
-};
-
-export interface LevelRecordProps {
+/** A player's best result on one level. A level with a record has been played, so it is never locked. */
+export interface LevelRecord {
+  /** The level's number in its game, from 1. */
   readonly number: number;
-  readonly state: LevelState;
+  readonly state: LevelState.Unlocked | LevelState.Completed;
   readonly bestStars: number;
   readonly bestScore: number;
-}
-
-/**
- * Entity inside the progress aggregate, identified by its level number: the best result of a player on
- * one level. Immutable: merge returns a new record.
- */
-export class LevelRecord {
-  private constructor(
-    readonly number: number,
-    readonly state: LevelState,
-    readonly bestStars: number,
-    readonly bestScore: number,
-  ) {}
-
-  static create(props: LevelRecordProps): LevelRecord {
-    if (props.state === LevelState.Locked) {
-      throw new InvalidProgressError(`Level ${props.number} has a record, so it cannot be locked`);
-    }
-    return new LevelRecord(props.number, props.state, props.bestStars, props.bestScore);
-  }
-
-  /** Same rule as the backend: highest stars, highest best score, completed on either side. */
-  merge(other: LevelRecord): LevelRecord {
-    return new LevelRecord(
-      this.number,
-      LEVEL_STATE_RANK[other.state] > LEVEL_STATE_RANK[this.state] ? other.state : this.state,
-      Math.max(this.bestStars, other.bestStars),
-      Math.max(this.bestScore, other.bestScore),
-    );
-  }
 }

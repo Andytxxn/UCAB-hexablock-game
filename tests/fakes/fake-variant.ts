@@ -100,11 +100,7 @@ export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
 /** Keeps the best score as the high score, like the endless variants. */
 export class FakeProgressModel implements IProgressModel {
   record(progress: PlayerProgress, result: GameResult): PlayerProgress {
-    return PlayerProgress.create({
-      gameId: progress.gameId,
-      highScore: Math.max(progress.highScore, result.finalScore.score),
-      records: progress.records,
-    });
+    return { ...progress, highScore: Math.max(progress.highScore, result.finalScore.score) };
   }
 }
 

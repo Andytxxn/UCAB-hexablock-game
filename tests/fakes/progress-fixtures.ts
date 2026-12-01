@@ -6,33 +6,13 @@ import { GameId } from '@/domain/shared/game-id';
 /** A level record from plain values, so tests read like the backend JSON. */
 export const levelRecord = (
   number: number,
-  stars: number,
+  bestStars: number,
   bestScore: number,
-  state: LevelState = LevelState.Unlocked,
-): LevelRecord =>
-  LevelRecord.create({
-    number,
-    state,
-    bestStars: stars,
-    bestScore,
-  });
+  state: LevelRecord['state'] = LevelState.Unlocked,
+): LevelRecord => ({ number, state, bestStars, bestScore });
 
 export const playerProgress = (
   gameId: GameId,
   highScore: number,
-  ...records: LevelRecord[]
-): PlayerProgress => PlayerProgress.create({ gameId, highScore, records });
-
-/** Plain data of a record, so results can be compared with toEqual. */
-export const recordView = (record: LevelRecord) => ({
-  number: record.number,
-  state: record.state,
-  bestStars: record.bestStars,
-  bestScore: record.bestScore,
-});
-
-/** Plain data of a progress, so results can be compared with toEqual. */
-export const progressView = (progress: PlayerProgress) => ({
-  highScore: progress.highScore,
-  records: progress.records.map(recordView),
-});
+  ...levels: LevelRecord[]
+): PlayerProgress => ({ gameId, highScore, levels });

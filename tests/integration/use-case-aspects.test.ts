@@ -7,7 +7,7 @@ import { LevelState } from '@/domain/progress/level-state';
 import { FakeClock } from '../fakes/fake-clock';
 import { InMemoryAuthSession } from '../fakes/in-memory-auth-session';
 import { InMemoryProgressRepository } from '../fakes/in-memory-progress-repository';
-import { levelRecord, playerProgress, progressView as view } from '../fakes/progress-fixtures';
+import { levelRecord, playerProgress } from '../fakes/progress-fixtures';
 import { RecordingLogger } from '../fakes/recording-logger';
 
 const SORT = 'hexa-sort';
@@ -35,8 +35,8 @@ describe('SyncProgressUseCase wrapped by the logging and authorization aspects',
     await expect(sync).rejects.toThrow(NotAuthenticatedError);
     expect({
       entries: logger.entries,
-      local: view(await local.load(SORT)),
-      remote: view(await remote.load(SORT)),
+      local: await local.load(SORT),
+      remote: await remote.load(SORT),
     }).toEqual({
       entries: [
         {
@@ -45,8 +45,8 @@ describe('SyncProgressUseCase wrapped by the logging and authorization aspects',
           context: { useCase: 'SyncProgress', durationMs: 5, error: 'NotAuthenticatedError' },
         },
       ],
-      local: view(progress(900, 1)),
-      remote: view(progress(1200, 2)),
+      local: progress(900, 1),
+      remote: progress(1200, 2),
     });
   });
 });

@@ -1,11 +1,7 @@
 import { LevelState } from '@/domain/progress/level-state';
 
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
-import {
-  levelRecord,
-  playerProgress,
-  progressView as view,
-} from '../../../tests/fakes/progress-fixtures';
+import { levelRecord, playerProgress } from '../../../tests/fakes/progress-fixtures';
 import { UnavailableProgressRepository } from '../../../tests/fakes/unavailable-progress-repository';
 import { SyncProgressUseCase } from './sync-progress';
 
@@ -28,16 +24,15 @@ describe('SyncProgressUseCase', () => {
     await useCase.execute({ gameId: SORT });
 
     // Assert
-    const expected = {
-      highScore: 1200,
-      records: [
-        { number: 1, state: 'completed', bestStars: 3, bestScore: 500 },
-        { number: 2, state: 'unlocked', bestStars: 1, bestScore: 400 },
-      ],
-    };
+    const expected = playerProgress(
+      SORT,
+      1200,
+      levelRecord(1, 3, 500, completed),
+      levelRecord(2, 1, 400),
+    );
     expect({
-      local: view(await local.load(SORT)),
-      remote: view(await remote.load(SORT)),
+      local: await local.load(SORT),
+      remote: await remote.load(SORT),
     }).toEqual({ local: expected, remote: expected });
   });
 
@@ -52,6 +47,6 @@ describe('SyncProgressUseCase', () => {
 
     // Assert
     await expect(sync).rejects.toThrow('Progress store unavailable');
-    expect(view(await local.load(SORT))).toEqual(view(before));
+    expect(await local.load(SORT)).toEqual(before);
   });
 });
