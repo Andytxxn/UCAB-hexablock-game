@@ -3,7 +3,7 @@ import { LevelState } from '@/domain/progress/level-state';
 import { fakeLevel } from '../../../tests/fakes/fake-level';
 import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level-repository';
 import { InMemoryProgressRepository } from '../../../tests/fakes/in-memory-progress-repository';
-import { levelRecord, playerProgress } from '../../../tests/fakes/progress-fixtures';
+import { levelProgress, levelRecord, noLevels } from '../../../tests/fakes/progress-fixtures';
 import { GetLevelsUseCase } from './get-levels';
 
 const FIT = 'hexa-fit';
@@ -13,7 +13,8 @@ describe('GetLevelsUseCase', () => {
     // Arrange
     const levels = new InMemoryLevelRepository([1, 2, 3].map((n) => fakeLevel(FIT, n)));
     const progress = new InMemoryProgressRepository(
-      playerProgress(FIT, 0, levelRecord(1, 2, 300, LevelState.Completed)),
+      noLevels,
+      levelProgress(FIT, levelRecord(1, 2, 300, LevelState.Completed)),
     );
     const useCase = new GetLevelsUseCase(levels, progress);
 
