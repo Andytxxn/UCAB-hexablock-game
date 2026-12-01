@@ -1,10 +1,9 @@
 import { FinalScore } from '../shared/final-score';
 import { GameStatus } from '../shared/game-status';
-import { GameLost, GameWon } from './game-event';
 import { GameEventBus } from './game-event-bus';
 import { IGameRules } from './game-rules';
 import { GameState } from './game-state';
-import { ILifecycleState, lifecycleFor } from './lifecycle';
+import { Lifecycle } from './lifecycle';
 import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
 import { IMatch } from './match';
@@ -25,7 +24,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   private current: TState;
   private points = 0;
   /** The only record of where the match is: the status is derived from it. */
-  private lifecycle: ILifecycleState;
+  private readonly lifecycle: Lifecycle;
 
   constructor(
     initial: TState,
@@ -34,7 +33,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     private readonly bus: GameEventBus,
   ) {
     this.current = initial;
-    this.lifecycle = lifecycleFor(rules.status(initial));
+    this.lifecycle = new Lifecycle(rules.status(initial));
   }
 
   get state(): TState {
@@ -56,11 +55,11 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   }
 
   pause(): void {
-    this.lifecycle = this.lifecycle.pause();
+    this.lifecycle.pause();
   }
 
   resume(): void {
-    this.lifecycle = this.lifecycle.resume();
+    this.lifecycle.resume();
   }
 
   finalScore(elapsedMs: number): FinalScore {
@@ -81,18 +80,14 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     if (!this.canRestore()) return;
     this.current = snapshot.state;
     this.points = snapshot.score;
-    this.lifecycle = lifecycleFor(this.rules.status(snapshot.state));
+    this.lifecycle.follow(this.rules.status(snapshot.state));
   }
 
   private accept(turn: AcceptedTurn<TState>): void {
     this.points += this.scoring.points(this.current, turn.newState, turn.events);
     this.current = turn.newState;
-    this.lifecycle = lifecycleFor(turn.status);
+    this.lifecycle.follow(turn.status);
     turn.events.forEach((event) => this.bus.publish(event));
-    if (turn.status === GameStatus.Won) {
-      this.bus.publish(new GameWon());
-    } else if (turn.status === GameStatus.Lost) {
-      this.bus.publish(new GameLost());
-    }
+    this.lifecycle.announce(this.bus);
   }
 }
