@@ -14,7 +14,7 @@ import { RecordingLogger } from '../fakes/recording-logger';
 const SORT = GameId.of('hexa-sort');
 
 const progress = (highScore: number, level: number) =>
-  playerProgress(SORT, highScore, levelRecord(level, 1, highScore, LevelState.completed));
+  playerProgress(SORT, highScore, levelRecord(level, 1, highScore, LevelState.Completed));
 
 describe('SyncProgressUseCase wrapped by the logging and authorization aspects', () => {
   it('should_log_failure_and_leave_progress_untouched_when_no_session', async () => {

@@ -12,7 +12,7 @@ import { SyncProgressUseCase } from './sync-progress';
 
 const SORT = GameId.of('hexa-sort');
 
-const { completed } = LevelState;
+const completed = LevelState.Completed;
 
 describe('SyncProgressUseCase', () => {
   it('should_save_merged_progress_in_both_repositories_when_local_and_remote_differ', async () => {

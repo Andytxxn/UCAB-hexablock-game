@@ -48,19 +48,19 @@ export class FakeMove implements IMove {
   ) {}
 
   static adding(points: number): FakeMove {
-    return new FakeMove(points, GameStatus.playing, true);
+    return new FakeMove(points, GameStatus.Playing, true);
   }
 
   static winning(points = 0): FakeMove {
-    return new FakeMove(points, GameStatus.won, true);
+    return new FakeMove(points, GameStatus.Won, true);
   }
 
   static losing(): FakeMove {
-    return new FakeMove(0, GameStatus.lost, true);
+    return new FakeMove(0, GameStatus.Lost, true);
   }
 
   static invalid(): FakeMove {
-    return new FakeMove(0, GameStatus.playing, false);
+    return new FakeMove(0, GameStatus.Playing, false);
   }
 }
 
@@ -68,7 +68,7 @@ export class FakeMove implements IMove {
 export class FakeState extends GameState<FakeCell> {
   constructor(
     readonly total = 0,
-    readonly outcome: GameStatus = GameStatus.playing,
+    readonly outcome: GameStatus = GameStatus.Playing,
     turn: TurnNumber = TurnNumber.first,
     board: HexBoard<FakeCell> = HexBoard.empty(oneCellShape),
   ) {
@@ -93,7 +93,7 @@ export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
 
   playTurn(state: FakeState, move: FakeMove): TurnResult<FakeState> {
     if (!this.isValid(state, move)) {
-      return new RejectedTurn(RejectionReason.invalidMove);
+      return new RejectedTurn(RejectionReason.InvalidMove);
     }
     const next = new FakeState(state.total + move.points, move.outcome, state.turn.next());
     return new AcceptedTurn(next, [new PointsAdded(move.points)], move.outcome);

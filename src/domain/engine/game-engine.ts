@@ -121,9 +121,9 @@ export class GameEngine<
     this.current = turn.newState;
     this.lifecycle = lifecycleFor(turn.status);
     turn.events.forEach((event) => this.bus.publish(event));
-    if (turn.status === GameStatus.won) {
+    if (turn.status === GameStatus.Won) {
       this.bus.publish(new GameWon());
-    } else if (turn.status === GameStatus.lost) {
+    } else if (turn.status === GameStatus.Lost) {
       this.bus.publish(new GameLost());
     }
   }

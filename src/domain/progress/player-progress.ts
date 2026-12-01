@@ -55,10 +55,10 @@ export class PlayerProgress {
     if (record) {
       return record.state;
     }
-    if (level.isFirst() || this.recordFor(level.previous())?.state === LevelState.completed) {
-      return LevelState.unlocked;
+    if (level.isFirst() || this.recordFor(level.previous())?.state === LevelState.Completed) {
+      return LevelState.Unlocked;
     }
-    return LevelState.locked;
+    return LevelState.Locked;
   }
 
   merge(other: PlayerProgress): PlayerProgress {

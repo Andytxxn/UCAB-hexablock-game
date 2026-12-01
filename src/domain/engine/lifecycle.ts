@@ -13,10 +13,10 @@ export interface ILifecycleState {
   resume(): ILifecycleState;
 }
 
-const notPlaying = new RejectedTurn(RejectionReason.notPlaying);
+const notPlaying = new RejectedTurn(RejectionReason.NotPlaying);
 
 class PlayingState implements ILifecycleState {
-  readonly status = GameStatus.playing;
+  readonly status = GameStatus.Playing;
 
   submit<TState>(play: () => TurnResult<TState>): TurnResult<TState> {
     return play();
@@ -32,7 +32,7 @@ class PlayingState implements ILifecycleState {
 }
 
 class PausedState implements ILifecycleState {
-  readonly status = GameStatus.playing;
+  readonly status = GameStatus.Playing;
 
   submit<TState>(): TurnResult<TState> {
     return notPlaying;
@@ -66,12 +66,12 @@ class FinishedState implements ILifecycleState {
 
 const playingState = new PlayingState();
 const pausedState = new PausedState();
-const victoryState = new FinishedState(GameStatus.won);
-const gameOverState = new FinishedState(GameStatus.lost);
+const victoryState = new FinishedState(GameStatus.Won);
+const gameOverState = new FinishedState(GameStatus.Lost);
 
 /** The lifecycle a match is in when the rules report this status. */
 export function lifecycleFor(status: GameStatus): ILifecycleState {
-  if (status === GameStatus.won) return victoryState;
-  if (status === GameStatus.lost) return gameOverState;
+  if (status === GameStatus.Won) return victoryState;
+  if (status === GameStatus.Lost) return gameOverState;
   return playingState;
 }

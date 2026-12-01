@@ -16,7 +16,7 @@ describe('BaseVariantFactory', () => {
 
     // Assert
     expect(engine.state.total).toBe(42);
-    expect(engine.status).toBe(GameStatus.playing);
+    expect(engine.status).toBe(GameStatus.Playing);
   });
 
   it('should_play_with_the_rules_and_scoring_of_its_variant', () => {

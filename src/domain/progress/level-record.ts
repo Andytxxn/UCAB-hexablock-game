@@ -4,6 +4,13 @@ import { Stars } from '../shared/stars';
 import { LevelState } from './level-state';
 import { InvalidProgressError } from './progress-errors';
 
+/** Order of the states: a merge keeps the further one. */
+const LEVEL_STATE_RANK: Record<LevelState, number> = {
+  [LevelState.Locked]: 0,
+  [LevelState.Unlocked]: 1,
+  [LevelState.Completed]: 2,
+};
+
 export interface LevelRecordProps {
   readonly number: LevelNumber;
   readonly state: LevelState;
@@ -24,7 +31,7 @@ export class LevelRecord {
   ) {}
 
   static create(props: LevelRecordProps): LevelRecord {
-    if (props.state === LevelState.locked) {
+    if (props.state === LevelState.Locked) {
       throw new InvalidProgressError(
         `Level ${props.number.value} has a record, so it cannot be locked`,
       );
@@ -36,7 +43,7 @@ export class LevelRecord {
   merge(other: LevelRecord): LevelRecord {
     return new LevelRecord(
       this.number,
-      this.state.max(other.state),
+      LEVEL_STATE_RANK[other.state] > LEVEL_STATE_RANK[this.state] ? other.state : this.state,
       this.bestStars.max(other.bestStars),
       this.bestScore.max(other.bestScore),
     );

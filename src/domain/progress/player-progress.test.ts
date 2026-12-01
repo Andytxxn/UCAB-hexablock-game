@@ -13,7 +13,7 @@ import { PlayerProgress } from './player-progress';
 import { InvalidProgressError, ProgressMismatchError } from './progress-errors';
 
 const LINES = GameId.of('hexa-lines');
-const { completed } = LevelState;
+const completed = LevelState.Completed;
 
 const progress = (highScore: number, ...records: LevelRecord[]) =>
   playerProgress(LINES, highScore, ...records);
@@ -177,7 +177,7 @@ describe('PlayerProgress.stateOf', () => {
     const state = empty.stateOf(LevelNumber.of(1));
 
     // Assert
-    expect(state).toBe(LevelState.unlocked);
+    expect(state).toBe(LevelState.Unlocked);
   });
 
   it('should_unlock_next_level_when_previous_level_is_completed', () => {
@@ -188,7 +188,7 @@ describe('PlayerProgress.stateOf', () => {
     const state = played.stateOf(LevelNumber.of(2));
 
     // Assert
-    expect(state).toBe(LevelState.unlocked);
+    expect(state).toBe(LevelState.Unlocked);
   });
 
   it('should_keep_next_level_locked_when_previous_level_is_played_but_not_completed', () => {
@@ -199,7 +199,7 @@ describe('PlayerProgress.stateOf', () => {
     const state = played.stateOf(LevelNumber.of(2));
 
     // Assert
-    expect(state).toBe(LevelState.locked);
+    expect(state).toBe(LevelState.Locked);
   });
 
   it('should_return_the_record_state_when_level_has_been_played', () => {
@@ -210,6 +210,6 @@ describe('PlayerProgress.stateOf', () => {
     const state = played.stateOf(LevelNumber.of(1));
 
     // Assert
-    expect(state).toBe(LevelState.completed);
+    expect(state).toBe(LevelState.Completed);
   });
 });

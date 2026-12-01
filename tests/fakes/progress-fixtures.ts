@@ -11,7 +11,7 @@ export const levelRecord = (
   number: number,
   stars: number,
   bestScore: number,
-  state: LevelState = LevelState.unlocked,
+  state: LevelState = LevelState.Unlocked,
 ): LevelRecord =>
   LevelRecord.create({
     number: LevelNumber.of(number),
@@ -29,7 +29,7 @@ export const playerProgress = (
 /** Plain data of a record, so results can be compared with toEqual. */
 export const recordView = (record: LevelRecord) => ({
   number: record.number.value,
-  state: record.state.value,
+  state: record.state,
   bestStars: record.bestStars.value,
   bestScore: record.bestScore.value,
 });

@@ -11,7 +11,7 @@ export class FakeLevel extends LevelDefinition {
       id: LevelId.of(`${gameId.value}-${number}`),
       gameId,
       number: LevelNumber.of(number),
-      difficulty: Difficulty.easy,
+      difficulty: Difficulty.Easy,
     });
   }
 }

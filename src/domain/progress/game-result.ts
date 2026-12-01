@@ -22,7 +22,7 @@ export class GameResult {
   ) {}
 
   static of(props: GameResultProps): GameResult {
-    if (!props.outcome.isOver()) {
+    if (props.outcome === GameStatus.Playing) {
       throw new InvalidValueError('A game result needs a finished match');
     }
     return new GameResult(props.gameId, props.outcome, props.finalScore, props.level ?? null);

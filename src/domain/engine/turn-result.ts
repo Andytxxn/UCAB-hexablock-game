@@ -1,14 +1,12 @@
 import { GameStatus } from '../shared/game-status';
 import { GameEvent } from './game-event';
 
-/** Why a move was not applied. Closed set: compare by identity. */
-export class RejectionReason {
-  private constructor(readonly value: 'not-playing' | 'invalid-move') {}
-
+/** Why a move was not applied. */
+export enum RejectionReason {
   /** The match is paused or over. */
-  static readonly notPlaying = new RejectionReason('not-playing');
+  NotPlaying = 'not-playing',
   /** The rules do not allow this move in this state. */
-  static readonly invalidMove = new RejectionReason('invalid-move');
+  InvalidMove = 'invalid-move',
 }
 
 export class AcceptedTurn<TState> {

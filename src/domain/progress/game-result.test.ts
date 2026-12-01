@@ -11,7 +11,7 @@ const final = FinalScore.of(Score.of(300));
 describe('GameResult', () => {
   it('should_throw_when_the_match_is_still_being_played', () => {
     // Arrange
-    const outcome = GameStatus.playing;
+    const outcome = GameStatus.Playing;
 
     // Act
     const create = () => GameResult.of({ gameId, outcome, finalScore: final });
@@ -22,7 +22,7 @@ describe('GameResult', () => {
 
   it('should_have_no_level_when_the_variant_is_endless', () => {
     // Arrange
-    const outcome = GameStatus.lost;
+    const outcome = GameStatus.Lost;
 
     // Act
     const result = GameResult.of({ gameId, outcome, finalScore: final });
