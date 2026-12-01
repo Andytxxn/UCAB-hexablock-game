@@ -197,3 +197,7 @@ Prototype (`copy()`). Builder stays planned for the level files.
 - **No seed in `createMatch`.** It becomes `createMatch(bus, level?)`. A variant that draws at random (Hexa
   Lines, Hexa Merge) receives its seeded generator in its concrete factory's constructor, which keeps
   MRG-08 (injectable, reproducible); Hexa Fit and Hexa Sort carry no seed.
+- **The backend owns the sync merge.** `mergeProgress` and `ProgressMismatchError` leave the client. The
+  remote side becomes `IProgressGateway.sync(progress)`: the client sends its local progress to
+  `PUT /games/{gameId}/progress` and stores the merged progress the backend returns. The rule is written
+  once, so client and backend cannot drift apart. This replaces the merge rule of section 2.

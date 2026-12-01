@@ -52,7 +52,7 @@ main, app ────┘
 - The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/engine/`.
   `infrastructure/system/` implements it and `main/` injects it into the variant factories.
 
-Driven ports today: `IProgressRepository`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`,
+Driven ports today: `IProgressRepository`, `IProgressGateway`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`,
 `IAuthSession`, `IClock` and `ILogger`. Every I/O operation returns a `Promise`; `IClock` and `ILogger` are
 synchronous.
 
@@ -65,19 +65,15 @@ backend's progress JSON identifies levels the same way). `LevelState` is a strin
 completed). A record's type only allows `Unlocked` or `Completed`, because a level with a record has been
 played.
 
-The rules over that data are pure functions in `src/domain/progress/progress-rules.ts`.
-`mergeProgress(a, b)` is the sync conflict rule and **must stay identical to the backend's**:
+**Sync: the backend merges.** The device keeps its progress locally (`IProgressRepository`, SQLite), so the
+game works without network. `SyncProgressUseCase` sends that progress to the backend (`IProgressGateway`,
+`PUT /games/{gameId}/progress`); the backend merges it with what it has, with the conflict rule it alone
+owns (every field takes the maximum, so progress never goes back), and returns the result, which replaces
+the local progress. The rule is written once, in the backend, so the two sides cannot drift apart; a failed
+request leaves the local progress untouched. Sync runs when no match is being saved (when the app starts,
+after a finished match is stored), because the answer replaces the local progress.
 
-- `highScore`: the higher one.
-- Per level: the higher `bestStars`, the higher `bestScore`, and the further `state` (completed on either
-  side wins; the adapter maps it to the backend's `completed` flag).
-- A level present on one side only is kept, and two records of the same level are merged into one.
-
-Every field is a maximum, so the merge is commutative (local/remote order does not matter), idempotent
-(syncing twice changes nothing), and `emptyProgress(gameId)` is its identity. Merging progress of two
-different games throws `ProgressMismatchError`.
-
-The unlock rule is `levelState(progress, level)`, also in the domain, not in a use case: a played level keeps
+The unlock rule is `levelState(progress, level)` (`src/domain/progress/progress-rules.ts`), in the domain, not in a use case: a played level keeps
 its own state, level 1 is always unlocked, and level n unlocks once level n − 1 is completed.
 `GetLevelsUseCase` only asks for it.
 

@@ -276,3 +276,15 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 
 > coloca la semilla inyectada por constructor en las factories
 >   que la necesitan.
+
+## 2026-12-01 13:16:10 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> explica ahora como funciona progress y realmente que hace, por que existe merge?
+
+## 2026-12-01 13:22:30 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> y no seria mejor que el game hiciera una peticion a la api y la api es la que hace el merge?
+
+## 2026-12-01 13:26:48 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> si, aplícalo en esta rama  y abre pr con todos los cambios

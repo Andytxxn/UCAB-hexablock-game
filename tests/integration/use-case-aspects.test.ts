@@ -5,6 +5,7 @@ import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
 import { LevelState } from '@/domain/progress/level-state';
 
 import { FakeClock } from '../fakes/fake-clock';
+import { FakeProgressGateway } from '../fakes/fake-progress-gateway';
 import { InMemoryAuthSession } from '../fakes/in-memory-auth-session';
 import { InMemoryProgressRepository } from '../fakes/in-memory-progress-repository';
 import { levelRecord, playerProgress } from '../fakes/progress-fixtures';
@@ -19,10 +20,13 @@ describe('SyncProgressUseCase wrapped by the logging and authorization aspects',
   it('should_log_failure_and_leave_progress_untouched_when_no_session', async () => {
     // Arrange
     const local = new InMemoryProgressRepository(progress(900, 1));
-    const remote = new InMemoryProgressRepository(progress(1200, 2));
+    const backend = new FakeProgressGateway(progress(1200, 2));
     const logger = new RecordingLogger();
     const useCase = new LoggingDecorator(
-      new AuthorizationDecorator(new SyncProgressUseCase(local, remote), new InMemoryAuthSession()),
+      new AuthorizationDecorator(
+        new SyncProgressUseCase(local, backend),
+        new InMemoryAuthSession(),
+      ),
       'SyncProgress',
       logger,
       new FakeClock(1000, 1005),
@@ -36,7 +40,7 @@ describe('SyncProgressUseCase wrapped by the logging and authorization aspects',
     expect({
       entries: logger.entries,
       local: await local.load(SORT),
-      remote: await remote.load(SORT),
+      sent: backend.received,
     }).toEqual({
       entries: [
         {
@@ -46,7 +50,7 @@ describe('SyncProgressUseCase wrapped by the logging and authorization aspects',
         },
       ],
       local: progress(900, 1),
-      remote: progress(1200, 2),
+      sent: [],
     });
   });
 });

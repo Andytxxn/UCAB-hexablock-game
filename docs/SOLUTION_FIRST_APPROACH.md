@@ -572,7 +572,9 @@ equals the area of the figure.
   first level is unlocked, and any other unlocks once the one before it is completed. `GetLevelsUseCase`
   only asks for it.
 - `merge(other: PlayerProgress): PlayerProgress` takes the maximum of each field. It is the conflict rule
-  for syncing, and the backend applies the same one.
+  for syncing, and the backend applies the same one. *(Superseded on 2026-12-01: the rule lives only in the
+  backend; the client sends its progress and keeps what the backend returns. See the README, "Progress and
+  sync".)*
 - `GameResult`: value object with `gameId: GameId`, `level: LevelId?`, `outcome: GameStatus` and
   `finalScore: FinalScore`.
 - `IProgressModel.record(progress: PlayerProgress, result: GameResult): PlayerProgress`, with three
@@ -620,6 +622,8 @@ All implement `IUseCase<TIn, TOut>` with a single `execute()`. None is duplicate
 - `SaveProgressUseCase` asks for `engine.finalScore(elapsed)`, applies the `IProgressModel` and saves through
   `IProgressRepository`.
 - `SyncProgressUseCase` loads local and remote, joins them with `PlayerProgress.merge()` and saves to both.
+  *(Superseded on 2026-12-01: it sends the local progress through `IProgressGateway.sync` and saves the
+  merged progress the backend returns.)*
 
 ### 4.3 Ports
 

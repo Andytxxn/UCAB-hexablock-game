@@ -1,6 +1,6 @@
 import { IUseCase } from '@/application/ports/in/use-case';
+import { IProgressGateway } from '@/application/ports/out/progress-gateway';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
-import { mergeProgress } from '@/domain/progress/progress-rules';
 import { GameId } from '@/domain/shared/game-id';
 
 export interface SyncProgressInput {
@@ -8,19 +8,18 @@ export interface SyncProgressInput {
 }
 
 /**
- * Brings the device and the backend to the same progress of one game. Both sides are loaded before
- * anything is written, so a failed load leaves both untouched. The conflict rule is
- * `mergeProgress`.
+ * Brings the device and the backend to the same progress of one game: sends the local progress, and the
+ * backend merges it with its own (the conflict rule lives only there) and returns the result, which
+ * replaces the local one. A failed request leaves the local progress untouched.
  */
 export class SyncProgressUseCase implements IUseCase<SyncProgressInput, void> {
   constructor(
     private readonly local: IProgressRepository,
-    private readonly remote: IProgressRepository,
+    private readonly backend: IProgressGateway,
   ) {}
 
   async execute({ gameId }: SyncProgressInput): Promise<void> {
-    const [local, remote] = await Promise.all([this.local.load(gameId), this.remote.load(gameId)]);
-    const merged = mergeProgress(local, remote);
-    await Promise.all([this.local.save(merged), this.remote.save(merged)]);
+    const merged = await this.backend.sync(await this.local.load(gameId));
+    await this.local.save(merged);
   }
 }
