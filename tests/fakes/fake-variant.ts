@@ -2,24 +2,23 @@
  * A fake game variant, the test double the engine and the use cases are tested with. It proves the engine
  * depends on no concrete variant.
  *
- * The game: a one-cell board and a running total. Each move adds points to the total and may end the match.
+ * The game: a one-cell board and a running total. Each move adds points to the total and may end the match,
+ * announcing it with GameWon or GameLost among its events.
  */
-import { IGameRules } from '@/domain/engine/game-rules';
-import { GameEvent } from '@/domain/engine/game-event';
+import { IClock } from '@/domain/shared/clock';
+import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
+import { IGameRules, Turn } from '@/domain/engine/game-rules';
 import { GameState } from '@/domain/engine/game-state';
 import { IMove } from '@/domain/engine/move';
 import { IScoringPolicy } from '@/domain/engine/scoring-policy';
-import { FinalScore } from '@/domain/shared/final-score';
-import { Score } from '@/domain/shared/score';
-import { RejectionReason, TurnResult } from '@/domain/engine/turn-result';
+import { BaseVariantFactory } from '@/domain/engine/variant-factory';
 import { IBoardShape } from '@/domain/hex/board-shape';
 import { HexBoard } from '@/domain/hex/hex-board';
 import { HexCoord } from '@/domain/hex/hex-coord';
-import { GameStatus } from '@/domain/shared/game-status';
-import { BaseVariantFactory } from '@/domain/engine/variant-factory';
-import { GameResult } from '@/domain/progress/game-result';
-import { PlayerProgress } from '@/domain/progress/player-progress';
+import { EndlessProgress } from '@/domain/progress/endless-progress';
 import { IProgressModel } from '@/domain/progress/progress-model';
+
+import { FakeClock } from './fake-clock';
 
 export type FakeCell = string;
 
@@ -32,32 +31,32 @@ const oneCellShape: IBoardShape = {
 export class FakeMove implements IMove {
   private constructor(
     readonly points: number,
-    readonly outcome: GameStatus,
     readonly valid: boolean,
+    /** The events that end the match with this move; none for a move that keeps it going. */
+    readonly endings: readonly GameEvent[],
   ) {}
 
   static adding(points: number): FakeMove {
-    return new FakeMove(points, GameStatus.Playing, true);
+    return new FakeMove(points, true, []);
   }
 
   static winning(points = 0): FakeMove {
-    return new FakeMove(points, GameStatus.Won, true);
+    return new FakeMove(points, true, [new GameWon()]);
   }
 
   static losing(): FakeMove {
-    return new FakeMove(0, GameStatus.Lost, true);
+    return new FakeMove(0, true, [new GameLost()]);
   }
 
   static invalid(): FakeMove {
-    return new FakeMove(0, GameStatus.Playing, false);
+    return new FakeMove(0, false, []);
   }
 }
 
-/** Unlike a real state, it stores its outcome: it is the only way a fake rule can recompute the status. */
 export class FakeState extends GameState<FakeCell> {
   constructor(
     readonly total = 0,
-    readonly outcome: GameStatus = GameStatus.Playing,
+    readonly over = false,
     turn = 0,
     board: HexBoard<FakeCell> = HexBoard.empty(oneCellShape),
   ) {
@@ -65,7 +64,7 @@ export class FakeState extends GameState<FakeCell> {
   }
 
   copy(): FakeState {
-    return new FakeState(this.total, this.outcome, this.turn, this.board.copy());
+    return new FakeState(this.total, this.over, this.turn, this.board.copy());
   }
 }
 
@@ -75,38 +74,75 @@ export class PointsAdded extends GameEvent {
   }
 }
 
+/** Plays every move it is given: the engine only hands it the valid ones. */
 export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
   isValid(_state: FakeState, move: FakeMove): boolean {
     return move.valid;
   }
 
-  playTurn(state: FakeState, move: FakeMove): TurnResult<FakeState> {
-    if (!this.isValid(state, move)) {
-      return TurnResult.reject(RejectionReason.InvalidMove);
-    }
-    const next = new FakeState(state.total + move.points, move.outcome, state.turn + 1);
-    return TurnResult.accept(next, [new PointsAdded(move.points)], move.outcome);
+  playTurn(state: FakeState, move: FakeMove): Turn<FakeState> {
+    const over = move.endings.length > 0;
+    return {
+      newState: new FakeState(state.total + move.points, over, state.turn + 1),
+      events: [new PointsAdded(move.points), ...move.endings],
+    };
   }
 
-  status(state: FakeState): GameStatus {
-    return state.outcome;
+  canContinue(state: FakeState): boolean {
+    return !state.over;
   }
 }
 
-/** Keeps the best score as the high score, like the endless variants. */
-export class FakeProgressModel implements IProgressModel {
-  record(progress: PlayerProgress, result: GameResult): PlayerProgress {
-    return { ...progress, highScore: Math.max(progress.highScore, result.finalScore.score) };
+/** Points, moves and time of a fake match. */
+export interface FakeStats {
+  readonly points: number;
+  readonly moves: number;
+  readonly startedAt: number;
+  readonly elapsedMs: number;
+}
+
+/** One point per unit added and one move per turn; the time runs from the first stats to the final ones. */
+export class FakeScoring implements IScoringPolicy<FakeState, FakeStats> {
+  constructor(private readonly clock: IClock = new FakeClock(0)) {}
+
+  initialStats(): FakeStats {
+    return { points: 0, moves: 0, startedAt: this.clock.now(), elapsedMs: 0 };
+  }
+
+  update(stats: FakeStats, before: FakeState, after: FakeState): FakeStats {
+    return { ...stats, points: stats.points + after.total - before.total, moves: stats.moves + 1 };
+  }
+
+  final(stats: FakeStats): FakeStats {
+    return { ...stats, elapsedMs: this.clock.now() - stats.startedAt };
+  }
+}
+
+/** Keeps the best points as the high score, like the endless variants. */
+export class FakeProgressModel implements IProgressModel<EndlessProgress, FakeStats> {
+  empty(): EndlessProgress {
+    return { highScore: 0 };
+  }
+
+  record(progress: EndlessProgress, stats: FakeStats): EndlessProgress {
+    return { highScore: Math.max(progress.highScore, stats.points) };
   }
 }
 
 /** The seed comes through the constructor and is the initial total, so a test can see it was used. */
-export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, FakeState> {
+export class FakeVariantFactory extends BaseVariantFactory<
+  FakeCell,
+  FakeMove,
+  FakeState,
+  FakeStats,
+  EndlessProgress
+> {
   readonly gameId = 'fake-game';
 
   constructor(
     protected readonly undoLimit = 0,
     private readonly seed = 0,
+    private readonly clock: IClock = new FakeClock(0),
   ) {
     super();
   }
@@ -116,7 +152,7 @@ export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, F
   }
 
   protected createScoring(): FakeScoring {
-    return new FakeScoring();
+    return new FakeScoring(this.clock);
   }
 
   protected createInitialState(): FakeState {
@@ -125,16 +161,5 @@ export class FakeVariantFactory extends BaseVariantFactory<FakeCell, FakeMove, F
 
   createProgressModel(): FakeProgressModel {
     return new FakeProgressModel();
-  }
-}
-
-/** One point per unit added. Three stars when the match took a minute or less, one otherwise. */
-export class FakeScoring implements IScoringPolicy<FakeState> {
-  points(before: FakeState, after: FakeState): number {
-    return after.total - before.total;
-  }
-
-  finalScore(_end: FakeState, score: Score, elapsedMs: number): FinalScore {
-    return { score: score.value, stars: elapsedMs <= 60_000 ? 3 : 1 };
   }
 }

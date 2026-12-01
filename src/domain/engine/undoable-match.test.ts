@@ -1,6 +1,5 @@
 import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant';
 
-import { GameStatus } from '../shared/game-status';
 import { GameEventBus } from './game-event-bus';
 
 /** A match of the fake variant with the given undo limit, through its factory like the application. */
@@ -11,7 +10,7 @@ function undoable(limit = Infinity) {
 }
 
 describe('UndoableMatch', () => {
-  it('should_return_to_the_state_and_score_before_the_move_when_undone', () => {
+  it('should_return_to_the_state_and_stats_before_the_move_when_undone', () => {
     // Arrange
     const { match, undo } = undoable();
     match.submitMove(FakeMove.adding(2));
@@ -22,10 +21,10 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.state.total).toBe(2);
-    expect(match.score.value).toBe(2);
+    expect(match.stats.points).toBe(2);
   });
 
-  it('should_return_to_the_state_and_score_after_the_move_when_redone', () => {
+  it('should_return_to_the_state_and_stats_after_the_move_when_redone', () => {
     // Arrange
     const { match, undo } = undoable();
     match.submitMove(FakeMove.adding(5));
@@ -36,7 +35,7 @@ describe('UndoableMatch', () => {
 
     // Assert
     expect(match.state.total).toBe(5);
-    expect(match.score.value).toBe(5);
+    expect(match.stats.points).toBe(5);
   });
 
   it('should_have_nothing_to_undo_when_no_move_was_played', () => {
@@ -114,7 +113,7 @@ describe('UndoableMatch', () => {
     expect(undo.canUndo()).toBe(false);
   });
 
-  it('should_not_undo_the_winning_move_when_the_match_is_won', () => {
+  it('should_not_undo_the_winning_move_when_the_match_cannot_continue', () => {
     // Arrange
     const { match, undo } = undoable();
     match.submitMove(FakeMove.winning(4));
@@ -123,12 +122,11 @@ describe('UndoableMatch', () => {
     undo.undo();
 
     // Assert
-    expect(match.status).toBe(GameStatus.Won);
-    expect(match.score.value).toBe(4);
+    expect(match.stats.points).toBe(4);
     expect(undo.canUndo()).toBe(false);
   });
 
-  it('should_not_undo_the_losing_move_when_the_match_is_lost', () => {
+  it('should_not_undo_the_losing_move_when_the_match_cannot_continue', () => {
     // Arrange
     const { match, undo } = undoable();
     match.submitMove(FakeMove.adding(2));
@@ -138,7 +136,6 @@ describe('UndoableMatch', () => {
     undo.undo();
 
     // Assert
-    expect(match.status).toBe(GameStatus.Lost);
     expect(undo.canUndo()).toBe(false);
   });
 
@@ -151,52 +148,20 @@ describe('UndoableMatch', () => {
     [1, 2, 3].forEach(() => undo.undo());
 
     // Assert
-    expect(match.score.value).toBe(0);
+    expect(match.stats.points).toBe(0);
     expect(undo.canUndo()).toBe(false);
   });
 
-  it('should_not_undo_while_paused', () => {
+  it('should_count_one_move_less_when_a_move_is_undone', () => {
     // Arrange
     const { match, undo } = undoable();
     match.submitMove(FakeMove.adding(1));
-    match.pause();
-
-    // Act
-    undo.undo();
-
-    // Assert
-    expect(match.score.value).toBe(1);
-    expect(undo.canUndo()).toBe(false);
-  });
-
-  it('should_not_redo_while_paused', () => {
-    // Arrange
-    const { match, undo } = undoable();
     match.submitMove(FakeMove.adding(1));
-    undo.undo();
-    match.pause();
-
-    // Act
-    undo.redo();
-
-    // Assert
-    expect(match.score.value).toBe(0);
-    expect(undo.canRedo()).toBe(false);
-  });
-
-  it('should_undo_the_same_move_after_resuming_when_undo_was_refused_while_paused', () => {
-    // Arrange
-    const { match, undo } = undoable();
-    match.submitMove(FakeMove.adding(2));
-    match.submitMove(FakeMove.adding(5));
-    match.pause();
-    undo.undo();
-    match.resume();
 
     // Act
     undo.undo();
 
     // Assert
-    expect(match.score.value).toBe(2);
+    expect(match.stats.moves).toBe(1);
   });
 });

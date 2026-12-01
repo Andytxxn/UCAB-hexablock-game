@@ -1,9 +1,6 @@
-import { FinalScore } from '../shared/final-score';
-import { GameStatus } from '../shared/game-status';
-import { Score } from '../shared/score';
 import { IMatch } from './match';
 import { IMove } from './move';
-import { IRestorable } from './snapshot';
+import { IRestorable, Snapshot } from './snapshot';
 import { SnapshotHistory } from './snapshot-history';
 import { TurnResult } from './turn-result';
 import { IUndoable } from './undoable';
@@ -13,16 +10,16 @@ import { IUndoable } from './undoable';
  * with an undo limit above zero wrap their engine (Hexa Fit, Hexa Merge), so Lines and Sort carry no undo.
  *
  * It is also the Memento caretaker's owner: before and after each accepted move it takes a snapshot of the
- * wrapped match and records both. Undo restores the "before", redo the "after", so redo never replays a
- * random draw.
+ * wrapped match (state and stats) and records both. Undo restores the "before", redo the "after", so redo
+ * never replays a random draw, and an undone move is no longer counted in the stats.
  */
-export class UndoableMatch<TMove extends IMove, TState>
-  implements IMatch<TMove, TState>, IUndoable
+export class UndoableMatch<TMove extends IMove, TState, TStats>
+  implements IMatch<TMove, TState, TStats>, IUndoable
 {
-  private readonly history: SnapshotHistory<TState>;
+  private readonly history: SnapshotHistory<Snapshot<TState, TStats>>;
 
   constructor(
-    private readonly inner: IMatch<TMove, TState> & IRestorable<TState>,
+    private readonly inner: IMatch<TMove, TState, TStats> & IRestorable<TState, TStats>,
     limit: number,
   ) {
     this.history = new SnapshotHistory(limit);
@@ -32,15 +29,11 @@ export class UndoableMatch<TMove extends IMove, TState>
     return this.inner.state;
   }
 
-  get score(): Score {
-    return this.inner.score;
+  get stats(): TStats {
+    return this.inner.stats;
   }
 
-  get status(): GameStatus {
-    return this.inner.status;
-  }
-
-  submitMove(move: TMove): TurnResult<TState> {
+  submitMove(move: TMove): TurnResult {
     const before = this.inner.snapshot();
     const result = this.inner.submitMove(move);
     if (result.accepted()) {
@@ -49,25 +42,17 @@ export class UndoableMatch<TMove extends IMove, TState>
     return result;
   }
 
-  pause(): void {
-    this.inner.pause();
+  finalStats(): TStats {
+    return this.inner.finalStats();
   }
 
-  resume(): void {
-    this.inner.resume();
-  }
-
-  finalScore(elapsedMs: number): FinalScore {
-    return this.inner.finalScore(elapsedMs);
-  }
-
-  /** Nothing to undo, or a paused or finished match, leaves the match and the history as they are. */
+  /** Nothing to undo, or a match that is over, leaves the match and the history as they are. */
   undo(): void {
-    if (this.canUndo()) this.inner.restore(this.history.undo()!);
+    if (this.canUndo()) this.inner.restore(this.history.undo());
   }
 
   redo(): void {
-    if (this.canRedo()) this.inner.restore(this.history.redo()!);
+    if (this.canRedo()) this.inner.restore(this.history.redo());
   }
 
   canUndo(): boolean {

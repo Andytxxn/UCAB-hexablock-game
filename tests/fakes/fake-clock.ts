@@ -1,4 +1,4 @@
-import { IClock } from '@/application/ports/out/clock';
+import { IClock } from '@/domain/shared/clock';
 
 /** Returns the given times in order, then keeps returning the last one. */
 export class FakeClock implements IClock {

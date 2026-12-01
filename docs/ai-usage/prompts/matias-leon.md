@@ -288,3 +288,19 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-01 13:26:48 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
 
 > si, aplícalo en esta rama  y abre pr con todos los cambios
+
+## 2026-12-01 15:29:15 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> quiero replantear la implementacion que tenemos ahorita de score, finalscore, gameresult y playerprogress. Siento que primero se esta trando de meter a los dos tipos de juego (con y sin niveles y estrellas) dentro de un mismo saco. no me gusta el uso de | null ni de ?. Primero,finalscore solo lo usa game result, entonces que el engine y el scoring policy retornen un gamestats, eliminas gameresult y finalscore. lo otro, es que en playerprogress y este gamestats se tienen atributos que solo tiene sentido para alguno de los dos juegos, por ello que solucion propones? Seria bueno utilizar genericos? adicionalmente quiero abstraer toda la logica de puntajes del engine, entonces que tal si todo lo calcula el scoringpolicy? y engine solo le pasa en cada accept el current, new state y events. cada estrategia de scoring tiene atributos internos segun el tipo de scoring (stars, score, etc..).
+
+## 2026-12-01 15:29:27 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> quiero replantear la implementacion que tenemos ahorita de score, finalscore, gameresult y playerprogress. Siento que primero se esta trando de meter a los dos tipos de juego (con y sin niveles y estrellas) dentro de un mismo saco. no me gusta el uso de | null ni de ?. Primero,finalscore solo lo usa game result, entonces que el engine y el scoring policy retornen un gamestats, eliminas gameresult y finalscore. lo otro, es que en playerprogress y este gamestats se tienen atributos que solo tiene sentido para alguno de los dos juegos, por ello que solucion propones? Seria bueno utilizar genericos? adicionalmente quiero abstraer toda la logica de puntajes del engine, entonces que tal si todo lo calcula el scoringpolicy? y engine solo le pasa en cada accept el current, new state y events. cada estrategia de scoring tiene atributos internos segun el tipo de scoring (stars, score, etc..).
+
+## 2026-12-01 17:11:30 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> Quita el lifecycle ya que no es un requerimiento real de la aplicacion, ademas quitalo de la documentacion, en su lugar, que game rules exponga un metodo para saber si la partida puede seguir (gamestatus no es gameover, ya que ahora gamestatus va a ser solo playing o gameover)) y que en submit a move que el engine primero verifique si se puede aplicar un movimiento. ademas, que engine no genere un evento de partida ganada, perdida o acabada, sino que el evento venga dentro de los events[] del gamerules. ademas, en vez de score, finalcore, etc.. vamos a tener el gamestats generico qe te dije <Tstats> que te dije, estaran en el engine y scoring policy lo actualizara con update(gamestats, current, newstate, events[]), scoringpolicy igual tiene un metodo para inicializarstats y metodo final para retornar las statsfinal de una partida. ElapsedTime va a manejarse como una propiedad dentro de Tstats, por lo que ahora Clock va a estar dentro de dominio. tambien vas a tener otro tipo generico llamado TProgress que usa PlayerPogress(ahora se va a llamar GameProgress) el cual va a tener gameid y un objeto que almacene los Tprogress, luego, IProgressModel va a estar tipado con Tprogress y Tgamestats. antes de implementar estos cambios, te parece correcto? que tanto cambia para la capa de aplicacion y para la funcion de leaderboard de la api?
+
+## 2026-12-01 17:17:50 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
+
+> si a todo, servidor calcula el ranking, PR nuevo
