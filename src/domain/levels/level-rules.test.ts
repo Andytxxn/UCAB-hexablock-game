@@ -1,12 +1,18 @@
-import { levelRecord as level, noLevels } from '../../../tests/fakes/progress-fixtures';
+import {
+  FixtureStats,
+  levelRecord as level,
+  noLevels,
+} from '../../../tests/fakes/progress-fixtures';
 import { LevelRecord } from './level-record';
 import { LevelState } from './level-state';
 import { LevelProgress } from './level-progress';
-import { levelState } from './progress-rules';
+import { levelState } from './level-rules';
 
 const completed = LevelState.Completed;
 
-const progress = (...levels: LevelRecord[]): LevelProgress => ({ levels });
+const progress = (...levels: LevelRecord<FixtureStats>[]): LevelProgress<FixtureStats> => ({
+  levels,
+});
 
 describe('levelState', () => {
   it('should_unlock_first_level_when_player_has_no_progress', () => {

@@ -118,14 +118,15 @@ export class FakeScoring implements IScoringPolicy<FakeState, FakeStats> {
   }
 }
 
-/** Keeps the best points as the high score, like the endless variants. */
-export class FakeProgressModel implements IProgressModel<EndlessProgress, FakeStats> {
-  empty(): EndlessProgress {
-    return { highScore: 0 };
+/** Keeps the stats of the match with the most points, like the endless variants keep their high score. */
+export class FakeProgressModel implements IProgressModel<EndlessProgress<FakeStats>, FakeStats> {
+  empty(): EndlessProgress<FakeStats> {
+    return {};
   }
 
-  record(progress: EndlessProgress, stats: FakeStats): EndlessProgress {
-    return { highScore: Math.max(progress.highScore, stats.points) };
+  record(progress: EndlessProgress<FakeStats>, stats: FakeStats): EndlessProgress<FakeStats> {
+    const { best } = progress;
+    return best && best.points >= stats.points ? progress : { best: stats };
   }
 }
 
@@ -135,7 +136,7 @@ export class FakeVariantFactory extends BaseVariantFactory<
   FakeMove,
   FakeState,
   FakeStats,
-  EndlessProgress
+  EndlessProgress<FakeStats>
 > {
   readonly gameId = 'fake-game';
 

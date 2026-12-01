@@ -1,4 +1,4 @@
-import { LevelState } from '@/domain/progress/level-state';
+import { LevelState } from '@/domain/levels/level-state';
 
 import { fakeLevel } from '../../../tests/fakes/fake-level';
 import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level-repository';

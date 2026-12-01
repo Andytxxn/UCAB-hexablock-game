@@ -304,3 +304,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-01 17:17:50 UTC-04:00 · `refactor/simplify-domain` · session `f7e85b40`
 
 > si a todo, servidor calcula el ranking, PR nuevo
+
+## 2026-12-01 17:37:43 UTC-04:00 · `refactor/generic-game-stats` · session `4d7c3b00`
+
+> bien, ahora mueve todo lo de level de progress a la carpeta levels, ademas, actualiza esas dos carpetas para que usen tstats, pues levelrecord en lugar de beststarts y score deberia estar tipado con tstats.
+
+## 2026-12-01 17:37:43 UTC-04:00 · `refactor/generic-game-stats` · session `4d7c3b00`
+
+> haz commit de los cambios sobre el mismo pr 17 abierto
