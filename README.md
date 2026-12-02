@@ -150,6 +150,9 @@ types and plugs in its rules, scoring and factory.
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
+| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next `DrawCursor` (`{ seed, draw }`, kept in the variant's state), or `undefined` when a fixed list runs out. `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile); `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels). A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is chosen by the rules with `IRandom`, not by a source |
+| `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/fakes/fake-random.ts`, which returns fixed values by draw |
+| `slideAndMerge`, `IMergeable<T>` | `slide-and-merge.ts`, `mergeable.ts` | Slides one line towards its start and merges colliding cells, each at most once per slide (`2 2 2 2 → 4 4`, `2 2 2 → 4 2`). Returns the new line, the cells the merges produced (the Hexa Merge score, MRG-07) and whether anything changed (a slide that changes nothing is not a move, MRG-06) |
 
 A move returns a `TurnResult`: `accepted()`, or `rejectedFor(reason)` with `RejectionReason.NotPlaying` (the
 match is over) or `RejectionReason.InvalidMove` (nothing changed). What an accepted move produced is read from
@@ -159,7 +162,7 @@ the match (`state`, `stats`) and its events; nothing checks a result's type with
 and strings are primitives (`turn`, and the undo limit, where `0` means none and `Infinity` unlimited); closed
 sets are string enums (`RejectionReason`, `LevelState`, `Difficulty`); a variant's stats and progress are
 interfaces it defines. Classes remain only where there is behaviour: the engine, the decorator, `HexBoard`,
-`HexCoord`, `HexDirection` and the board shapes. The domain trusts its types:
+`HexCoord`, `HexDirection`, the board shapes, `Piece` and the piece sources. The domain trusts its types:
 untrusted data (storage, the API, level files) is validated where it enters, in the adapters, with zod.
 
 **Bounded generics.**
@@ -173,6 +176,12 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
   score, and nothing has to check which kind of game it is.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
+- `T extends IMergeable<T>` in `slideAndMerge` (ENG-07, team decision 2026-12-02): the slide needs only to ask
+  two cells whether they merge and what they become, so it runs on any cell with that capability and knows
+  no variant. The bound names its own type (`IMergeable<T>`) so `mergeWith` returns a `T` that can merge
+  again on a later slide. Hexa Merge's cell will therefore be a `NumberTile` class holding its value rather
+  than a bare `number`, which cannot implement an interface. The test proves the genericity with a fake cell.
+- `TPiece` is unbounded in the piece sources: they only hand pieces out, never use them.
 
 **A match changes in one place.** The application starts a match with `factory.createMatch(bus, level?)`, which returns the `IMatch` to play and undo with. It is always the decorator, so no move can skip the undo history, and the application never asks which variant it plays. The match screen shows the undo and redo buttons only while `canUndo()` or `canRedo()` is true, so they never appear in Hexa Lines and Hexa Sort, nor in Hexa Fit before the first move. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
 
@@ -199,6 +208,7 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | `HexCoord` | `hex-coord.ts` | A cell: `neighbor(direction)`, `neighbors()`, `distanceTo`, and `rotate60(steps)` around the origin, counterclockwise for positive steps (FIT-03) |
 | `HexDirection` | `hex-direction.ts` | The 6 directions (`ALL`, counterclockwise from East) and one per axis (`AXES`). Names assume pointy-top cells; the domain only uses the steps. A slide in Hexa Merge is one of them |
 | `IBoardShape`, `HexagonShape`, `FigureShape` | `board-shape.ts`, `hexagon-shape.ts`, `figure-shape.ts` | **Strategy**: which cells a board has. A hexagon of a radius (Hexa Lines 4, Hexa Sort and Hexa Merge 2) or a level's figure (Hexa Fit). A new board size is a new radius, not a change to the board (ENG-09) |
+| `Piece` | `piece.ts` | A polyhex: its cells relative to an anchor, immutable and kept in a canonical form, so `equals` compares shapes wherever they were drawn. `rotate60(steps)` turns it (FIT-03) and `placedAt(origin)` gives the board cells it covers. What a piece carries besides its shape (a Hexa Lines colour, a Hexa Fit id) belongs to the variant |
 | `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | **Iterator**: walks the board without exposing its storage. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
 
 ## AOP
