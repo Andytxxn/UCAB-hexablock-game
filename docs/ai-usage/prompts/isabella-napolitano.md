@@ -97,3 +97,39 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 17:21:25 UTC-04:00 · `feature/use-case-aspects` · session `43963bf3`
 
 > /open-pr
+
+## 2026-12-02 11:33:20 UTC-04:00 · `develop` · session `fa6f289f`
+
+> /start-task feature match use cases
+
+## 2026-12-02 11:33:57 UTC-04:00 · `feature/match-use-cases` · session `fa6f289f`
+
+> <pasted_content id="7843">
+> Quiero los casos de uso de la partida en src/application/use-cases/, sobre el motor que ya está en develop. Antes de planificar, lee docs/SPEC.md (§6 ARC-05 y ARC-06, §7 AOP-05, §9 FUN-07, FUN-08 y FUN-09), las secciones del motor y del progreso del README, y docs/superpowers/specs/2026-11-30-simplify-domain-design.md con sus tres revisiones. Lo que dice docs/SOLUTION_FIRST_APPROACH.md sobre GameSession, Seed y createEngine quedó superado: ignóralo.
+>
+> Casos de uso. Todos implementan IUseCase, son genéricos y sirven para las cuatro variantes, sin ningún if ni switch por variante:
+> 1. StartGameUseCase: recibe en el constructor la fábrica de la variante (IGameVariantFactory) y el GameEventBus. Entrada { level?: LevelDefinition }: el nivel ya viene de GetLevels, así que no lo busques por número. Devuelve el IMatch de factory.createMatch(bus, level).
+> 2. ApplyMoveUseCase: entrada { match, move }. Devuelve el TurnResult de match.submitMove(move). Existe para que los aspectos (logging) puedan envolver cada jugada.
+> 3. UndoMoveUseCase y RedoMoveUseCase: entrada { match }. Llaman a undo() y redo(). Son dos clases, no una con un parámetro de dirección.
+> 4. SaveProgressUseCase: en el constructor recibe la fábrica (para createProgressModel() y gameId) y un IProgressRepository<TProgress>. Entrada { match }. Llama a match.finalStats() una sola vez, carga el progreso local, aplica model.record(progress, stats), lo guarda y devuelve esas stats finales. Así la pantalla de victoria muestra lo mismo que se guardó; si se llamara a finalStats() dos veces, se medirían dos tiempos distintos. No sincroniza con la API: de eso se encarga SyncProgressUseCase.
+>
+> Reglas:
+> - No toques src/domain (es de Matias) ni src/infrastructure (es de Andrea). Si falta algo en el dominio, dímelo en el plan en vez de cambiarlo.
+> - Para los tests usa FakeVariantFactory de tests/fakes/fake-variant.ts y el InMemoryProgressRepository que ya existe. Solo los esenciales: 2 o 3 por caso de uso, unos 10 en total. Nombres should_..._when_..., estructura AAA, y que prueben comportamiento, no detalles de implementación.
+> - Ningún commit con tests en rojo: cada commit lleva su test y su código juntos. Commits chicos, uno por caso de uso.
+> - tests/architecture/single-entry-point tiene que seguir pasando.
+> - Actualiza en el README la sección de casos de uso.
+>
+> En el plan dime:
+> - la firma genérica de cada clase: qué parámetros de tipo lleva y de dónde sale cada uno;
+> - en una línea, qué prueba cada test;
+> - cualquier cosa del dominio que no encaje. Por ejemplo, cómo sabe el IProgressModel de una variante con niveles qué nivel se jugó, si record() solo recibe el progreso y las stats.
+> </pasted_content id="7843">
+
+## 2026-12-02 11:46:14 UTC-04:00 · `feature/match-use-cases` · session `fa6f289f`
+
+> Explícame en español, simple, lo que hiciste en esta rama, como para defenderlo ante mi profesor: qué hace cada caso de uso, por qué cada uno recibe solo IUndoable o IPlayable (ISP), por qué SaveProgress llama a finalStats una sola vez, y qué prueba cada test.
+
+## 2026-12-02 11:47:34 UTC-04:00 · `feature/match-use-cases` · session `fa6f289f`
+
+> /open-pr
