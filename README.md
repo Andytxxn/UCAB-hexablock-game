@@ -122,8 +122,8 @@ the match (`state`, `stats`) and its events; nothing checks a result's type with
 **Plain data.** The domain does not use DDD tactical patterns (value objects, entities, aggregates). Numbers
 and strings are primitives (`turn`, and the undo limit, where `0` means none and `Infinity` unlimited); closed
 sets are string enums (`RejectionReason`, `LevelState`, `Difficulty`); a variant's stats and progress are
-interfaces it defines. Classes remain only where there is behaviour: the engine, the decorator, `HexBoard`
-and `HexCoord`. The domain trusts its types:
+interfaces it defines. Classes remain only where there is behaviour: the engine, the decorator, `HexBoard`,
+`HexCoord`, `HexDirection` and the board shapes. The domain trusts its types:
 untrusted data (storage, the API, level files) is validated where it enters, in the adapters, with zod.
 
 **Bounded generics.**
@@ -152,6 +152,18 @@ decorator depends on `IRestorable`.
 **Testing with the engine.** `tests/fakes/fake-variant.ts` is a complete fake variant (rules, scoring,
 progress model and `FakeVariantFactory`) with a one-cell board and a running total. The engine is tested
 with it, which proves it depends on no concrete variant, and the use cases can use it too.
+
+### Hexagonal board
+
+The board, written once for the four variants, lives in `src/domain/hex/` and uses axial coordinates
+`(q, r)` (Red Blob Games, "Hexagonal Grids", https://www.redblobgames.com/grids/hexagons/).
+
+| Piece | File | Role |
+|---|---|---|
+| `HexCoord` | `hex-coord.ts` | A cell: `neighbor(direction)`, `neighbors()`, `distanceTo`, and `rotate60(steps)` around the origin, counterclockwise for positive steps (FIT-03) |
+| `HexDirection` | `hex-direction.ts` | The 6 directions (`ALL`, counterclockwise from East) and one per axis (`AXES`). Names assume pointy-top cells; the domain only uses the steps. A slide in Hexa Merge is one of them |
+| `IBoardShape`, `HexagonShape`, `FigureShape` | `board-shape.ts`, `hexagon-shape.ts`, `figure-shape.ts` | **Strategy**: which cells a board has. A hexagon of a radius (Hexa Lines 4, Hexa Sort and Hexa Merge 2) or a level's figure (Hexa Fit). A new board size is a new radius, not a change to the board (ENG-09) |
+| `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | **Iterator**: walks the board without exposing its storage. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
 
 ## AOP
 
