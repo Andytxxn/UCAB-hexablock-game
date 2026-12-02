@@ -1,5 +1,6 @@
 import { IBoardShape } from './board-shape';
 import { HexCoord } from './hex-coord';
+import { HexDirection } from './hex-direction';
 
 export class CoordOutsideBoardError extends Error {
   constructor(c: HexCoord) {
@@ -43,6 +44,40 @@ export class HexBoard<TCell> {
 
   coords(): Iterable<HexCoord> {
     return this.shape.allCoords();
+  }
+
+  /** The adjacent cells that belong to the board. */
+  neighbors(c: HexCoord): HexCoord[] {
+    return c.neighbors().filter((n) => this.shape.contains(n));
+  }
+
+  /**
+   * Iterator over the board by lines: every run of adjacent cells along `direction`, each one ordered in
+   * that direction. A gap in the shape ends a run. The 3 axes are `HexDirection.AXES`.
+   */
+  linesAlong(direction: HexDirection): HexCoord[][] {
+    const { dq, dr } = direction;
+    // Cells on one straight line share q·dr − r·dq; q·dq + r·dr grows by a fixed step along it.
+    const byLine = new Map<number, HexCoord[]>();
+    for (const c of this.shape.allCoords()) {
+      const line = c.q * dr - c.r * dq;
+      if (!byLine.has(line)) byLine.set(line, []);
+      byLine.get(line)!.push(c);
+    }
+    const runs: HexCoord[][] = [];
+    for (const cells of byLine.values()) {
+      cells.sort((a, b) => a.q * dq + a.r * dr - (b.q * dq + b.r * dr));
+      let run: HexCoord[] = [];
+      for (const c of cells) {
+        if (run.length > 0 && !c.equals(run[run.length - 1].neighbor(direction))) {
+          runs.push(run);
+          run = [];
+        }
+        run.push(c);
+      }
+      runs.push(run);
+    }
+    return runs;
   }
 
   copy(): HexBoard<TCell> {
