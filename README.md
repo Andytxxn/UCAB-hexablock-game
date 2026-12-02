@@ -99,6 +99,37 @@ unknown id at runtime.
 (from 1) and `difficulty: Difficulty`. Each variant's level type (`FitLevel`, `SortLevel`) extends it, and
 its builder validates the level file.
 
+### Use cases
+
+Every use case lives in `src/application/use-cases/`, implements `IUseCase<TIn, TOut>` and serves the four
+variants: none is written per game and none checks which game it runs (ARC-06). The ones that touch a match
+take their type parameters from the variant factory or from the match they get, so the compiler keeps a
+game's moves, stats and progress together without the use case knowing which game it is.
+
+| Use case | Type parameters | Input → output | Uses |
+|---|---|---|---|
+| `StartGameUseCase` | `<TCell, TMove, TState, TStats, TProgress>`, from its `IGameVariantFactory` | `{ level? }` → `IMatch<TMove, TState, TStats>` | `factory.createMatch(bus, level)`; the level comes from `GetLevelsUseCase`, absent in the endless games |
+| `ApplyMoveUseCase` | `<TMove, TState, TStats>`, from the match | `{ match, move }` → `TurnResult` | `match.submitMove(move)` |
+| `UndoMoveUseCase`, `RedoMoveUseCase` | none | `{ match }` → nothing | `IUndoable.undo()` / `redo()` |
+| `SaveProgressUseCase` | `<TCell, TMove, TState, TStats, TProgress>`, from its factory | `{ match }` → `TStats` | `match.finalStats()`, `factory.createProgressModel()`, `IProgressRepository<TProgress>` |
+| `SyncProgressUseCase` | `<TProgress>` | `{ gameId }` → nothing | `IProgressRepository`, `IProgressGateway` |
+| `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `levelState` |
+| `GetLeaderboardUseCase` | none | `{ gameId, level?, limit }` → entries | `ILeaderboardGateway` |
+| `LoginUseCase`, `RegisterUseCase` | none | credentials → `AuthSession` | `IAuthGateway`, `IAuthSession` |
+
+- **The screen holds the match.** `StartGameUseCase` returns the `IMatch`, and the match screen passes it to
+  the other match use cases. No use case keeps a match between calls.
+- **`ApplyMoveUseCase` only delegates.** It exists so that an aspect wrapping it (logging, profiling) sees
+  every move of the four games in one place (AOP-05).
+- **Each one takes only what it uses (ISP).** `UndoMoveUseCase` and `RedoMoveUseCase` take an `IUndoable`
+  and need no type parameters. `ApplyMoveUseCase` and `SaveProgressUseCase` take an `IPlayable`. The `IMatch`
+  from `StartGameUseCase` is both. Undo and redo are two classes, not one with a direction flag.
+- **Save once, show what was saved.** `SaveProgressUseCase` calls `finalStats()` once, records those stats
+  in the local progress with the game's `IProgressModel` and returns them, so the victory or defeat screen
+  shows exactly what was stored (FUN-07, FUN-09). A second `finalStats()` would measure a later time. It
+  does not reach the backend; `SyncProgressUseCase` runs after it. The endless games always end in a defeat,
+  so the match screen saves on defeat too.
+
 ## Generic engine
 
 The engine lives in `src/domain/engine/` and knows no variant. Each variant brings its cell, move and state
@@ -225,7 +256,7 @@ UCAB-hexablock-game/
 │   │       ├── hexa-sort/
 │   │       └── hexa-merge/
 │   ├── application/            # Use cases
-│   │   ├── use-cases/          #   generic use cases (start match, play move, undo, save progress...) and GameSession
+│   │   ├── use-cases/          #   generic use cases (start match, play move, undo, redo, save progress...)
 │   │   ├── ports/
 │   │   │   ├── in/             #   driving ports
 │   │   │   └── out/            #   driven ports: repositories, level source, API gateways, clock, audio, logger
