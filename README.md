@@ -51,6 +51,11 @@ main, app ────┘
   repositories, the level source, the API client and the clock. `infrastructure/` implements them.
 - The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/engine/`.
   `infrastructure/system/` implements it and `main/` injects it into the variant factories.
+- `IRandom` is pure (team decision, 2026-12-02): `at(seed, draw)` returns the same value in [0, 1) for the
+  same seed and draw. A variant that draws keeps its seed and its draw count in its state, so undo and a
+  restored state rewind the draws too: undoing a Hexa Merge move and repeating it spawns the same tile, so
+  undo cannot be used to re-roll. `CounterBasedRandom` hashes (seed, draw) with a SplitMix-style step and the
+  MurmurHash3 finalizer; tests use any fixed seed (MRG-08, TST-04).
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
 `ILeaderboardGateway`, `IAuthGateway`, `IAuthSession` and `ILogger`. Every I/O operation returns a `Promise`;
@@ -143,7 +148,7 @@ types and plugs in its rules, scoring and factory.
 | `UndoableMatch`, `IMatch`, `IUndoable` | `undoable-match.ts`, `match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
 | `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. An undone move is no longer counted in the stats. Undo and redo work only while the match can continue, not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
-| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets its seeded generator through its factory's constructor, so `createMatch` takes no seed |
+| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 
 A move returns a `TurnResult`: `accepted()`, or `rejectedFor(reason)` with `RejectionReason.NotPlaying` (the
