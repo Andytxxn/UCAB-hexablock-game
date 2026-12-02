@@ -88,18 +88,23 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 004 — Application use cases
 
-- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/account-use-cases`
-- **Task:** Add the `IUseCase` input port and the use cases that do not need the game engine (levels, sync, leaderboard, login, register), generic over the game, with hand-written fakes for the ports.
+- **Dates:** 2026-11-28 → 2026-12-02 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/account-use-cases`, `feature/match-use-cases`
+- **Task:** Add the `IUseCase` input port and the use cases that do not need the game engine (levels, sync, leaderboard, login, register), then the match use cases over the engine (start, apply move, undo, redo, save progress), all generic over the game, with hand-written fakes for the ports.
 - **Tool:** Claude Code — Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md) and [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
   - 2026-11-28: plan, without code, `IUseCase<TIn, TOut>`, five use cases (`GetLevels` with `recordFor()`, `SyncProgress` with two progress repositories, `GetLeaderboard`, `Login`, `Register`) and hand-written fakes, with signatures and 2–3 tests each; then implement it with TDD.
   - 2026-11-28: define typed `InvalidCredentialsError` and `AccountAlreadyExistsError` in the auth port, throw them from the fake and assert the error type in the tests.
   - 2026-11-28: explain each use case, its constructor-injected ports, the SOLID principle behind it, what a fake is, and the sync test with the server down, in Spanish, to defend it in class.
+  - 2026-12-02: plan, then implement with TDD, `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove` and `SaveProgress` over `IGameVariantFactory` and `IMatch`, with given inputs, ~10 essential tests on the fake variant, one commit per use case, no domain changes, and a README section; the plan must give each generic signature and list what in the domain does not fit.
+  - 2026-12-02: explain in Spanish, to defend it in class, each match use case, why each takes only `IUndoable` or `IPlayable` (ISP), why `SaveProgress` calls `finalStats()` once, and what each test proves.
 - **Result obtained:**
   - A plan with signatures and 13 tests; `PlayerProgress.recordFor()`, `src/application/ports/in/use-case.ts`, five use cases in `src/application/use-cases/` with tests, and six fakes in `tests/fakes/`.
   - `src/application/ports/out/auth-errors.ts`, the documented error contract on `IAuthGateway`, and the updated fake and tests.
   - An explanation of the use cases, DIP/OCP/LSP/SRP/ISP, fakes versus mocks and the sync failure test (not committed).
+  - A plan with the generic signatures and five open domain points (played level and outcome not reaching `IProgressModel.record`, no "is over" on `IMatch`, saving on defeat in the endless games, level passing untested); five use cases in `src/application/use-cases/` with 10 tests, and a "Use cases" section in the README.
+  - An explanation of the match use cases, ISP, the single `finalStats()` call and the 10 tests (not committed).
 - **Team modifications:** the team fixed the scope before any code: five use cases, `recordFor()` added only now, two `IProgressRepository` injected into `SyncProgress`, 2–3 essential tests per use case and fakes in `tests/fakes/`. The AI left auth failures as plain `Error` and flagged it as a team decision; the team chose typed `InvalidCredentialsError` and `AccountAlreadyExistsError` in the port, with a taken username also rejected on registration.
+  For the match use cases, the team fixed the scope before any code: the five use cases and their inputs, `StartGame` receiving the `LevelDefinition` from `GetLevels` instead of a level number, Undo and Redo as two classes instead of one with a direction flag, `SaveProgress` calling `finalStats()` once, returning those stats and not syncing, no changes to domain or infrastructure, and 2–3 essential tests per use case. The team accepted the AI's proposal of typing Undo/Redo with `IUndoable` and ApplyMove/SaveProgress with `IPlayable` instead of `IMatch` (ISP). The team chose not to add a test for level passing, to avoid changing the fake variant shared with the domain owner. Before the PR, Isabella reviewed the code and checked that the `SaveProgress` and `StartGame` tests fail when the behaviour they cover is broken. The open domain points (played level and won/lost in `TStats`, no "is over" on `IMatch`) were left as questions for the domain owner.
 
 ### Entry 005 — AOP aspects over the use cases
 

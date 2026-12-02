@@ -125,3 +125,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - en una línea, qué prueba cada test;
 > - cualquier cosa del dominio que no encaje. Por ejemplo, cómo sabe el IProgressModel de una variante con niveles qué nivel se jugó, si record() solo recibe el progreso y las stats.
 > </pasted_content id="7843">
+
+## 2026-12-02 11:46:14 UTC-04:00 · `feature/match-use-cases` · session `fa6f289f`
+
+> Explícame en español, simple, lo que hiciste en esta rama, como para defenderlo ante mi profesor: qué hace cada caso de uso, por qué cada uno recibe solo IUndoable o IPlayable (ISP), por qué SaveProgress llama a finalStats una sola vez, y qué prueba cada test.
+
+## 2026-12-02 11:47:34 UTC-04:00 · `feature/match-use-cases` · session `fa6f289f`
+
+> /open-pr
