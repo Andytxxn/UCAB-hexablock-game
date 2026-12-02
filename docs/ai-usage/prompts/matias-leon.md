@@ -344,3 +344,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-01 20:21:18 UTC-04:00 · `refactor/single-match-interface` · session `cb2a84ce`
 
 > Empieza con la fase 1, geometria hexagona;
+
+## 2026-12-01 21:23:25 UTC-04:00 · `feature/hex-geometry` · session `cb2a84ce`
+
+> ¿Por qué si lines long depende más del axis en vez de direction? ¿Por qué recibe un direction como parámetro? ¿No sería mejor un axis? Y xboard no debería tener, o bueno, mejor dicho, xDirections no debería tener un método que convierta una dirección en su respectivo axis.
+
+## 2026-12-01 21:27:34 UTC-04:00 · `feature/hex-geometry` · session `cb2a84ce`
+
+> Alright. Comité los cambios. Abre PR y yo mergeo.
