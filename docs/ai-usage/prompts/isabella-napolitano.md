@@ -133,3 +133,54 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-02 11:47:34 UTC-04:00 · `feature/match-use-cases` · session `fa6f289f`
 
 > /open-pr
+
+## 2026-12-02 11:56:42 UTC-04:00 · `feature/match-use-cases` · session `e3664ecc`
+
+> /start-task feature home and game selection
+
+## 2026-12-02 11:58:38 UTC-04:00 · `feature/home-and-game-selection` · session `e3664ecc`
+
+> <pasted_content id="bf9c">
+> Quiero la navegación de la app: la pantalla de inicio con el selector de juego y las rutas a las que lleva. Antes de planificar, lee docs/SPEC.md (§9 FUN-01, FUN-02 y FUN-11; §8 TST-10 y TST-11; §6 ARC-02), las secciones "Architecture" y "Project structure" del README, y las secciones "Engineering rules" y "Testing" de CLAUDE.md. Hoy src/app/ solo tiene la pantalla de ejemplo de Expo.
+>
+> Qué quiero:
+> 1. Pantalla de inicio (FUN-01) en src/presentation/screens/: el nombre de la suite, un botón a Ajustes y el selector con los cuatro juegos. Es una sola pantalla, porque FUN-01 pone el selector dentro del inicio.
+> 2. La lista de juegos NO se escribe dentro de la pantalla. Es un dato que arma src/main/: por ahora una lista fija con el gameId de cada juego y si tiene niveles (hexa-lines y hexa-merge sin niveles; hexa-fit y hexa-sort con niveles). La ruta de src/app/ se la pasa a la pantalla. El tipo de cada elemento se declara en presentation/ y main/ lo importa, nunca al revés, porque lo exige tests/architecture/dependency-rule. Así, una quinta variante es una línea en main/ y la pantalla no cambia. Más adelante esa lista va a salir del VariantRegistry.
+> 3. Al tocar un juego: si tiene niveles, va a /games/[gameId]/levels; si no, a /games/[gameId]/play. Se decide por el dato hasLevels, nunca por el gameId: nada de if ni switch por variante.
+> 4. Rutas en src/app/, finas, que solo montan pantallas: index (inicio), settings, games/[gameId]/levels y games/[gameId]/play. Ajustes, niveles y partida todavía no existen: por ahora son pantallas mínimas que muestran su título y el nombre del juego, para que la navegación funcione y se pueda probar. Las reemplazo en otras ramas.
+> 5. Idiomas (FUN-11) desde ya, para no tener que volver a tocar cada pantalla después: i18next y react-i18next configurados en src/presentation/i18n/, con es y en en src/presentation/i18n/locales/. El idioma se toma del teléfono con expo-localization, y si no es ninguno de los dos, español. Todo texto visible sale de t(), incluido el nombre de cada juego (una clave por gameId). Nada más de idiomas por ahora: el selector de idioma irá en Ajustes.
+> 6. Estilo sencillo y limpio, sin animaciones. El diseño visual se pule al final.
+>
+> Reglas:
+> - No toques src/domain, src/application ni src/infrastructure.
+> - Tests: solo los esenciales, 3 o 4 en total, con @testing-library/react-native y renderRouter de expo-router/testing-library. Que encuentren los elementos por texto o por rol, no por la estructura de componentes (CLAUDE.md). Necesito comprobar: que el inicio muestra los juegos que recibe, que un juego con niveles lleva a su pantalla de niveles y que uno sin niveles lleva a la partida. Fija el idioma en los tests para que no dependan del teléfono.
+> - Ningún commit con tests en rojo: cada commit lleva su test y su código juntos. Commits chicos.
+> - Los tests de arquitectura tienen que seguir pasando.
+> - Si necesitas instalar un paquete, pregúntame antes; se instala con npx expo install, no con npm install.
+> - Actualiza el README donde corresponda: la estructura del proyecto y cómo se agrega un juego al selector.
+>
+> En el plan dime:
+> - qué archivos vas a crear y en qué capa queda cada uno;
+> - cómo llega la lista de juegos de main/ a la pantalla sin que presentation/ importe main/;
+> - qué prueba cada test, en una línea;
+> - si algo de lo que pido choca con el SPEC o con la configuración actual (por ejemplo typedRoutes en app.json o el preset jest-expo).
+> </pasted_content id="bf9c">
+
+## 2026-12-02 12:08:12 UTC-04:00 · `feature/home-and-game-selection` · session `e3664ecc`
+
+> <pasted_content id="bf9c">
+> Antes de seguir, aplica estos dos cambios al plan y después continúa desde el commit 1:
+> 1. En language.test.ts la tabla tiene que incluir también 'en' → 'en' y 'es' → 'es', no solo 'fr' y undefined → 'es'. Si no, una resolveLanguage que siempre devuelva 'es' pasaría el test. El nombre del test: should_use_the_device_language_when_supported_and_spanish_otherwise.
+> 2. Language es un string enum (enum Language { Spanish = 'es', English = 'en' }), no una unión de literales, por la convención del equipo en el README ("closed sets are string enums") y para que Ajustes pueda listar los idiomas desde el enum.
+> Todo lo
+> </pasted_content id="bf9c">
+>
+>  demas del plan, se mantiene igual.
+
+## 2026-12-02 12:27:15 UTC-04:00 · `feature/home-and-game-selection` · session `e3664ecc`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: cómo llega la lista de juegos de main/ a la pantalla sin romper la regla de dependencias, por qué se decide la ruta con hasLevels y no con el gameId, cómo funciona i18n y qué prueba cada test.
+
+## 2026-12-02 12:33:35 UTC-04:00 · `feature/home-and-game-selection` · session `e3664ecc`
+
+> /open-pr

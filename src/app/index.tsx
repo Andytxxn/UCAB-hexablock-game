@@ -1,17 +1,6 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { GAMES } from '@/main/games';
+import { HomeScreen } from '@/presentation/screens/home-screen';
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
-  );
+  return <HomeScreen games={GAMES} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
