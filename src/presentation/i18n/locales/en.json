@@ -1,0 +1,16 @@
+{
+  "home": {
+    "title": "HexaBlock Suite",
+    "settings": "Settings",
+    "chooseGame": "Choose a game"
+  },
+  "settings": { "title": "Settings" },
+  "levels": { "title": "Levels" },
+  "match": { "title": "Match" },
+  "games": {
+    "hexa-lines": "Hexa Lines",
+    "hexa-fit": "Hexa Fit",
+    "hexa-sort": "Hexa Sort",
+    "hexa-merge": "Hexa Merge"
+  }
+}
