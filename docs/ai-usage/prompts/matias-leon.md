@@ -332,3 +332,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-01 18:04:28 UTC-04:00 · `refactor/single-match-interface` · session `4d7c3b00`
 
 > esta bien, pero separa Imatch y IPlayable en archivos separados. haz commit y abre pr, tambien deja documentado brevemente el inciso de ISP que es un tradeoff para garantizar que l aplicacion no tenga que preocuparse de las validaciones sobre si un juego puede hacer undo o no, cumpliendo con mantener un motor generico general
+
+## 2026-12-01 20:08:26 UTC-04:00 · `refactor/single-match-interface` · session `cb2a84ce`
+
+> dime el estatus de la capa de dominio, que falta por implementar
+
+## 2026-12-01 20:12:21 UTC-04:00 · `refactor/single-match-interface` · session `cb2a84ce`
+
+> Bien, crea un punto MD de planificación de las actividades en la capa de dominio que no esté comiteado. Colócalo en el git ignore, que sirva para que las sesiones de mi usuario, Matías León, hagan las actividades para dejar lista la capa de dominio.
+
+## 2026-12-01 20:21:18 UTC-04:00 · `refactor/single-match-interface` · session `cb2a84ce`
+
+> Empieza con la fase 1, geometria hexagona;
+
+## 2026-12-01 21:23:25 UTC-04:00 · `feature/hex-geometry` · session `cb2a84ce`
+
+> ¿Por qué si lines long depende más del axis en vez de direction? ¿Por qué recibe un direction como parámetro? ¿No sería mejor un axis? Y xboard no debería tener, o bueno, mejor dicho, xDirections no debería tener un método que convierta una dirección en su respectivo axis.
+
+## 2026-12-01 21:27:34 UTC-04:00 · `feature/hex-geometry` · session `cb2a84ce`
+
+> Alright. Comité los cambios. Abre PR y yo mergeo.
