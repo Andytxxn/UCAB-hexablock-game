@@ -59,13 +59,14 @@ scoring policies measure a match's time with it; the logging aspect uses the sam
 
 ### Progress and sync
 
-The domain holds a player's progress as plain data, typed by the kind of game. `GameProgress<TProgress>`
-(`src/domain/progress/game-progress.ts`) is `{ gameId, progress }`, where `TProgress` is the shape the game's
-progress model keeps, so no game carries fields that only make sense for another:
+The domain holds a player's progress typed by the kind of game. `GameProgress`
+(`src/domain/progress/game-progress.ts`) is `{ gameId }`, what every progress has; each game's progress shape
+extends it with what its progress model keeps, so no game carries fields that only make sense for another
+(team decision, 2026-12-03):
 
-- `EndlessProgress<TStats>` (Hexa Lines, Hexa Merge): `{ best? }`, the stats of the best match, absent
-  until the first one ends.
-- `LevelProgress<TStats extends LevelRecord>` (Hexa Fit, Hexa Sort): `{ levels }`, the
+- `EndlessProgress<TStats>` (Hexa Lines, Hexa Merge): `{ gameId, best? }`, the stats of the best match,
+  absent until the first one ends.
+- `LevelProgress<TStats extends LevelRecord>` (Hexa Fit, Hexa Sort): `{ gameId, levels }`, the
   best result on each level played, sorted by level number. `LevelRecord` is `{ number, state }`; a
   level-based variant's stats extend it, so the stats of a match are the record of its level (the backend's
   progress JSON identifies levels by number too).
@@ -75,19 +76,21 @@ time are whatever that variant measures. The stats implement `IComparable<TStats
 (`src/domain/progress/comparable.ts`, `isBetterThan`), so each variant says what a better match is.
 
 `IProgressModel<TProgress, TStats>` (Strategy) turns the final stats of a match into new progress
-(`record`) and gives the empty progress of a player who has never played (`empty`). Two models cover the four
+(`record`) and gives the empty progress in a game of a player who has never played it (`empty(gameId)`).
+Two models cover the four
 variants (team decision, 2026-12-03):
 
 - `HighScoreProgressModel<TStats>` (`src/domain/progress/high-score-progress-model.ts`), for the endless
   variants: keeps the best match; a tie keeps the one that set the record first.
 - `LevelProgressModel<TStats>` (`src/domain/progress/level-progress-model.ts`), for the level-based variants:
-  one record per level, replaced only when the new result ranks higher under its `ILevelRecordOrder`
-  (Strategy, `isBetter(candidate, current)`). The default order, `CompletionFirstOrder`, ranks a completed
-  result above one that did not complete the level, so a completed level never goes back, and lets the stats
-  decide between results with the same state. Another ranking is a new order class (OCP); an order that can
-  rank an uncompleted result above a completed one would let a completed level go back to unlocked.
+  one record per level, replaced only when the new result `isBetterThan` the kept one. Like the high score,
+  the ranking lives in the variant's stats, so another ranking is a change to that variant's stats class,
+  never to the model (OCP). The team's rule is that a completed result beats one that did not complete the
+  level; each level-based variant's `isBetterThan` must apply it, or a completed level would go back to
+  unlocked and relock the levels after it.
 
-The repositories and the gateway are typed by `TProgress` too; the adapters translate each shape to the
+The repositories and the gateway are typed by `TProgress extends GameProgress` and read the game id from
+the progress itself; the adapters translate each shape to the
 backend's single progress JSON and rebuild the stats objects, since a stored JSON has no `isBetterThan`.
 `LevelState` is a string enum (locked · unlocked · completed). A record's type only allows `Unlocked` or
 `Completed`, because a level with a record has been played.
@@ -158,7 +161,6 @@ types and plugs in its rules, scoring and factory.
 | `IGameRules` | `game-rules.ts` | **Strategy**: whether a move is valid, what it does (`playTurn` returns the new state and its events) and whether the match can continue (`canContinue`). The rules end the match: the move that ends it carries `GameWon` or `GameLost` among its events |
 | `IScoringPolicy<TState, TStats>` | `scoring-policy.ts` | **Strategy**: what a variant measures. `TStats` is its own shape (score, stars, moves, time); the policy creates it (`initialStats`), updates it after each accepted turn with the state before and after and the events (`update`), and closes it (`final`, for example with the elapsed time read from `IClock`). It keeps nothing between calls, so undo restores the stats with the state |
 | `IProgressModel`, `HighScoreProgressModel`, `LevelProgressModel` | `../progress/progress-model.ts`, `../progress/high-score-progress-model.ts`, `../progress/level-progress-model.ts` | **Strategy**: how a finished match becomes progress, a high score or the best result per level (ENG-06). Each factory returns its model from `createProgressModel` |
-| `ILevelRecordOrder`, `CompletionFirstOrder` | `../progress/level-record-order.ts`, `../progress/completion-first-order.ts` | **Strategy**: which of two results on a level is kept. The level model is built with one |
 | `ILevelUnlockPolicy`, `PreviousLevelCompletedUnlock` | `../progress/level-unlock-policy.ts`, `../progress/previous-level-completed-unlock.ts` | **Strategy**: when a level is locked, unlocked or completed. `GetLevelsUseCase` is built with one |
 | `UndoableMatch`, `IMatch`, `IUndoable` | `undoable-match.ts`, `match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
 | `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. An undone move is no longer counted in the stats. Undo and redo work only while the match can continue, not after it is won or lost |
@@ -183,17 +185,19 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 - `TMove extends IMove`: the engine only accepts moves.
 - `TState extends GameState<TCell>`: every state has a board and a turn count, and the rules can `copy()` it.
 - `TState` is unbounded in `IMatch`, `UndoableMatch` and `Snapshot`: they only hold states, never use them.
-- `TStats` and `TProgress` are unbounded in the engine, the decorator and the use cases: they only hold
-  and pass them; only the variant's scoring policy and progress model read them. They are generic, rather
-  than one type with optional fields or a union, so an endless game has no stars and a level-based game no
+- `TStats` is unbounded in the engine, the decorator and the use cases: they only hold and pass it; only
+  the variant's scoring policy and progress model read it. Stats and progress are generic, rather than one
+  type with optional fields or a union, so an endless game has no stars and a level-based game no
   high score, and nothing has to check which kind of game it is.
 - `TStats extends IComparable<TStats>` in `HighScoreProgressModel` (team decision, 2026-12-03): the model
   only needs to ask whether a match beats the best one. The bound names its own type, so a variant's stats
   are compared with stats of the same variant.
-- `TStats extends LevelRecord` in `LevelProgress`, `LevelProgressModel` and `ILevelRecordOrder` (team
-  decision, 2026-12-03): they need each result's level number and state, and nothing else; the rest of the
-  stats is the variant's. `CompletionFirstOrder` adds `& IComparable<TStats>`, because it is the only one
-  that ranks by the stats.
+- `TStats extends LevelRecord` in `LevelProgress` and `TStats extends LevelRecord & IComparable<TStats>` in
+  `LevelProgressModel` (team decision, 2026-12-03): they need each result's level number and state, and the
+  model also asks whether one result beats another; the rest of the stats is the variant's.
+- `TProgress extends GameProgress` in `IProgressModel`, the variant factories, the progress repository and
+  gateway and the use cases that save or sync progress (team decision, 2026-12-03): they only need the game
+  id the progress belongs to; the rest of the shape is the game's.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
 
@@ -280,7 +284,7 @@ UCAB-hexablock-game/
 │   │   │                       #   and their builders
 │   │   ├── progress/           #   everything a player's progress is: GameProgress, IProgressModel,
 │   │   │                       #   IComparable, EndlessProgress, HighScoreProgressModel, LevelProgress,
-│   │   │                       #   LevelRecord, LevelState, LevelProgressModel, record orders, unlock
+│   │   │                       #   LevelRecord, LevelState, LevelProgressModel, unlock
 │   │   │                       #   policies
 │   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
 │   │       ├── hexa-lines/     #   domain service and its GameId constant
