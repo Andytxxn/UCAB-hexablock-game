@@ -1,4 +1,4 @@
-import { Draw, DrawCursor, IPieceSource } from './piece-source';
+import { Draw, IPieceSource, SeededDrawCursor } from './piece-source';
 import { IRandom } from './random';
 
 export interface Weighted<TPiece> {
@@ -7,8 +7,14 @@ export interface Weighted<TPiece> {
   readonly weight: number;
 }
 
-/** Draws from a weighted catalogue with the seeded generator, one random value per draw (Lines, Merge). */
-export class RandomPieceSource<TPiece> implements IPieceSource<TPiece> {
+/**
+ * Draws from a weighted catalogue with the seeded generator, one random value per draw (Lines, Merge). It
+ * needs the seed, so it takes a `SeededDrawCursor`, and keeps whatever else the cursor carries.
+ */
+export class RandomPieceSource<
+  TPiece,
+  TCursor extends SeededDrawCursor = SeededDrawCursor,
+> implements IPieceSource<TPiece, TCursor> {
   private readonly total: number;
 
   constructor(
@@ -21,8 +27,8 @@ export class RandomPieceSource<TPiece> implements IPieceSource<TPiece> {
     this.total = catalogue.reduce((sum, w) => sum + w.weight, 0);
   }
 
-  draw(at: DrawCursor): Draw<TPiece> {
-    const next = { seed: at.seed, draw: at.draw + 1 };
+  draw(at: TCursor): Draw<TPiece, TCursor> {
+    const next = { ...at, draw: at.draw + 1 };
     // Walk the weights until the random point falls inside one.
     let point = this.random.at(at.seed, at.draw) * this.total;
     for (const { piece, weight } of this.catalogue) {
