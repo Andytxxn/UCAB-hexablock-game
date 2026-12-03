@@ -380,3 +380,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-03 07:27:04 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
 
 > Una consulta. No podemos hacer que el level record order, o sea, prescindir de él, que en lugar que sea una clase aparte, el tema de la comparación en niveles sea parecida al comparable, con is better than, con un bounded generic. Y otra cosa, haz que el game progress no sea como que un tipo que encapsula al p-progress, sino más bien que game progress sea otro bounded generic que agregue el game ID a t-progress.
+
+## 2026-12-03 07:33:35 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
+
+> quiero que hagas algo. Quiero que traigas los cambios del PR22. O sea, quiero que fusiones ambos PR y dejes uno solo que tenga todos los cambios de la fase 2 (PR22) y todos los cambios de este PR. Y que quede uno solo con todo lo nuevo. Que alguien más del repositorio lo pueda probar.
