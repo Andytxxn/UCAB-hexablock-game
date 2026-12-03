@@ -56,6 +56,9 @@ main, app ────┘
   restored state rewind the draws too: undoing a Hexa Merge move and repeating it spawns the same tile, so
   undo cannot be used to re-roll. `CounterBasedRandom` hashes (seed, draw) with a SplitMix-style step and the
   MurmurHash3 finalizer; tests use any fixed seed (MRG-08, TST-04).
+- The seed of each new match comes from `ISeedSource` (`domain/engine/seed-source.ts`, team decision 2026-12-03),
+  injected into the factory of a variant that draws at random next to `IRandom`; `createMatch` takes no seed.
+  Tests give a fixed one.
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
 `ILeaderboardGateway`, `IAuthGateway`, `IAuthSession` and `ILogger`. Every I/O operation returns a `Promise`;
@@ -172,7 +175,7 @@ types and plugs in its rules, scoring and factory.
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
-| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is chosen by the rules with `IRandom`, not by a source |
+| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
 | `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/fakes/fake-random.ts`, which returns fixed values by draw |
 
 A move returns a `TurnResult`: `accepted()`, or `rejectedFor(reason)` with `RejectionReason.NotPlaying` (the
@@ -220,7 +223,7 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
   `2 2 2 → 4 2`); it returns the new line, the cells the merges produced (the score, MRG-07) and whether
   anything changed (a slide that changes nothing is not a move, MRG-06). It needs only to ask two cells
   whether they merge and what they become, so it runs on any cell with that capability. The bound names its own type (`IMergeable<T>`) so `mergeWith` returns a `T` that can merge
-  again on a later slide. Hexa Merge's cell will therefore be a `NumberTile` class holding its value rather
+  again on a later slide. Hexa Merge's cell is therefore a `NumberTile` class holding its value rather
   than a bare `number`, which cannot implement an interface. The test proves the genericity with a fake cell.
 - `TPiece` is unbounded in the piece sources: they only hand pieces out, never use them.
 
@@ -251,6 +254,23 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | `IBoardShape`, `HexagonShape`, `FigureShape` | `board-shape.ts`, `hexagon-shape.ts`, `figure-shape.ts` | **Strategy**: which cells a board has. A hexagon of a radius (Hexa Lines 4, Hexa Sort and Hexa Merge 2) or a level's figure (Hexa Fit). A new board size is a new radius, not a change to the board (ENG-09) |
 | `Piece` | `piece.ts` | A polyhex: its cells relative to an anchor, immutable and kept in a canonical form, so `equals` compares shapes wherever they were drawn. `rotate60(steps)` turns it (FIT-03) and `placedAt(origin)` gives the board cells it covers. What a piece carries besides its shape (a Hexa Lines colour, a Hexa Fit id) belongs to the variant |
 | `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | **Iterator**: walks the board without exposing its storage. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
+
+### Hexa Merge
+
+`src/domain/variants/hexa-merge/`, MRG-01…09. Team decisions (2026-12-03): the target tile is **2048**, a new
+tile is a **2 with 75 %** chance and a **4 with 25 %**, and the best match is the one with the **higher score**
+(a tie keeps the earlier record). A match starts with two tiles.
+
+| Piece | File | Role |
+|---|---|---|
+| `NumberTile` | `number-tile.ts` | The cell: a power of 2. Implements `IMergeable` (two equal tiles become their double) and knows whether it `reaches` the target |
+| `SlideMove` | `slide-move.ts` | The move: one of the 6 `HexDirection`s |
+| `MergeState` | `merge-state.ts` | The board plus the `SeededDrawCursor` of the new tiles, so undo rewinds the draws |
+| `TileDrop` | `tile-drop.ts` | Drops a new tile on a random empty cell: a `RandomPieceSource` draws 2 or 4, one more `IRandom` draw picks the cell. Used for the starting tiles and after each slide |
+| `MergeRules` | `merge-rules.ts` | **Strategy** (`IGameRules`): slides every line of the direction with `slideAndMerge`, drops a tile, ends the match with `GameWon` at the target or `GameLost` when no slide changes the board. A slide that changes nothing is an invalid move |
+| `TilesMerged` | `tiles-merged.ts` | Domain event: the values the merges of one slide produced |
+| `MergeScoring`, `MergeStats` | `merge-scoring.ts`, `merge-stats.ts` | **Strategy** (`IScoringPolicy`): the score is the sum of the `TilesMerged` values (MRG-07). `MergeStats` implements `IComparable`, so `HighScoreProgressModel` keeps the best match |
+| `HexaMergeFactory` | `hexa-merge-factory.ts` | **Abstract Factory**: radius 2, `undoLimit = 1` (MRG-09), receives `IRandom` and `ISeedSource` |
 
 ## AOP
 
@@ -303,7 +323,7 @@ UCAB-hexablock-game/
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
 │   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, TurnResult,
 │   │   │                       #   undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
-│   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
+│   │   │                       #   IScoringPolicy, IRandom, ISeedSource, IGameVariantFactory (Abstract Factory)
 │   │   ├── levels/             #   level definitions: LevelDefinition, Difficulty, FitLevel, SortLevel
 │   │   │                       #   and their builders
 │   │   ├── progress/           #   everything a player's progress is: GameProgress, IProgressModel,
