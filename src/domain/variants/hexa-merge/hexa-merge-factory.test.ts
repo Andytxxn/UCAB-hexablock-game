@@ -1,7 +1,9 @@
 import { FakeRandom } from '../../../../tests/fakes/fake-random';
+import { GameWon } from '../../engine/game-event';
 import { GameEventBus } from '../../engine/game-event-bus';
 import { HexDirection } from '../../hex/hex-direction';
 import { HexaMergeFactory } from './hexa-merge-factory';
+import { DEFAULT_MERGE_CONFIG } from './merge-config';
 import { MergeState } from './merge-state';
 import { SlideMove } from './slide-move';
 
@@ -11,8 +13,8 @@ const tilesOf = (state: MergeState) =>
     .filter((c) => !state.board.isEmpty(c))
     .map((c) => `${c.q},${c.r}=${state.board.get(c)!.value}`);
 
-const factory = (randomValues: number[], seed = 7) =>
-  new HexaMergeFactory(new FakeRandom(randomValues), { next: () => seed });
+const factory = (randomValues: number[], seed = 7, config = DEFAULT_MERGE_CONFIG) =>
+  new HexaMergeFactory(new FakeRandom(randomValues), { next: () => seed }, config);
 
 describe('HexaMergeFactory', () => {
   it('should_start_a_match_with_two_tiles_and_the_seed_given_when_created', () => {
@@ -60,5 +62,18 @@ describe('HexaMergeFactory', () => {
 
     // Assert
     expect(match.stats.score).toBe(4);
+  });
+
+  it('should_win_at_the_configured_target_when_the_config_changes_it', () => {
+    // Arrange: the two starting 2s lie on one south-east line
+    const match = factory([0], 7, { ...DEFAULT_MERGE_CONFIG, target: 4 }).createMatch(
+      new GameEventBus(),
+    );
+
+    // Act
+    const turn = match.submitMove(new SlideMove(HexDirection.SouthEast));
+
+    // Assert
+    expect(turn?.events).toContainEqual(new GameWon());
   });
 });
