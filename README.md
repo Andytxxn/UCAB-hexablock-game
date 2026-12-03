@@ -52,7 +52,7 @@ main, app ────┘
 - The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/engine/`.
   `infrastructure/system/` implements it and `main/` injects it into the variant factories.
 - `IRandom` is pure (team decision, 2026-12-02): `at(seed, draw)` returns the same value in [0, 1) for the
-  same seed and draw. A variant that draws keeps its seed and its draw count in its state, so undo and a
+  same seed and draw. A variant that draws at random keeps its seed and its draw count in its state, so undo and a
   restored state rewind the draws too: undoing a Hexa Merge move and repeating it spawns the same tile, so
   undo cannot be used to re-roll. `CounterBasedRandom` hashes (seed, draw) with a SplitMix-style step and the
   MurmurHash3 finalizer; tests use any fixed seed (MRG-08, TST-04).
@@ -150,9 +150,8 @@ types and plugs in its rules, scoring and factory.
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
-| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next `DrawCursor` (`{ seed, draw }`, kept in the variant's state), or `undefined` when a fixed list runs out. `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile); `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels). A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is chosen by the rules with `IRandom`, not by a source |
+| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is chosen by the rules with `IRandom`, not by a source |
 | `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/fakes/fake-random.ts`, which returns fixed values by draw |
-| `slideAndMerge`, `IMergeable<T>` | `slide-and-merge.ts`, `mergeable.ts` | Slides one line towards its start and merges colliding cells, each at most once per slide (`2 2 2 2 → 4 4`, `2 2 2 → 4 2`). Returns the new line, the cells the merges produced (the Hexa Merge score, MRG-07) and whether anything changed (a slide that changes nothing is not a move, MRG-06) |
 
 A move returns a `TurnResult`: `accepted()`, or `rejectedFor(reason)` with `RejectionReason.NotPlaying` (the
 match is over) or `RejectionReason.InvalidMove` (nothing changed). What an accepted move produced is read from
@@ -176,9 +175,17 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
   score, and nothing has to check which kind of game it is.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
-- `T extends IMergeable<T>` in `slideAndMerge` (ENG-07, team decision 2026-12-02): the slide needs only to ask
-  two cells whether they merge and what they become, so it runs on any cell with that capability and knows
-  no variant. The bound names its own type (`IMergeable<T>`) so `mergeWith` returns a `T` that can merge
+- `TCursor extends DrawCursor` in `IPieceSource` and `FixedPieceSource`, `TCursor extends SeededDrawCursor` in
+  `RandomPieceSource` (team decision, 2026-12-02): a source only advances the draw count and must hand back
+  a cursor of the kind it received, so the variant's state keeps its own cursor type. A variant without
+  randomness (Hexa Fit) never carries a seed it would not use; a random source cannot be given a cursor
+  without one.
+- `T extends IMergeable<T>` in `slideAndMerge` (ENG-07, team decision 2026-12-02), both in
+  `src/domain/variants/hexa-merge/` because only Hexa Merge slides today. `slideAndMerge` slides one line
+  towards its start and merges colliding cells, each at most once per slide (`2 2 2 2 → 4 4`,
+  `2 2 2 → 4 2`); it returns the new line, the cells the merges produced (the score, MRG-07) and whether
+  anything changed (a slide that changes nothing is not a move, MRG-06). It needs only to ask two cells
+  whether they merge and what they become, so it runs on any cell with that capability. The bound names its own type (`IMergeable<T>`) so `mergeWith` returns a `T` that can merge
   again on a later slide. Hexa Merge's cell will therefore be a `NumberTile` class holding its value rather
   than a bare `number`, which cannot implement an interface. The test proves the genericity with a fake cell.
 - `TPiece` is unbounded in the piece sources: they only hand pieces out, never use them.
