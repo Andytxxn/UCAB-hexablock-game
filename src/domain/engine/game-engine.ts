@@ -10,7 +10,7 @@ import { IRestorable, Snapshot } from './snapshot';
  * The generic match: the current state and the stats change only through it. It knows no variant and no
  * scoring: whether a move is valid, what it does and when the match ends come from the rules (Strategy);
  * what the match measures (score, stars, moves, time) comes from the scoring policy (Strategy), which gets
- * the state before and after each accepted turn and its events.
+ * the events of each accepted turn.
  *
  * It is also the Memento originator (IRestorable): UndoableMatch, the decorator of the variants with
  * undo, takes and restores its snapshots. The engine itself keeps no history.
@@ -24,7 +24,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   constructor(
     initial: TState,
     private readonly rules: IGameRules<TCell, TMove, TState>,
-    private readonly scoring: IScoringPolicy<TState, TStats>,
+    private readonly scoring: IScoringPolicy<TStats>,
     private readonly bus: GameEventBus,
   ) {
     this.current = initial;
@@ -43,12 +43,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     if (!this.rules.canContinue(this.current)) return undefined;
     const turn = this.rules.playTurn(this.current, move);
     if (!turn) return undefined;
-    this.currentStats = this.scoring.update(
-      this.currentStats,
-      this.current,
-      turn.newState,
-      turn.events,
-    );
+    this.currentStats = this.scoring.update(this.currentStats, turn.events);
     this.current = turn.newState;
     turn.events.forEach((event) => this.bus.publish(event));
     return turn;

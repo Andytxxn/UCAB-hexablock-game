@@ -44,7 +44,7 @@ export abstract class BaseVariantFactory<
   /** Moves the player can undo: 0 none, n bounded, Infinity unlimited. */
   protected abstract readonly undoLimit: number;
   protected abstract createRules(level?: LevelDefinition): IGameRules<TCell, TMove, TState>;
-  protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TState, TStats>;
+  protected abstract createScoring(level?: LevelDefinition): IScoringPolicy<TStats>;
   protected abstract createInitialState(level?: LevelDefinition): TState;
   abstract createProgressModel(): IProgressModel<TProgress, TStats>;
 
