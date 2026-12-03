@@ -1,25 +1,25 @@
-import { FixtureStats, levelRecord } from '../../../tests/fakes/progress-fixtures';
-import { CompletionFirstOrder } from './completion-first-order';
-import { ILevelRecordOrder } from './level-record-order';
+import { FixtureStats, levelProgress, levelRecord } from '../../../tests/fakes/progress-fixtures';
 import { LevelProgressModel } from './level-progress-model';
 import { LevelState } from './level-state';
 
+const FIT = 'hexa-fit';
+
 const completed = LevelState.Completed;
 
-const model = () => new LevelProgressModel<FixtureStats>(new CompletionFirstOrder());
+const model = () => new LevelProgressModel<FixtureStats>();
 
 const numbersOf = (records: readonly FixtureStats[]) => records.map(({ number }) => number);
 
 describe('LevelProgressModel', () => {
-  it('should_have_no_levels_when_the_player_has_never_played', () => {
+  it('should_have_no_levels_in_the_game_when_the_player_has_never_played', () => {
     // Arrange
     const levels = model();
 
     // Act
-    const progress = levels.empty();
+    const progress = levels.empty(FIT);
 
     // Assert
-    expect(progress.levels).toEqual([]);
+    expect(progress).toEqual({ gameId: FIT, levels: [] });
   });
 
   it('should_add_the_result_when_the_level_was_never_played', () => {
@@ -27,15 +27,15 @@ describe('LevelProgressModel', () => {
     const played = levelRecord(1, 2, 300, completed);
 
     // Act
-    const progress = model().record({ levels: [] }, played);
+    const progress = model().record(levelProgress(FIT), played);
 
     // Assert
-    expect(progress.levels).toEqual([played]);
+    expect(progress).toEqual(levelProgress(FIT, played));
   });
 
   it('should_keep_levels_sorted_by_number_when_a_lower_level_is_recorded_later', () => {
     // Arrange
-    const progress = { levels: [levelRecord(1, 2, 300, completed), levelRecord(3, 1, 100)] };
+    const progress = levelProgress(FIT, levelRecord(1, 2, 300, completed), levelRecord(3, 1, 100));
 
     // Act
     const next = model().record(progress, levelRecord(2, 1, 200, completed));
@@ -44,40 +44,25 @@ describe('LevelProgressModel', () => {
     expect(numbersOf(next.levels)).toEqual([1, 2, 3]);
   });
 
-  it('should_replace_the_record_when_the_order_ranks_the_result_higher', () => {
+  it('should_replace_the_record_when_the_result_is_better', () => {
     // Arrange
     const better = levelRecord(1, 3, 900, completed);
 
     // Act
-    const progress = model().record({ levels: [levelRecord(1, 2, 300, completed)] }, better);
+    const progress = model().record(levelProgress(FIT, levelRecord(1, 2, 300, completed)), better);
 
     // Assert
     expect(progress.levels).toEqual([better]);
   });
 
-  it('should_keep_the_record_when_the_order_does_not_rank_the_result_higher', () => {
+  it('should_keep_the_record_when_the_result_is_not_better', () => {
     // Arrange
     const best = levelRecord(1, 2, 300, completed);
 
     // Act
-    const progress = model().record({ levels: [best] }, levelRecord(1, 3, 900));
+    const progress = model().record(levelProgress(FIT, best), levelRecord(1, 1, 900, completed));
 
     // Assert
     expect(progress.levels).toEqual([best]);
-  });
-
-  it('should_rank_with_the_given_order_when_the_game_uses_another_one', () => {
-    // Arrange
-    const latestWins: ILevelRecordOrder<FixtureStats> = { isBetter: () => true };
-    const latest = levelRecord(1, 1, 50, completed);
-
-    // Act
-    const progress = new LevelProgressModel(latestWins).record(
-      { levels: [levelRecord(1, 3, 900, completed)] },
-      latest,
-    );
-
-    // Assert
-    expect(progress.levels).toEqual([latest]);
   });
 });

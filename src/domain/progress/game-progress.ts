@@ -1,11 +1,10 @@
 import { GameId } from '../shared/game-id';
 
 /**
- * A player's progress in one game. `TProgress` is the shape the game's progress model keeps: the best
- * match's stats in the endless variants (EndlessProgress), the best stats per level in the level-based
- * ones (LevelProgress).
+ * What every kind of progress has: the game it belongs to. Each progress shape extends it (EndlessProgress,
+ * LevelProgress), so the repositories and the gateway bound their `TProgress` by it and read the game id
+ * from the progress itself.
  */
-export interface GameProgress<TProgress> {
+export interface GameProgress {
   readonly gameId: GameId;
-  readonly progress: TProgress;
 }

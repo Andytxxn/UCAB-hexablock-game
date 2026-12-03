@@ -1,3 +1,4 @@
+import { GameId } from '../shared/game-id';
 import { IComparable } from './comparable';
 import { EndlessProgress } from './endless-progress';
 import { IProgressModel } from './progress-model';
@@ -10,12 +11,12 @@ export class HighScoreProgressModel<TStats extends IComparable<TStats>> implemen
   EndlessProgress<TStats>,
   TStats
 > {
-  empty(): EndlessProgress<TStats> {
-    return {};
+  empty(gameId: GameId): EndlessProgress<TStats> {
+    return { gameId };
   }
 
   record(progress: EndlessProgress<TStats>, stats: TStats): EndlessProgress<TStats> {
     const { best } = progress;
-    return best && !stats.isBetterThan(best) ? progress : { best: stats };
+    return best && !stats.isBetterThan(best) ? progress : { ...progress, best: stats };
   }
 }

@@ -6,6 +6,7 @@
  * announcing it with GameWon or GameLost among its events.
  */
 import { IClock } from '@/domain/shared/clock';
+import { GameId } from '@/domain/shared/game-id';
 import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
 import { IGameRules, Turn } from '@/domain/engine/game-rules';
 import { GameState } from '@/domain/engine/game-state';
@@ -120,13 +121,13 @@ export class FakeScoring implements IScoringPolicy<FakeState, FakeStats> {
 
 /** Keeps the stats of the match with the most points, like the endless variants keep their high score. */
 export class FakeProgressModel implements IProgressModel<EndlessProgress<FakeStats>, FakeStats> {
-  empty(): EndlessProgress<FakeStats> {
-    return {};
+  empty(gameId: GameId): EndlessProgress<FakeStats> {
+    return { gameId };
   }
 
   record(progress: EndlessProgress<FakeStats>, stats: FakeStats): EndlessProgress<FakeStats> {
     const { best } = progress;
-    return best && best.points >= stats.points ? progress : { best: stats };
+    return best && best.points >= stats.points ? progress : { ...progress, best: stats };
   }
 }
 

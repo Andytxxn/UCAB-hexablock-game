@@ -29,7 +29,7 @@ export class GetLevelsUseCase<TStats extends LevelRecord> implements IUseCase<
   ) {}
 
   async execute({ gameId }: GetLevelsInput): Promise<readonly LevelWithState[]> {
-    const [levels, { progress }] = await Promise.all([
+    const [levels, progress] = await Promise.all([
       this.levels.findAll(gameId),
       this.progress.load(gameId),
     ]);

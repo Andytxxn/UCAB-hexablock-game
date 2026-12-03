@@ -1,22 +1,22 @@
 import {
   FixtureStats,
+  levelProgress,
   levelRecord as level,
   noLevels,
 } from '../../../tests/fakes/progress-fixtures';
 import { LevelState } from './level-state';
-import { LevelProgress } from './level-progress';
 import { PreviousLevelCompletedUnlock } from './previous-level-completed-unlock';
 
 const completed = LevelState.Completed;
 
-const progress = (...levels: FixtureStats[]): LevelProgress<FixtureStats> => ({
-  levels,
-});
+const FIT = 'hexa-fit';
+
+const progress = (...levels: FixtureStats[]) => levelProgress(FIT, ...levels);
 
 describe('PreviousLevelCompletedUnlock', () => {
   it('should_unlock_first_level_when_player_has_no_progress', () => {
     // Arrange
-    const empty = noLevels;
+    const empty = noLevels(FIT);
 
     // Act
     const state = new PreviousLevelCompletedUnlock().stateOf(empty, 1);

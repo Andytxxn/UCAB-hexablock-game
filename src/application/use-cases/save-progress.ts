@@ -1,3 +1,4 @@
+import { GameProgress } from '@/domain/progress/game-progress';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
 import { GameState } from '@/domain/engine/game-state';
@@ -21,7 +22,7 @@ export class SaveProgressUseCase<
   TMove extends IMove,
   TState extends GameState<TCell>,
   TStats,
-  TProgress,
+  TProgress extends GameProgress,
 > implements IUseCase<SaveProgressInput<TMove, TState, TStats>, TStats> {
   constructor(
     private readonly factory: IGameVariantFactory<TCell, TMove, TState, TStats, TProgress>,
@@ -30,10 +31,9 @@ export class SaveProgressUseCase<
 
   async execute({ match }: SaveProgressInput<TMove, TState, TStats>): Promise<TStats> {
     const stats = match.finalStats();
-    const { gameId } = this.factory;
-    const { progress } = await this.repository.load(gameId);
+    const progress = await this.repository.load(this.factory.gameId);
     const model = this.factory.createProgressModel();
-    await this.repository.save({ gameId, progress: model.record(progress, stats) });
+    await this.repository.save(model.record(progress, stats));
     return stats;
   }
 }

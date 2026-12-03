@@ -1,7 +1,6 @@
 import { LevelProgress } from '@/domain/progress/level-progress';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { LevelState } from '@/domain/progress/level-state';
-import { GameProgress } from '@/domain/progress/game-progress';
 import { IComparable } from '@/domain/progress/comparable';
 import { GameId } from '@/domain/shared/game-id';
 
@@ -31,6 +30,7 @@ export const levelRecord = (
 export const levelProgress = (
   gameId: GameId,
   ...levels: FixtureStats[]
-): GameProgress<LevelProgress<FixtureStats>> => ({ gameId, progress: { levels } });
+): LevelProgress<FixtureStats> => ({ gameId, levels });
 
-export const noLevels: LevelProgress<FixtureStats> = { levels: [] };
+/** The progress of a player who has never played the game, like a progress model's `empty`. */
+export const noLevels = (gameId: GameId): LevelProgress<FixtureStats> => levelProgress(gameId);

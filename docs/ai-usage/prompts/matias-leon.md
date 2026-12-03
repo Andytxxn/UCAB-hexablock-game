@@ -376,3 +376,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-03 07:16:39 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
 
 > Bien, quiero que reagrupes un poco las carpetas entre levels y progress, ya que hay cosas que son de progress y otras que son de levels. Entonces en levels dejas solamente la definición como tal de los niveles y en progress todo lo que tenga que ver con el progreso propiamente dicho. Además, tú utilizas tRecord, pero ese tRecord es básicamente un tstats, o sea, es la misma función, ¿cierto? Entonces utiliza el mismo nombre en el genérico para que sea más legible y más entendible el código.
+
+## 2026-12-03 07:27:04 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
+
+> Una consulta. No podemos hacer que el level record order, o sea, prescindir de él, que en lugar que sea una clase aparte, el tema de la comparación en niveles sea parecida al comparable, con is better than, con un bounded generic. Y otra cosa, haz que el game progress no sea como que un tipo que encapsula al p-progress, sino más bien que game progress sea otro bounded generic que agregue el game ID a t-progress.

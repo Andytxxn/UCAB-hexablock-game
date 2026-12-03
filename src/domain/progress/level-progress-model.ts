@@ -1,29 +1,27 @@
-import { IProgressModel } from './progress-model';
+import { GameId } from '../shared/game-id';
+import { IComparable } from './comparable';
 import { LevelProgress } from './level-progress';
 import { LevelRecord } from './level-record';
-import { ILevelRecordOrder } from './level-record-order';
+import { IProgressModel } from './progress-model';
 
 /**
  * The progress model of the level-based variants (Hexa Fit, Hexa Sort): one record per level, the best
- * result on it as ranked by the given order. The match's stats are the record: they carry their level
- * number and whether the level was completed.
+ * result on it. The match's stats are the record: they carry their level number and state, and rank
+ * themselves, so each variant decides which result on a level is better.
  */
-export class LevelProgressModel<TStats extends LevelRecord> implements IProgressModel<
-  LevelProgress<TStats>,
-  TStats
-> {
-  constructor(private readonly order: ILevelRecordOrder<TStats>) {}
-
-  empty(): LevelProgress<TStats> {
-    return { levels: [] };
+export class LevelProgressModel<
+  TStats extends LevelRecord & IComparable<TStats>,
+> implements IProgressModel<LevelProgress<TStats>, TStats> {
+  empty(gameId: GameId): LevelProgress<TStats> {
+    return { gameId, levels: [] };
   }
 
   record(progress: LevelProgress<TStats>, stats: TStats): LevelProgress<TStats> {
     const current = progress.levels.find(({ number }) => number === stats.number);
-    if (current && !this.order.isBetter(stats, current)) {
+    if (current && !stats.isBetterThan(current)) {
       return progress;
     }
     const others = progress.levels.filter((record) => record !== current);
-    return { levels: [...others, stats].sort((a, b) => a.number - b.number) };
+    return { ...progress, levels: [...others, stats].sort((a, b) => a.number - b.number) };
   }
 }

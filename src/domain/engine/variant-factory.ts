@@ -1,5 +1,6 @@
 import { LevelDefinition } from '../levels/level-definition';
 import { GameId } from '../shared/game-id';
+import { GameProgress } from '../progress/game-progress';
 import { IProgressModel } from '../progress/progress-model';
 import { GameEngine } from './game-engine';
 import { GameEventBus } from './game-event-bus';
@@ -21,7 +22,7 @@ export interface IGameVariantFactory<
   TMove extends IMove,
   TState extends GameState<TCell>,
   TStats,
-  TProgress,
+  TProgress extends GameProgress,
 > {
   readonly gameId: GameId;
   createMatch(bus: GameEventBus, level?: LevelDefinition): IMatch<TMove, TState, TStats>;
@@ -37,7 +38,7 @@ export abstract class BaseVariantFactory<
   TMove extends IMove,
   TState extends GameState<TCell>,
   TStats,
-  TProgress,
+  TProgress extends GameProgress,
 > implements IGameVariantFactory<TCell, TMove, TState, TStats, TProgress> {
   abstract readonly gameId: GameId;
   /** Moves the player can undo: 0 none, n bounded, Infinity unlimited. */
