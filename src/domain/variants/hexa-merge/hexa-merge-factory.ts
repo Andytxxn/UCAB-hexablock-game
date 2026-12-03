@@ -6,6 +6,7 @@ import { HexBoard } from '../../hex/hex-board';
 import { HexagonShape } from '../../hex/hexagon-shape';
 import { EndlessProgress } from '../../progress/endless-progress';
 import { HighScoreProgressModel } from '../../progress/high-score-progress-model';
+import { HEXA_MERGE } from './hexa-merge-id';
 import { DEFAULT_MERGE_CONFIG, MergeConfig } from './merge-config';
 import { MergeRules } from './merge-rules';
 import { MergeScoring } from './merge-scoring';
@@ -23,7 +24,7 @@ export class HexaMergeFactory extends BaseVariantFactory<
   MergeStats,
   EndlessProgress<MergeStats>
 > {
-  readonly gameId = 'hexa-merge';
+  readonly gameId = HEXA_MERGE;
   protected readonly undoLimit = 1;
   private readonly drop: TileDrop;
 

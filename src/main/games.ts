@@ -1,3 +1,4 @@
+import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
 import type { GameOption } from '@/presentation/screens/game-option';
 
 /**
@@ -8,5 +9,5 @@ export const GAMES: readonly GameOption[] = [
   { gameId: 'hexa-lines', hasLevels: false },
   { gameId: 'hexa-fit', hasLevels: true },
   { gameId: 'hexa-sort', hasLevels: true },
-  { gameId: 'hexa-merge', hasLevels: false },
+  { gameId: HEXA_MERGE, hasLevels: false },
 ];
