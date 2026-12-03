@@ -26,12 +26,9 @@ export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState>
     private readonly target: NumberTile,
   ) {}
 
-  isValid(state: MergeState, move: SlideMove): boolean {
-    return this.slide(state.board, move.direction).changed;
-  }
-
-  playTurn(state: MergeState, move: SlideMove): Turn<MergeState> {
-    const { board, merged } = this.slide(state.board, move.direction);
+  playTurn(state: MergeState, move: SlideMove): Turn<MergeState> | undefined {
+    const { board, merged, changed } = this.slide(state.board, move.direction);
+    if (!changed) return undefined;
     const cursor = this.drop.into(board, state.cursor);
     const newState = new MergeState(board, state.turn + 1, cursor);
     const events: GameEvent[] =

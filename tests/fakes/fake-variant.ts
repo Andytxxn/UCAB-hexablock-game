@@ -75,13 +75,10 @@ export class PointsAdded extends GameEvent {
   }
 }
 
-/** Plays every move it is given: the engine only hands it the valid ones. */
+/** Plays every valid move it is given and rejects the invalid ones. */
 export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
-  isValid(_state: FakeState, move: FakeMove): boolean {
-    return move.valid;
-  }
-
-  playTurn(state: FakeState, move: FakeMove): Turn<FakeState> {
+  playTurn(state: FakeState, move: FakeMove): Turn<FakeState> | undefined {
+    if (!move.valid) return undefined;
     const over = move.endings.length > 0;
     return {
       newState: new FakeState(state.total + move.points, over, state.turn + 1),

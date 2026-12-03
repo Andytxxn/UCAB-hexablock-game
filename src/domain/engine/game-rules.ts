@@ -11,12 +11,12 @@ export interface Turn<TState> {
 
 /**
  * Strategy: what a variant's game is. Rules keep nothing between calls and never change the state they
- * receive. The engine asks `canContinue` and `isValid` before `playTurn`, so `playTurn` only gets valid
- * moves of a match that is still going.
+ * receive. The engine asks `canContinue` before `playTurn`, so `playTurn` only gets moves of a match that is
+ * still going.
  */
 export interface IGameRules<TCell, TMove extends IMove, TState extends GameState<TCell>> {
-  isValid(state: TState, move: TMove): boolean;
-  playTurn(state: TState, move: TMove): Turn<TState>;
+  /** The turn the move plays, or `undefined` when the rules do not allow it in this state. */
+  playTurn(state: TState, move: TMove): Turn<TState> | undefined;
   /** False once the match is over, won or lost; the rules announce which with an event. */
   canContinue(state: TState): boolean;
 }

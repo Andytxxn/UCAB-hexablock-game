@@ -1,11 +1,10 @@
 import { GameEventBus } from './game-event-bus';
-import { IGameRules } from './game-rules';
+import { IGameRules, Turn } from './game-rules';
 import { GameState } from './game-state';
 import { IPlayable } from './playable';
 import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
 import { IRestorable, Snapshot } from './snapshot';
-import { acceptedTurn, rejectedTurn, RejectionReason, TurnResult } from './turn-result';
 
 /**
  * The generic match: the current state and the stats change only through it. It knows no variant and no
@@ -40,14 +39,19 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     return this.currentStats;
   }
 
-  submitMove(move: TMove): TurnResult {
-    if (!this.rules.canContinue(this.current)) return rejectedTurn(RejectionReason.NotPlaying);
-    if (!this.rules.isValid(this.current, move)) return rejectedTurn(RejectionReason.InvalidMove);
-    const { newState, events } = this.rules.playTurn(this.current, move);
-    this.currentStats = this.scoring.update(this.currentStats, this.current, newState, events);
-    this.current = newState;
-    events.forEach((event) => this.bus.publish(event));
-    return acceptedTurn;
+  submitMove(move: TMove): Turn<TState> | undefined {
+    if (!this.rules.canContinue(this.current)) return undefined;
+    const turn = this.rules.playTurn(this.current, move);
+    if (!turn) return undefined;
+    this.currentStats = this.scoring.update(
+      this.currentStats,
+      this.current,
+      turn.newState,
+      turn.events,
+    );
+    this.current = turn.newState;
+    turn.events.forEach((event) => this.bus.publish(event));
+    return turn;
   }
 
   finalStats(): TStats {
