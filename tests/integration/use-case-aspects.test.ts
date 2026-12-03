@@ -2,7 +2,7 @@ import { AuthorizationDecorator } from '@/application/aspects/authorization-deco
 import { LoggingDecorator } from '@/application/aspects/logging-decorator';
 import { NotAuthenticatedError } from '@/application/aspects/not-authenticated-error';
 import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
-import { LevelState } from '@/domain/levels/level-state';
+import { LevelState } from '@/domain/progress/level-state';
 
 import { FakeClock } from '../fakes/fake-clock';
 import { FakeProgressGateway } from '../fakes/fake-progress-gateway';

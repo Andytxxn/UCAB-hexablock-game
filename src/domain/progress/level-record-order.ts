@@ -5,6 +5,6 @@ import { LevelRecord } from './level-record';
  * not a change to the progress model. An order that can rank an uncompleted result above a completed one
  * lets a completed level go back to unlocked, and relocks the levels after it.
  */
-export interface ILevelRecordOrder<TRecord extends LevelRecord> {
-  isBetter(candidate: TRecord, current: TRecord): boolean;
+export interface ILevelRecordOrder<TStats extends LevelRecord> {
+  isBetter(candidate: TStats, current: TStats): boolean;
 }

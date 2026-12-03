@@ -1,6 +1,6 @@
-import { ILevelUnlockPolicy } from '@/domain/levels/level-unlock-policy';
-import { LevelState } from '@/domain/levels/level-state';
-import { PreviousLevelCompletedUnlock } from '@/domain/levels/previous-level-completed-unlock';
+import { ILevelUnlockPolicy } from '@/domain/progress/level-unlock-policy';
+import { LevelState } from '@/domain/progress/level-state';
+import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-completed-unlock';
 
 import { fakeLevel } from '../../../tests/fakes/fake-level';
 import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level-repository';

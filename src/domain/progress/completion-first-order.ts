@@ -1,4 +1,4 @@
-import { IComparable } from '../progress/comparable';
+import { IComparable } from './comparable';
 import { LevelRecord } from './level-record';
 import { ILevelRecordOrder } from './level-record-order';
 import { LevelState } from './level-state';
@@ -8,9 +8,9 @@ import { LevelState } from './level-state';
  * level never goes back; between results with the same state, the variant's stats decide.
  */
 export class CompletionFirstOrder<
-  TRecord extends LevelRecord & IComparable<TRecord>,
-> implements ILevelRecordOrder<TRecord> {
-  isBetter(candidate: TRecord, current: TRecord): boolean {
+  TStats extends LevelRecord & IComparable<TStats>,
+> implements ILevelRecordOrder<TStats> {
+  isBetter(candidate: TStats, current: TStats): boolean {
     if (candidate.state !== current.state) {
       return candidate.state === LevelState.Completed;
     }

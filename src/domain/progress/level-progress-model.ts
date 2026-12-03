@@ -1,4 +1,4 @@
-import { IProgressModel } from '../progress/progress-model';
+import { IProgressModel } from './progress-model';
 import { LevelProgress } from './level-progress';
 import { LevelRecord } from './level-record';
 import { ILevelRecordOrder } from './level-record-order';
@@ -8,17 +8,17 @@ import { ILevelRecordOrder } from './level-record-order';
  * result on it as ranked by the given order. The match's stats are the record: they carry their level
  * number and whether the level was completed.
  */
-export class LevelProgressModel<TRecord extends LevelRecord> implements IProgressModel<
-  LevelProgress<TRecord>,
-  TRecord
+export class LevelProgressModel<TStats extends LevelRecord> implements IProgressModel<
+  LevelProgress<TStats>,
+  TStats
 > {
-  constructor(private readonly order: ILevelRecordOrder<TRecord>) {}
+  constructor(private readonly order: ILevelRecordOrder<TStats>) {}
 
-  empty(): LevelProgress<TRecord> {
+  empty(): LevelProgress<TStats> {
     return { levels: [] };
   }
 
-  record(progress: LevelProgress<TRecord>, stats: TRecord): LevelProgress<TRecord> {
+  record(progress: LevelProgress<TStats>, stats: TStats): LevelProgress<TStats> {
     const current = progress.levels.find(({ number }) => number === stats.number);
     if (current && !this.order.isBetter(stats, current)) {
       return progress;

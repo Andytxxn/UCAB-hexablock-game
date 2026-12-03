@@ -1,6 +1,6 @@
-import { LevelProgress } from '@/domain/levels/level-progress';
-import { LevelRecord } from '@/domain/levels/level-record';
-import { LevelState } from '@/domain/levels/level-state';
+import { LevelProgress } from '@/domain/progress/level-progress';
+import { LevelRecord } from '@/domain/progress/level-record';
+import { LevelState } from '@/domain/progress/level-state';
 import { GameProgress } from '@/domain/progress/game-progress';
 import { IComparable } from '@/domain/progress/comparable';
 import { GameId } from '@/domain/shared/game-id';

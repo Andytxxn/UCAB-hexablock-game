@@ -372,3 +372,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-03 06:47:13 UTC-04:00 · `feature/counter-based-random` · session `3fb68d0d`
 
 > Realiza la fase 3 de la planificacion
+
+## 2026-12-03 07:16:39 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
+
+> Bien, quiero que reagrupes un poco las carpetas entre levels y progress, ya que hay cosas que son de progress y otras que son de levels. Entonces en levels dejas solamente la definición como tal de los niveles y en progress todo lo que tenga que ver con el progreso propiamente dicho. Además, tú utilizas tRecord, pero ese tRecord es básicamente un tstats, o sea, es la misma función, ¿cierto? Entonces utiliza el mismo nombre en el genérico para que sea más legible y más entendible el código.

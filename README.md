@@ -65,7 +65,7 @@ progress model keeps, so no game carries fields that only make sense for another
 
 - `EndlessProgress<TStats>` (Hexa Lines, Hexa Merge): `{ best? }`, the stats of the best match, absent
   until the first one ends.
-- `LevelProgress<TRecord extends LevelRecord>` (Hexa Fit, Hexa Sort, `src/domain/levels/`): `{ levels }`, the
+- `LevelProgress<TStats extends LevelRecord>` (Hexa Fit, Hexa Sort): `{ levels }`, the
   best result on each level played, sorted by level number. `LevelRecord` is `{ number, state }`; a
   level-based variant's stats extend it, so the stats of a match are the record of its level (the backend's
   progress JSON identifies levels by number too).
@@ -80,7 +80,7 @@ variants (team decision, 2026-12-03):
 
 - `HighScoreProgressModel<TStats>` (`src/domain/progress/high-score-progress-model.ts`), for the endless
   variants: keeps the best match; a tie keeps the one that set the record first.
-- `LevelProgressModel<TRecord>` (`src/domain/levels/level-progress-model.ts`), for the level-based variants:
+- `LevelProgressModel<TStats>` (`src/domain/progress/level-progress-model.ts`), for the level-based variants:
   one record per level, replaced only when the new result ranks higher under its `ILevelRecordOrder`
   (Strategy, `isBetter(candidate, current)`). The default order, `CompletionFirstOrder`, ranks a completed
   result above one that did not complete the level, so a completed level never goes back, and lets the stats
@@ -101,7 +101,7 @@ request leaves the local progress untouched. Sync runs when no match is being sa
 after a finished match is stored), because the answer replaces the local progress.
 
 The unlock rule is a Strategy in the domain, `ILevelUnlockPolicy.stateOf(progress, level)`
-(`src/domain/levels/level-unlock-policy.ts`), not a use case. It only takes a `LevelProgress`, so it cannot be
+(`src/domain/progress/level-unlock-policy.ts`), not a use case. It only takes a `LevelProgress`, so it cannot be
 asked of an endless game. The rule in use (team decision, FUN-02) is `PreviousLevelCompletedUnlock`: a played
 level keeps its own state, level 1 is always unlocked, and level n unlocks once level n − 1 is completed.
 `GetLevelsUseCase` receives the policy in its constructor and only asks it, so another rule (by stars, all
@@ -130,7 +130,7 @@ game's moves, stats and progress together without the use case knowing which gam
 | `UndoMoveUseCase`, `RedoMoveUseCase` | none | `{ match }` → nothing | `IUndoable.undo()` / `redo()` |
 | `SaveProgressUseCase` | `<TCell, TMove, TState, TStats, TProgress>`, from its factory | `{ match }` → `TStats` | `match.finalStats()`, `factory.createProgressModel()`, `IProgressRepository<TProgress>` |
 | `SyncProgressUseCase` | `<TProgress>` | `{ gameId }` → nothing | `IProgressRepository`, `IProgressGateway` |
-| `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `levelState` |
+| `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `ILevelUnlockPolicy` |
 | `GetLeaderboardUseCase` | none | `{ gameId, level?, limit }` → entries | `ILeaderboardGateway` |
 | `LoginUseCase`, `RegisterUseCase` | none | credentials → `AuthSession` | `IAuthGateway`, `IAuthSession` |
 
@@ -157,9 +157,9 @@ types and plugs in its rules, scoring and factory.
 | `IPlayable<TMove, TState, TStats>`, `GameEngine<TCell, TMove, TState, TStats>` | `playable.ts`, `game-engine.ts` | Playing a match: `submitMove` plays, `stats` are the stats so far and `finalStats()` the stats as the match ends. `GameEngine` implements it for every variant; state and stats change only through it. Before playing a move it asks the rules whether the match can continue and whether the move is valid. It keeps no undo history and knows no scoring |
 | `IGameRules` | `game-rules.ts` | **Strategy**: whether a move is valid, what it does (`playTurn` returns the new state and its events) and whether the match can continue (`canContinue`). The rules end the match: the move that ends it carries `GameWon` or `GameLost` among its events |
 | `IScoringPolicy<TState, TStats>` | `scoring-policy.ts` | **Strategy**: what a variant measures. `TStats` is its own shape (score, stars, moves, time); the policy creates it (`initialStats`), updates it after each accepted turn with the state before and after and the events (`update`), and closes it (`final`, for example with the elapsed time read from `IClock`). It keeps nothing between calls, so undo restores the stats with the state |
-| `IProgressModel`, `HighScoreProgressModel`, `LevelProgressModel` | `../progress/progress-model.ts`, `../progress/high-score-progress-model.ts`, `../levels/level-progress-model.ts` | **Strategy**: how a finished match becomes progress, a high score or the best result per level (ENG-06). Each factory returns its model from `createProgressModel` |
-| `ILevelRecordOrder`, `CompletionFirstOrder` | `../levels/level-record-order.ts`, `../levels/completion-first-order.ts` | **Strategy**: which of two results on a level is kept. The level model is built with one |
-| `ILevelUnlockPolicy`, `PreviousLevelCompletedUnlock` | `../levels/level-unlock-policy.ts`, `../levels/previous-level-completed-unlock.ts` | **Strategy**: when a level is locked, unlocked or completed. `GetLevelsUseCase` is built with one |
+| `IProgressModel`, `HighScoreProgressModel`, `LevelProgressModel` | `../progress/progress-model.ts`, `../progress/high-score-progress-model.ts`, `../progress/level-progress-model.ts` | **Strategy**: how a finished match becomes progress, a high score or the best result per level (ENG-06). Each factory returns its model from `createProgressModel` |
+| `ILevelRecordOrder`, `CompletionFirstOrder` | `../progress/level-record-order.ts`, `../progress/completion-first-order.ts` | **Strategy**: which of two results on a level is kept. The level model is built with one |
+| `ILevelUnlockPolicy`, `PreviousLevelCompletedUnlock` | `../progress/level-unlock-policy.ts`, `../progress/previous-level-completed-unlock.ts` | **Strategy**: when a level is locked, unlocked or completed. `GetLevelsUseCase` is built with one |
 | `UndoableMatch`, `IMatch`, `IUndoable` | `undoable-match.ts`, `match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
 | `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. An undone move is no longer counted in the stats. Undo and redo work only while the match can continue, not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
@@ -190,9 +190,9 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 - `TStats extends IComparable<TStats>` in `HighScoreProgressModel` (team decision, 2026-12-03): the model
   only needs to ask whether a match beats the best one. The bound names its own type, so a variant's stats
   are compared with stats of the same variant.
-- `TRecord extends LevelRecord` in `LevelProgress`, `LevelProgressModel` and `ILevelRecordOrder` (team
+- `TStats extends LevelRecord` in `LevelProgress`, `LevelProgressModel` and `ILevelRecordOrder` (team
   decision, 2026-12-03): they need each result's level number and state, and nothing else; the rest of the
-  stats is the variant's. `CompletionFirstOrder` adds `& IComparable<TRecord>`, because it is the only one
+  stats is the variant's. `CompletionFirstOrder` adds `& IComparable<TStats>`, because it is the only one
   that ranks by the stats.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
@@ -276,11 +276,12 @@ UCAB-hexablock-game/
 │   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, TurnResult,
 │   │   │                       #   undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
-│   │   ├── levels/             #   LevelDefinition, Difficulty, FitLevel, SortLevel and their builders,
-│   │   │                       #   LevelProgress, LevelRecord, LevelState, LevelProgressModel,
-│   │   │                       #   record orders, unlock policies
-│   │   ├── progress/           #   GameProgress, EndlessProgress, IProgressModel, IComparable,
-│   │   │                       #   HighScoreProgressModel
+│   │   ├── levels/             #   level definitions: LevelDefinition, Difficulty, FitLevel, SortLevel
+│   │   │                       #   and their builders
+│   │   ├── progress/           #   everything a player's progress is: GameProgress, IProgressModel,
+│   │   │                       #   IComparable, EndlessProgress, HighScoreProgressModel, LevelProgress,
+│   │   │                       #   LevelRecord, LevelState, LevelProgressModel, record orders, unlock
+│   │   │                       #   policies
 │   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
 │   │       ├── hexa-lines/     #   domain service and its GameId constant
 │   │       ├── hexa-fit/
