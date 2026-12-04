@@ -342,7 +342,7 @@ Team decisions (2026-12-04):
 | `SortLevel` | `sort-level.ts` | The level: `LevelDefinition` plus `goals` and `colors`. The factory receives it typed through `TLevel` |
 | `SortConfig`, `DEFAULT_SORT_CONFIG` | `sort-config.ts` | What every level shares: radius 2, clear at 10, stack sizes and points. A change there is a new config (ENG-09) |
 | `HEXA_SORT` | `hexa-sort-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
-| `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level |
+| `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level, and rejects a config whose `maxHeight` reaches `clearAt` (a new one-colour stack would already hold a full run, which only a transfer clears) |
 
 ## AOP
 

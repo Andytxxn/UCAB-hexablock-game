@@ -6,6 +6,7 @@ import { LevelState } from '../../progress/level-state';
 import { HexaSortFactory } from './hexa-sort-factory';
 import { HEXA_SORT } from './hexa-sort-id';
 import { PlaceStackMove } from './place-stack-move';
+import { DEFAULT_SORT_CONFIG } from './sort-config';
 import { SortLevel } from './sort-level';
 
 const level = (goals: number, colors: string[]): SortLevel => ({
@@ -31,6 +32,20 @@ describe('HexaSortFactory', () => {
     expect(coords.every((c) => state.board.isEmpty(c))).toBe(true);
     expect(state.offered.tokens).toEqual(['blue', 'blue']);
     expect(state.cursor.seed).toBe(42);
+  });
+
+  it('should_reject_the_config_when_a_new_stack_could_already_hold_a_full_run', () => {
+    // Arrange: a one-colour stack of 10 would be born cleared, and only a transfer clears
+    const config = {
+      ...DEFAULT_SORT_CONFIG,
+      stacks: { ...DEFAULT_SORT_CONFIG.stacks, maxHeight: DEFAULT_SORT_CONFIG.clearAt },
+    };
+
+    // Act
+    const create = () => new HexaSortFactory(new FakeRandom([0]), { next: () => 7 }, config);
+
+    // Assert
+    expect(create).toThrow(RangeError);
   });
 
   it('should_refuse_to_start_when_no_level_is_given', () => {

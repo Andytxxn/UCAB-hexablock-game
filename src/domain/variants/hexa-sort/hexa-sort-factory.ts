@@ -35,6 +35,11 @@ export class HexaSortFactory extends BaseVariantFactory<
     private readonly config: SortConfig = DEFAULT_SORT_CONFIG,
   ) {
     super();
+    // A new stack can be one run of maxHeight tokens; at clearAt it would never clear, since only a
+    // transfer clears.
+    if (config.stacks.maxHeight >= config.clearAt) {
+      throw new RangeError('A new stack must be shorter than the run that clears it');
+    }
   }
 
   protected createRules(level?: SortLevel): SortRules {
