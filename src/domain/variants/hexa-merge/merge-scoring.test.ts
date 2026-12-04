@@ -1,12 +1,7 @@
 import { GameWon } from '../../engine/game-event';
-import { HexBoard } from '../../hex/hex-board';
-import { HexagonShape } from '../../hex/hexagon-shape';
 import { MergeScoring } from './merge-scoring';
-import { MergeState } from './merge-state';
 import { MergeStats } from './merge-stats';
 import { TilesMerged } from './tiles-merged';
-
-const anyState = new MergeState(HexBoard.empty(new HexagonShape(2)), 0, { seed: 1, draw: 0 });
 
 describe('MergeScoring', () => {
   it('should_add_the_value_of_every_merged_tile_when_a_turn_merges', () => {
@@ -14,10 +9,7 @@ describe('MergeScoring', () => {
     const scoring = new MergeScoring();
 
     // Act
-    const stats = scoring.update(new MergeStats(10), anyState, anyState, [
-      new TilesMerged([4, 8]),
-      new GameWon(),
-    ]);
+    const stats = scoring.update(new MergeStats(10), [new TilesMerged([4, 8]), new GameWon()]);
 
     // Assert
     expect(stats.score).toBe(22);

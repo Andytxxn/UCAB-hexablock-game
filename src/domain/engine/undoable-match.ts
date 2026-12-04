@@ -1,9 +1,9 @@
+import { Turn } from './game-rules';
 import { IMatch } from './match';
 import { IPlayable } from './playable';
 import { IMove } from './move';
 import { IRestorable, Snapshot } from './snapshot';
 import { SnapshotHistory } from './snapshot-history';
-import { TurnResult } from './turn-result';
 
 /**
  * Decorator: adds undo and redo to the engine without the engine knowing. Every factory wraps its engine
@@ -36,13 +36,11 @@ export class UndoableMatch<TMove extends IMove, TState, TStats> implements IMatc
     return this.inner.stats;
   }
 
-  submitMove(move: TMove): TurnResult {
+  submitMove(move: TMove): Turn<TState> | undefined {
     const before = this.inner.snapshot();
-    const result = this.inner.submitMove(move);
-    if (result.accepted()) {
-      this.history.record(before, this.inner.snapshot());
-    }
-    return result;
+    const turn = this.inner.submitMove(move);
+    if (turn) this.history.record(before, this.inner.snapshot());
+    return turn;
   }
 
   finalStats(): TStats {

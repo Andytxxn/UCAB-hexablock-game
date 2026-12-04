@@ -6,6 +6,8 @@ import { HexBoard } from '../../hex/hex-board';
 import { HexagonShape } from '../../hex/hexagon-shape';
 import { EndlessProgress } from '../../progress/endless-progress';
 import { HighScoreProgressModel } from '../../progress/high-score-progress-model';
+import { HEXA_MERGE } from './hexa-merge-id';
+import { DEFAULT_MERGE_CONFIG, MergeConfig } from './merge-config';
 import { MergeRules } from './merge-rules';
 import { MergeScoring } from './merge-scoring';
 import { MergeState } from './merge-state';
@@ -14,16 +16,7 @@ import { NumberTile } from './number-tile';
 import { SlideMove } from './slide-move';
 import { TileDrop } from './tile-drop';
 
-// Team decisions 2026-12-03 (README, "Hexa Merge"): reach 2048 to win; a new tile is a 2 three times in four.
-const TARGET = new NumberTile(2048);
-const NEW_TILES = [
-  { piece: new NumberTile(2), weight: 3 },
-  { piece: new NumberTile(4), weight: 1 },
-];
-const RADIUS = 2;
-const STARTING_TILES = 2;
-
-/** Abstract Factory of Hexa Merge: radius-2 board, two starting tiles, one move of undo (MRG-09). */
+/** Abstract Factory of Hexa Merge: the board, tiles and target of its config, one move of undo (MRG-09). */
 export class HexaMergeFactory extends BaseVariantFactory<
   NumberTile,
   SlideMove,
@@ -31,20 +24,25 @@ export class HexaMergeFactory extends BaseVariantFactory<
   MergeStats,
   EndlessProgress<MergeStats>
 > {
-  readonly gameId = 'hexa-merge';
+  readonly gameId = HEXA_MERGE;
   protected readonly undoLimit = 1;
   private readonly drop: TileDrop;
 
   constructor(
     random: IRandom,
     private readonly seeds: ISeedSource,
+    private readonly config: MergeConfig = DEFAULT_MERGE_CONFIG,
   ) {
     super();
-    this.drop = new TileDrop(random, new RandomPieceSource(random, NEW_TILES));
+    const tiles = config.newTiles.map(({ piece, weight }) => ({
+      piece: new NumberTile(piece),
+      weight,
+    }));
+    this.drop = new TileDrop(random, new RandomPieceSource(random, tiles));
   }
 
   protected createRules(): MergeRules {
-    return new MergeRules(this.drop, TARGET);
+    return new MergeRules(this.drop, new NumberTile(this.config.target));
   }
 
   protected createScoring(): MergeScoring {
@@ -52,9 +50,9 @@ export class HexaMergeFactory extends BaseVariantFactory<
   }
 
   protected createInitialState(): MergeState {
-    const board = HexBoard.empty<NumberTile>(new HexagonShape(RADIUS));
+    const board = HexBoard.empty<NumberTile>(new HexagonShape(this.config.radius));
     let cursor = { seed: this.seeds.next(), draw: 0 };
-    for (let i = 0; i < STARTING_TILES; i++) cursor = this.drop.into(board, cursor);
+    for (let i = 0; i < this.config.startingTiles; i++) cursor = this.drop.into(board, cursor);
     return new MergeState(board, 0, cursor);
   }
 

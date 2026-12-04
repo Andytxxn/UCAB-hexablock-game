@@ -4,7 +4,7 @@ import { HexBoard } from '../../hex/hex-board';
 import { HexDirection } from '../../hex/hex-direction';
 import { MergeState } from './merge-state';
 import { NumberTile } from './number-tile';
-import { slideAndMerge } from './slide-and-merge';
+import { LineSlider } from './line-slider';
 import { SlideMove } from './slide-move';
 import { TileDrop } from './tile-drop';
 import { TilesMerged } from './tiles-merged';
@@ -21,17 +21,16 @@ interface Slide {
  * changes the board (MRG-06); a slide that changes nothing is not a move.
  */
 export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState> {
+  private readonly slider = new LineSlider<NumberTile>();
+
   constructor(
     private readonly drop: TileDrop,
     private readonly target: NumberTile,
   ) {}
 
-  isValid(state: MergeState, move: SlideMove): boolean {
-    return this.slide(state.board, move.direction).changed;
-  }
-
-  playTurn(state: MergeState, move: SlideMove): Turn<MergeState> {
-    const { board, merged } = this.slide(state.board, move.direction);
+  playTurn(state: MergeState, move: SlideMove): Turn<MergeState> | undefined {
+    const { board, merged, changed } = this.slide(state.board, move.direction);
+    if (!changed) return undefined;
     const cursor = this.drop.into(board, state.cursor);
     const newState = new MergeState(board, state.turn + 1, cursor);
     const events: GameEvent[] =
@@ -59,9 +58,9 @@ export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState>
     const merged: NumberTile[] = [];
     let changed = false;
     for (const line of board.linesAlong(direction)) {
-      // A line runs in the direction; slideAndMerge pushes towards index 0, so the edge goes first.
+      // A line runs in the direction; the slider pushes towards index 0, so the edge goes first.
       const towardsEdge = [...line].reverse();
-      const result = slideAndMerge(towardsEdge.map((c) => board.get(c)));
+      const result = this.slider.slide(towardsEdge.map((c) => board.get(c)));
       towardsEdge.forEach((c, i) => after.set(c, result.cells[i]));
       merged.push(...result.merged);
       changed ||= result.changed;

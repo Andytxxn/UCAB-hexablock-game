@@ -1,7 +1,7 @@
 import { IUseCase } from '@/application/ports/in/use-case';
 import { IMove } from '@/domain/engine/move';
+import { Turn } from '@/domain/engine/game-rules';
 import { IPlayable } from '@/domain/engine/playable';
-import { TurnResult } from '@/domain/engine/turn-result';
 
 export interface ApplyMoveInput<TMove extends IMove, TState, TStats> {
   /** The match being played; an IMatch from StartGameUseCase fits, since it is playable. */
@@ -15,9 +15,13 @@ export interface ApplyMoveInput<TMove extends IMove, TState, TStats> {
  */
 export class ApplyMoveUseCase<TMove extends IMove, TState, TStats> implements IUseCase<
   ApplyMoveInput<TMove, TState, TStats>,
-  TurnResult
+  Turn<TState> | undefined
 > {
-  async execute({ match, move }: ApplyMoveInput<TMove, TState, TStats>): Promise<TurnResult> {
+  /** The turn played, or `undefined` when the move was rejected. */
+  async execute({
+    match,
+    move,
+  }: ApplyMoveInput<TMove, TState, TStats>): Promise<Turn<TState> | undefined> {
     return match.submitMove(move);
   }
 }

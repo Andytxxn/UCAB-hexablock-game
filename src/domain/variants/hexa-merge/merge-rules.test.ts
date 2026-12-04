@@ -40,7 +40,7 @@ describe('MergeRules', () => {
     const state = stateWith({ '0,0': 8 });
 
     // Act
-    const { newState } = rules().playTurn(state, new SlideMove(HexDirection.East));
+    const { newState } = rules().playTurn(state, new SlideMove(HexDirection.East))!;
 
     // Assert
     expect(valueAt(newState, 2, 0)).toBe(8);
@@ -52,7 +52,7 @@ describe('MergeRules', () => {
     const state = stateWith({ '-1,0': 4, '1,0': 4 });
 
     // Act
-    const { newState, events } = rules().playTurn(state, new SlideMove(HexDirection.West));
+    const { newState, events } = rules().playTurn(state, new SlideMove(HexDirection.West))!;
 
     // Assert
     expect(valueAt(newState, -2, 0)).toBe(8);
@@ -64,7 +64,7 @@ describe('MergeRules', () => {
     const state = stateWith({ '0,0': 8 });
 
     // Act
-    const { newState } = rules().playTurn(state, new SlideMove(HexDirection.East));
+    const { newState } = rules().playTurn(state, new SlideMove(HexDirection.East))!;
 
     // Assert
     expect(tileCount(newState)).toBe(2);
@@ -77,10 +77,10 @@ describe('MergeRules', () => {
     const state = stateWith({ '2,0': 8 });
 
     // Act
-    const valid = rules().isValid(state, new SlideMove(HexDirection.East));
+    const turn = rules().playTurn(state, new SlideMove(HexDirection.East));
 
     // Assert
-    expect(valid).toBe(false);
+    expect(turn).toBeUndefined();
   });
 
   it('should_win_when_a_merge_makes_the_target_tile', () => {
@@ -89,7 +89,7 @@ describe('MergeRules', () => {
     const game = rules(8);
 
     // Act
-    const { newState, events } = game.playTurn(state, new SlideMove(HexDirection.East));
+    const { newState, events } = game.playTurn(state, new SlideMove(HexDirection.East))!;
 
     // Assert
     expect(events).toContainEqual(new GameWon());
@@ -107,7 +107,7 @@ describe('MergeRules', () => {
     const game = rules(2 ** 40);
 
     // Act
-    const { newState, events } = game.playTurn(state, new SlideMove(HexDirection.East));
+    const { newState, events } = game.playTurn(state, new SlideMove(HexDirection.East))!;
 
     // Assert
     expect(events).toContainEqual(new GameLost());
