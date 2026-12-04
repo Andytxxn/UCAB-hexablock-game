@@ -1,17 +1,16 @@
 import { GameEventBus } from './game-event-bus';
-import { IGameRules } from './game-rules';
+import { IGameRules, Turn } from './game-rules';
 import { GameState } from './game-state';
 import { IPlayable } from './playable';
 import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
 import { IRestorable, Snapshot } from './snapshot';
-import { acceptedTurn, rejectedTurn, RejectionReason, TurnResult } from './turn-result';
 
 /**
  * The generic match: the current state and the stats change only through it. It knows no variant and no
  * scoring: whether a move is valid, what it does and when the match ends come from the rules (Strategy);
  * what the match measures (score, stars, moves, time) comes from the scoring policy (Strategy), which gets
- * the state before and after each accepted turn and its events.
+ * the events of each accepted turn.
  *
  * It is also the Memento originator (IRestorable): UndoableMatch, the decorator of the variants with
  * undo, takes and restores its snapshots. The engine itself keeps no history.
@@ -25,7 +24,7 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
   constructor(
     initial: TState,
     private readonly rules: IGameRules<TCell, TMove, TState>,
-    private readonly scoring: IScoringPolicy<TState, TStats>,
+    private readonly scoring: IScoringPolicy<TStats>,
     private readonly bus: GameEventBus,
   ) {
     this.current = initial;
@@ -40,14 +39,14 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     return this.currentStats;
   }
 
-  submitMove(move: TMove): TurnResult {
-    if (!this.rules.canContinue(this.current)) return rejectedTurn(RejectionReason.NotPlaying);
-    if (!this.rules.isValid(this.current, move)) return rejectedTurn(RejectionReason.InvalidMove);
-    const { newState, events } = this.rules.playTurn(this.current, move);
-    this.currentStats = this.scoring.update(this.currentStats, this.current, newState, events);
-    this.current = newState;
-    events.forEach((event) => this.bus.publish(event));
-    return acceptedTurn;
+  submitMove(move: TMove): Turn<TState> | undefined {
+    if (!this.rules.canContinue(this.current)) return undefined;
+    const turn = this.rules.playTurn(this.current, move);
+    if (!turn) return undefined;
+    this.currentStats = this.scoring.update(this.currentStats, turn.events);
+    this.current = turn.newState;
+    turn.events.forEach((event) => this.bus.publish(event));
+    return turn;
   }
 
   finalStats(): TStats {

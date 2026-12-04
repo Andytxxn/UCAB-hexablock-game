@@ -75,13 +75,10 @@ export class PointsAdded extends GameEvent {
   }
 }
 
-/** Plays every move it is given: the engine only hands it the valid ones. */
+/** Plays every valid move it is given and rejects the invalid ones. */
 export class FakeRules implements IGameRules<FakeCell, FakeMove, FakeState> {
-  isValid(_state: FakeState, move: FakeMove): boolean {
-    return move.valid;
-  }
-
-  playTurn(state: FakeState, move: FakeMove): Turn<FakeState> {
+  playTurn(state: FakeState, move: FakeMove): Turn<FakeState> | undefined {
+    if (!move.valid) return undefined;
     const over = move.endings.length > 0;
     return {
       newState: new FakeState(state.total + move.points, over, state.turn + 1),
@@ -102,16 +99,18 @@ export interface FakeStats {
   readonly elapsedMs: number;
 }
 
-/** One point per unit added and one move per turn; the time runs from the first stats to the final ones. */
-export class FakeScoring implements IScoringPolicy<FakeState, FakeStats> {
+/** The points each turn added and one move per turn; the time runs from the first stats to the final ones. */
+export class FakeScoring implements IScoringPolicy<FakeStats> {
   constructor(private readonly clock: IClock = new FakeClock(0)) {}
 
   initialStats(): FakeStats {
     return { points: 0, moves: 0, startedAt: this.clock.now(), elapsedMs: 0 };
   }
 
-  update(stats: FakeStats, before: FakeState, after: FakeState): FakeStats {
-    return { ...stats, points: stats.points + after.total - before.total, moves: stats.moves + 1 };
+  update(stats: FakeStats, events: readonly GameEvent[]): FakeStats {
+    const added = events.filter((e): e is PointsAdded => e instanceof PointsAdded);
+    const points = added.reduce((sum, e) => sum + e.points, stats.points);
+    return { ...stats, points, moves: stats.moves + 1 };
   }
 
   final(stats: FakeStats): FakeStats {
