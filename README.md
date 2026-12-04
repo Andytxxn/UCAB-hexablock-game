@@ -323,8 +323,8 @@ Team decisions (2026-12-04):
   row, drawn with `IRandom` from the seed and draw count in the state.
 - **Transfer**: only the top run counts. Two adjacent stacks with the same top colour pass the top run to
   the one whose top run is longer; on a tie it goes to the neighbour of the stack being looked at. Both are
-  looked at again, in cascade, until nothing moves. A stack whose top run reaches 10 is removed whole (SRT-04
-  says the stack is removed), and its tokens all count as cleared.
+  looked at again, in cascade, until nothing moves. When a top run reaches 10, only that run is removed: the
+  tokens below stay, and the colour they uncover cascades too.
 - **Score**: 1 point per token transferred and 10 per token cleared (a stack of 10 is worth 100). The record
   of a level is the completed result first, then the higher score.
 - **Level**: a `SortLevel` gives the goals to win and the colours; how many and how they grow from level to
@@ -334,10 +334,10 @@ Team decisions (2026-12-04):
 |---|---|---|
 | `ColorStack` | `color-stack.ts` | The cell: tokens bottom to top, immutable. Knows its `top`, its `topRun` and moves its top run onto another stack |
 | `RandomStackSource` | `random-stack-source.ts` | **Strategy** (`IPieceSource`): draws a new stack of the level's colours as described above |
-| `TransferCascade` | `transfer-cascade.ts` | The resolution rule: runs the transfers from the cell just played and removes full stacks. It ends because every transfer joins two runs into one |
+| `TransferCascade` | `transfer-cascade.ts` | The resolution rule: runs the transfers from the cell just played and clears every top run of 10, leaving the tokens below in play. It ends because every transfer joins two runs into one and every clear removes one |
 | `PlaceStackMove`, `SortState` | `place-stack-move.ts`, `sort-state.ts` | The move (an empty cell) and the state: board, offered stack, cursor of the next one and goals met |
 | `SortRules` | `sort-rules.ts` | **Strategy** (`IGameRules`): places, runs the cascade, draws the next stack; `GameWon` at the level's goals, `GameLost` when the board is full |
-| `TokensTransferred`, `StackCleared` | `tokens-transferred.ts`, `stack-cleared.ts` | Domain events: the tokens a move's cascade moved and each stack it removed (one goal each) |
+| `TokensTransferred`, `StackCleared` | `tokens-transferred.ts`, `stack-cleared.ts` | Domain events: the tokens a move's cascade moved and each run it cleared (one goal each) |
 | `SortScoring`, `SortStats` | `sort-scoring.ts`, `sort-stats.ts` | **Strategy** (`IScoringPolicy`): the score above from the events; winning marks the level `Completed`. `SortStats` is the level's record (`LevelRecord`) and ranks itself (`IComparable`), so `LevelProgressModel` keeps the best |
 | `SortLevel` | `sort-level.ts` | The level: `LevelDefinition` plus `goals` and `colors`. The factory receives it typed through `TLevel` |
 | `SortConfig`, `DEFAULT_SORT_CONFIG` | `sort-config.ts` | What every level shares: radius 2, clear at 10, stack sizes and points. A change there is a new config (ENG-09) |

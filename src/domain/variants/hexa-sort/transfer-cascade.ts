@@ -2,7 +2,7 @@ import { HexBoard } from '../../hex/hex-board';
 import { HexCoord } from '../../hex/hex-coord';
 import { ColorStack } from './color-stack';
 
-/** What a cascade did: the tokens it moved and the size of each stack it removed. */
+/** What a cascade did: the tokens it moved and the size of each run it cleared. */
 export interface CascadeResult {
   readonly transferred: number;
   readonly cleared: readonly number[];
@@ -12,8 +12,9 @@ export interface CascadeResult {
  * The resolution rule of Hexa Sort (SRT-03, SRT-04). Starting at the cell just played, two adjacent stacks
  * with the same top colour pass the top run to the one whose top run of that colour is longer; on a tie it
  * goes to the neighbour (team decision 2026-12-04). Both stacks are looked at again, in cascade, until no
- * transfer is left. A stack whose top run reaches `clearAt` is removed whole. It ends because each transfer
- * joins two runs into one, so the board has one run fewer every time.
+ * transfer is left. When a top run reaches `clearAt` only that run is removed; the tokens below stay and the
+ * colour they uncover cascades too. It ends because each transfer joins two runs into one and each clear removes
+ * one, so the board has one run fewer every time.
  */
 export class TransferCascade {
   constructor(private readonly clearAt: number) {}
@@ -30,12 +31,13 @@ export class TransferCascade {
       const { from, to, moved } = board.get(pair.from)!.transferTopRunTo(board.get(pair.to)!);
       transferred += moved;
       board.set(pair.from, from.isEmpty ? undefined : from);
-      if (to.topRun >= this.clearAt) {
-        cleared.push(to.size);
-        board.set(pair.to, undefined);
-      } else {
-        board.set(pair.to, to);
+      let receiver = to;
+      if (receiver.topRun >= this.clearAt) {
+        cleared.push(receiver.topRun);
+        receiver = receiver.withoutTopRun();
       }
+      board.set(pair.to, receiver.isEmpty ? undefined : receiver);
+      // Both stacks changed: a new top, or one uncovered by a clear, may match a neighbour.
       pending.unshift(pair.from, pair.to);
     }
     return { transferred, cleared };

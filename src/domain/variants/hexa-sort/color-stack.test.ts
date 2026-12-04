@@ -27,6 +27,17 @@ describe('ColorStack', () => {
     expect(result.moved).toBe(2);
   });
 
+  it('should_keep_the_tokens_below_when_its_top_run_is_removed', () => {
+    // Arrange
+    const stack = ColorStack.of(['green', 'red', 'red']);
+
+    // Act
+    const rest = stack.withoutTopRun();
+
+    // Assert
+    expect(rest.tokens).toEqual(['green']);
+  });
+
   it('should_be_empty_when_its_only_run_was_transferred', () => {
     // Arrange
     const from = ColorStack.of(['red', 'red']);

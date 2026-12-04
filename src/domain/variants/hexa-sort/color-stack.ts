@@ -43,12 +43,17 @@ export class ColorStack {
     return !this.isEmpty && this.top === other.top;
   }
 
+  /** This stack once its top run is gone (SRT-04 clears it). */
+  withoutTopRun(): ColorStack {
+    return new ColorStack(this.tokens.slice(0, this.tokens.length - this.topRun));
+  }
+
   /** Moves this stack's top run onto `to`. */
   transferTopRunTo(to: ColorStack): StackTransfer {
     const moved = this.topRun;
     const run = this.tokens.slice(this.tokens.length - moved);
     return {
-      from: new ColorStack(this.tokens.slice(0, this.tokens.length - moved)),
+      from: this.withoutTopRun(),
       to: new ColorStack([...to.tokens, ...run]),
       moved,
     };

@@ -83,11 +83,28 @@ describe('TransferCascade', () => {
     expect(result.transferred).toBe(2);
   });
 
-  it('should_remove_a_stack_when_it_reaches_ten_tokens_of_one_colour', () => {
+  it('should_remove_only_the_top_run_when_it_reaches_ten_tokens_of_one_colour', () => {
     // Arrange
     const board = boardWith([
       [centre, ['red', 'red']],
+      [east, ['green', 'blue', ...Array<string>(8).fill('red')]],
+    ]);
+
+    // Act
+    const result = cascade().resolve(board, centre);
+
+    // Assert
+    expect(tokensAt(board, east)).toEqual(['green', 'blue']);
+    expect(result.cleared).toEqual([10]);
+  });
+
+  it('should_go_on_in_cascade_when_a_cleared_run_uncovers_a_matching_colour', () => {
+    // Arrange: under the reds of the east stack lies a blue, next to two blues further east
+    const farEast = HexCoord.of(2, 0);
+    const board = boardWith([
+      [centre, ['red', 'red']],
       [east, ['blue', ...Array<string>(8).fill('red')]],
+      [farEast, ['blue', 'blue']],
     ]);
 
     // Act
@@ -95,7 +112,8 @@ describe('TransferCascade', () => {
 
     // Assert
     expect(board.isEmpty(east)).toBe(true);
-    expect(result.cleared).toEqual([11]);
+    expect(tokensAt(board, farEast)).toEqual(['blue', 'blue', 'blue']);
+    expect(result).toEqual({ transferred: 3, cleared: [10] });
   });
 
   it('should_change_nothing_when_no_neighbour_shares_the_top_colour', () => {
