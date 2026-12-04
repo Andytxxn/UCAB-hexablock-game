@@ -222,3 +222,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - qué prueba cada test, en una línea;
 > - si algo choca con el README, el SPEC o la configuración actual.
 > </pasted_content id="9afa">
+
+## 2026-12-04 16:48:13 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: cómo una sola pantalla sirve para los cuatro juegos sin if por variante, por qué IVariantModule no es genérico y GameViewModel sí, cómo el ángulo del deslizamiento se convierte en una de las 6 direcciones, cómo se sabe que la partida terminó, qué hace el VariantRegistry, qué habría que agregar para una quinta variante y qué prueba cada test.
+
+## 2026-12-04 16:50:18 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
+
+> /open-pr
