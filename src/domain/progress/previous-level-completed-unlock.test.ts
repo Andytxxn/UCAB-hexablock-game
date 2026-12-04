@@ -1,26 +1,25 @@
 import {
   FixtureStats,
+  levelProgress,
   levelRecord as level,
   noLevels,
 } from '../../../tests/fakes/progress-fixtures';
-import { LevelRecord } from './level-record';
 import { LevelState } from './level-state';
-import { LevelProgress } from './level-progress';
-import { levelState } from './level-rules';
+import { PreviousLevelCompletedUnlock } from './previous-level-completed-unlock';
 
 const completed = LevelState.Completed;
 
-const progress = (...levels: LevelRecord<FixtureStats>[]): LevelProgress<FixtureStats> => ({
-  levels,
-});
+const FIT = 'hexa-fit';
 
-describe('levelState', () => {
+const progress = (...levels: FixtureStats[]) => levelProgress(FIT, ...levels);
+
+describe('PreviousLevelCompletedUnlock', () => {
   it('should_unlock_first_level_when_player_has_no_progress', () => {
     // Arrange
-    const empty = noLevels;
+    const empty = noLevels(FIT);
 
     // Act
-    const state = levelState(empty, 1);
+    const state = new PreviousLevelCompletedUnlock().stateOf(empty, 1);
 
     // Assert
     expect(state).toBe(LevelState.Unlocked);
@@ -31,7 +30,7 @@ describe('levelState', () => {
     const played = progress(level(1, 2, 300, completed));
 
     // Act
-    const state = levelState(played, 2);
+    const state = new PreviousLevelCompletedUnlock().stateOf(played, 2);
 
     // Assert
     expect(state).toBe(LevelState.Unlocked);
@@ -42,7 +41,7 @@ describe('levelState', () => {
     const played = progress(level(1, 0, 50));
 
     // Act
-    const state = levelState(played, 2);
+    const state = new PreviousLevelCompletedUnlock().stateOf(played, 2);
 
     // Assert
     expect(state).toBe(LevelState.Locked);
@@ -53,7 +52,7 @@ describe('levelState', () => {
     const played = progress(level(1, 3, 900, completed));
 
     // Act
-    const state = levelState(played, 1);
+    const state = new PreviousLevelCompletedUnlock().stateOf(played, 1);
 
     // Assert
     expect(state).toBe(LevelState.Completed);

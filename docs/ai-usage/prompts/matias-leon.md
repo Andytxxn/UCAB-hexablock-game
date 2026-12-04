@@ -352,3 +352,35 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-01 21:27:34 UTC-04:00 · `feature/hex-geometry` · session `cb2a84ce`
 
 > Alright. Comité los cambios. Abre PR y yo mergeo.
+
+## 2026-12-02 19:10:36 UTC-04:00 · `feature/hex-geometry` · session `bd881c2d`
+
+> Muy bien, vamos a continuar con el plan de implementación de la capa de dominio. Continúa con la siguiente actividad que quedó pendiente.
+
+## 2026-12-02 19:31:00 UTC-04:00 · `feature/counter-based-random` · session `bd881c2d`
+
+> sigue y culmina la fase 2
+
+## 2026-12-02 20:21:58 UTC-04:00 · `feature/counter-based-random` · session `bd881c2d`
+
+> mueve lo de la 2.4 a la variante de hexamerge, otra cosa, no es mejor que drawcursor sea un bounded generic que implemente Drawable o algo asi busca el mejor nombre, el cual tenga solo draw y las variantes con aleatoriedad si toman su generico con seed? para evitar que por ejemplo hexfit tome una seed que nunca va a usar.
+
+## 2026-12-02 20:29:27 UTC-04:00 · `feature/counter-based-random` · session `bd881c2d`
+
+> abre el pr
+
+## 2026-12-03 06:47:13 UTC-04:00 · `feature/counter-based-random` · session `3fb68d0d`
+
+> Realiza la fase 3 de la planificacion
+
+## 2026-12-03 07:16:39 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
+
+> Bien, quiero que reagrupes un poco las carpetas entre levels y progress, ya que hay cosas que son de progress y otras que son de levels. Entonces en levels dejas solamente la definición como tal de los niveles y en progress todo lo que tenga que ver con el progreso propiamente dicho. Además, tú utilizas tRecord, pero ese tRecord es básicamente un tstats, o sea, es la misma función, ¿cierto? Entonces utiliza el mismo nombre en el genérico para que sea más legible y más entendible el código.
+
+## 2026-12-03 07:27:04 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
+
+> Una consulta. No podemos hacer que el level record order, o sea, prescindir de él, que en lugar que sea una clase aparte, el tema de la comparación en niveles sea parecida al comparable, con is better than, con un bounded generic. Y otra cosa, haz que el game progress no sea como que un tipo que encapsula al p-progress, sino más bien que game progress sea otro bounded generic que agregue el game ID a t-progress.
+
+## 2026-12-03 07:33:35 UTC-04:00 · `feature/progress-models` · session `3fb68d0d`
+
+> quiero que hagas algo. Quiero que traigas los cambios del PR22. O sea, quiero que fusiones ambos PR y dejes uno solo que tenga todos los cambios de la fase 2 (PR22) y todos los cambios de este PR. Y que quede uno solo con todo lo nuevo. Que alguien más del repositorio lo pueda probar.

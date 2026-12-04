@@ -51,6 +51,11 @@ main, app ────┘
   repositories, the level source, the API client and the clock. `infrastructure/` implements them.
 - The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/engine/`.
   `infrastructure/system/` implements it and `main/` injects it into the variant factories.
+- `IRandom` is pure (team decision, 2026-12-02): `at(seed, draw)` returns the same value in [0, 1) for the
+  same seed and draw. A variant that draws at random keeps its seed and its draw count in its state, so undo and a
+  restored state rewind the draws too: undoing a Hexa Merge move and repeating it spawns the same tile, so
+  undo cannot be used to re-roll. `CounterBasedRandom` hashes (seed, draw) with a SplitMix-style step and the
+  MurmurHash3 finalizer; tests use any fixed seed (MRG-08, TST-04).
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
 `ILeaderboardGateway`, `IAuthGateway`, `IAuthSession` and `ILogger`. Every I/O operation returns a `Promise`;
@@ -59,24 +64,41 @@ scoring policies measure a match's time with it; the logging aspect uses the sam
 
 ### Progress and sync
 
-The domain holds a player's progress as plain data, typed by the kind of game. `GameProgress<TProgress>`
-(`src/domain/progress/game-progress.ts`) is `{ gameId, progress }`, where `TProgress` is the shape the game's
-progress model keeps, so no game carries fields that only make sense for another:
+The domain holds a player's progress typed by the kind of game. `GameProgress`
+(`src/domain/progress/game-progress.ts`) is `{ gameId }`, what every progress has; each game's progress shape
+extends it with what its progress model keeps, so no game carries fields that only make sense for another
+(team decision, 2026-12-03):
 
-- `EndlessProgress<TStats>` (Hexa Lines, Hexa Merge): `{ best? }`, the stats of the best match, absent
-  until the first one ends.
-- `LevelProgress<TStats>` (Hexa Fit, Hexa Sort, `src/domain/levels/`): `{ levels }`, where each
-  `LevelRecord<TStats>` is the best result on one level: `{ number, state, best }`, identified by its level
-  number (the backend's progress JSON identifies levels the same way).
+- `EndlessProgress<TStats>` (Hexa Lines, Hexa Merge): `{ gameId, best? }`, the stats of the best match,
+  absent until the first one ends.
+- `LevelProgress<TStats extends LevelRecord>` (Hexa Fit, Hexa Sort): `{ gameId, levels }`, the
+  best result on each level played, sorted by level number. `LevelRecord` is `{ number, state }`; a
+  level-based variant's stats extend it, so the stats of a match are the record of its level (the backend's
+  progress JSON identifies levels by number too).
 
-Both keep the variant's own `TStats` (the same type its `IScoringPolicy` produces), so stars, score, moves or
-time are whatever that variant measures; which result counts as best is its progress model's decision.
+Both keep the variant's own stats (the same type its `IScoringPolicy` produces), so stars, score, moves or
+time are whatever that variant measures. The stats implement `IComparable<TStats>`
+(`src/domain/progress/comparable.ts`, `isBetterThan`), so each variant says what a better match is.
 
 `IProgressModel<TProgress, TStats>` (Strategy) turns the final stats of a match into new progress
-(`record`) and gives the empty progress of a player who has never played (`empty`). The repositories and the
-gateway are typed by `TProgress` too; the adapters translate each shape to the backend's single progress JSON. `LevelState` is a string enum (locked · unlocked ·
-completed). A record's type only allows `Unlocked` or `Completed`, because a level with a record has been
-played.
+(`record`) and gives the empty progress in a game of a player who has never played it (`empty(gameId)`).
+Two models cover the four
+variants (team decision, 2026-12-03):
+
+- `HighScoreProgressModel<TStats>` (`src/domain/progress/high-score-progress-model.ts`), for the endless
+  variants: keeps the best match; a tie keeps the one that set the record first.
+- `LevelProgressModel<TStats>` (`src/domain/progress/level-progress-model.ts`), for the level-based variants:
+  one record per level, replaced only when the new result `isBetterThan` the kept one. Like the high score,
+  the ranking lives in the variant's stats, so another ranking is a change to that variant's stats class,
+  never to the model (OCP). The team's rule is that a completed result beats one that did not complete the
+  level; each level-based variant's `isBetterThan` must apply it, or a completed level would go back to
+  unlocked and relock the levels after it.
+
+The repositories and the gateway are typed by `TProgress extends GameProgress` and read the game id from
+the progress itself; the adapters translate each shape to the
+backend's single progress JSON and rebuild the stats objects, since a stored JSON has no `isBetterThan`.
+`LevelState` is a string enum (locked · unlocked · completed). A record's type only allows `Unlocked` or
+`Completed`, because a level with a record has been played.
 
 **Sync: the backend merges.** The device keeps its progress locally (`IProgressRepository`, SQLite), so the
 game works without network. `SyncProgressUseCase` sends that progress to the backend (`IProgressGateway`,
@@ -86,9 +108,12 @@ the local progress. The rule is written once, in the backend, so the two sides c
 request leaves the local progress untouched. Sync runs when no match is being saved (when the app starts,
 after a finished match is stored), because the answer replaces the local progress.
 
-The unlock rule is `levelState(progress, level)` (`src/domain/levels/level-rules.ts`), in the domain, not in a use case. It only takes a `LevelProgress`, so it cannot be asked of an endless game: a played level keeps
-its own state, level 1 is always unlocked, and level n unlocks once level n − 1 is completed.
-`GetLevelsUseCase` only asks for it.
+The unlock rule is a Strategy in the domain, `ILevelUnlockPolicy.stateOf(progress, level)`
+(`src/domain/progress/level-unlock-policy.ts`), not a use case. It only takes a `LevelProgress`, so it cannot be
+asked of an endless game. The rule in use (team decision, FUN-02) is `PreviousLevelCompletedUnlock`: a played
+level keeps its own state, level 1 is always unlocked, and level n unlocks once level n − 1 is completed.
+`GetLevelsUseCase` receives the policy in its constructor and only asks it, so another rule (by stars, all
+open) is a new class.
 
 `GameId` (`src/domain/shared/game-id.ts`) is a `string`. Which ids exist (`hexa-lines`, `hexa-fit`,
 `hexa-sort`, `hexa-merge`) is decided by the variant modules registered in `main/`, so a fifth variant needs
@@ -113,7 +138,7 @@ game's moves, stats and progress together without the use case knowing which gam
 | `UndoMoveUseCase`, `RedoMoveUseCase` | none | `{ match }` → nothing | `IUndoable.undo()` / `redo()` |
 | `SaveProgressUseCase` | `<TCell, TMove, TState, TStats, TProgress>`, from its factory | `{ match }` → `TStats` | `match.finalStats()`, `factory.createProgressModel()`, `IProgressRepository<TProgress>` |
 | `SyncProgressUseCase` | `<TProgress>` | `{ gameId }` → nothing | `IProgressRepository`, `IProgressGateway` |
-| `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `levelState` |
+| `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `ILevelUnlockPolicy` |
 | `GetLeaderboardUseCase` | none | `{ gameId, level?, limit }` → entries | `ILeaderboardGateway` |
 | `LoginUseCase`, `RegisterUseCase` | none | credentials → `AuthSession` | `IAuthGateway`, `IAuthSession` |
 
@@ -140,21 +165,28 @@ types and plugs in its rules, scoring and factory.
 | `IPlayable<TMove, TState, TStats>`, `GameEngine<TCell, TMove, TState, TStats>` | `playable.ts`, `game-engine.ts` | Playing a match: `submitMove` plays, `stats` are the stats so far and `finalStats()` the stats as the match ends. `GameEngine` implements it for every variant; state and stats change only through it. Before playing a move it asks the rules whether the match can continue and whether the move is valid. It keeps no undo history and knows no scoring |
 | `IGameRules` | `game-rules.ts` | **Strategy**: whether a move is valid, what it does (`playTurn` returns the new state and its events) and whether the match can continue (`canContinue`). The rules end the match: the move that ends it carries `GameWon` or `GameLost` among its events |
 | `IScoringPolicy<TState, TStats>` | `scoring-policy.ts` | **Strategy**: what a variant measures. `TStats` is its own shape (score, stars, moves, time); the policy creates it (`initialStats`), updates it after each accepted turn with the state before and after and the events (`update`), and closes it (`final`, for example with the elapsed time read from `IClock`). It keeps nothing between calls, so undo restores the stats with the state |
+| `IProgressModel`, `HighScoreProgressModel`, `LevelProgressModel` | `../progress/progress-model.ts`, `../progress/high-score-progress-model.ts`, `../progress/level-progress-model.ts` | **Strategy**: how a finished match becomes progress, a high score or the best result per level (ENG-06). Each factory returns its model from `createProgressModel` |
+| `ILevelUnlockPolicy`, `PreviousLevelCompletedUnlock` | `../progress/level-unlock-policy.ts`, `../progress/previous-level-completed-unlock.ts` | **Strategy**: when a level is locked, unlocked or completed. `GetLevelsUseCase` is built with one |
 | `UndoableMatch`, `IMatch`, `IUndoable` | `undoable-match.ts`, `match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
 | `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. An undone move is no longer counted in the stats. Undo and redo work only while the match can continue, not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
-| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets its seeded generator through its factory's constructor, so `createMatch` takes no seed |
+| `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
+| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is chosen by the rules with `IRandom`, not by a source |
+| `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/fakes/fake-random.ts`, which returns fixed values by draw |
 
 A move returns a `TurnResult`: `accepted()`, or `rejectedFor(reason)` with `RejectionReason.NotPlaying` (the
 match is over) or `RejectionReason.InvalidMove` (nothing changed). What an accepted move produced is read from
 the match (`state`, `stats`) and its events; nothing checks a result's type with `instanceof`.
 
-**Plain data.** The domain does not use DDD tactical patterns (value objects, entities, aggregates). Numbers
-and strings are primitives (`turn`, and the undo limit, where `0` means none and `Infinity` unlimited); closed
-sets are string enums (`RejectionReason`, `LevelState`, `Difficulty`); a variant's stats and progress are
-interfaces it defines. Classes remain only where there is behaviour: the engine, the decorator, `HexBoard`,
-`HexCoord`, `HexDirection` and the board shapes. The domain trusts its types:
+**Data and behaviour.** The domain does not use DDD tactical patterns (aggregates, repositories of entities).
+Numbers and strings are primitives (`turn`, and the undo limit, where `0` means none and `Infinity`
+unlimited); closed sets are string enums (`RejectionReason`, `LevelState`, `Difficulty`). Classes hold
+behaviour: the engine, the decorator, `HexBoard`, `HexCoord`, `HexDirection`, the board shapes, `Piece`, the
+piece sources, the progress models and the unlock policies. A variant's stats are a class of its own that
+ranks itself (`IComparable`), so the behaviour lives with the data it reads (team decision, 2026-12-03); the
+progress shapes (`GameProgress`, `EndlessProgress`, `LevelProgress`) stay interfaces. The domain trusts its
+types:
 untrusted data (storage, the API, level files) is validated where it enters, in the adapters, with zod.
 
 **Bounded generics.**
@@ -162,12 +194,35 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 - `TMove extends IMove`: the engine only accepts moves.
 - `TState extends GameState<TCell>`: every state has a board and a turn count, and the rules can `copy()` it.
 - `TState` is unbounded in `IMatch`, `UndoableMatch` and `Snapshot`: they only hold states, never use them.
-- `TStats` and `TProgress` are unbounded: the engine, the decorator and the use cases only hold and pass
-  them; only the variant's scoring policy and progress model read them. They are generic, rather than one
-  type with optional fields or a union, so an endless game has no stars and a level-based game no high
-  score, and nothing has to check which kind of game it is.
+- `TStats` is unbounded in the engine, the decorator and the use cases: they only hold and pass it; only
+  the variant's scoring policy and progress model read it. Stats and progress are generic, rather than one
+  type with optional fields or a union, so an endless game has no stars and a level-based game no
+  high score, and nothing has to check which kind of game it is.
+- `TStats extends IComparable<TStats>` in `HighScoreProgressModel` (team decision, 2026-12-03): the model
+  only needs to ask whether a match beats the best one. The bound names its own type, so a variant's stats
+  are compared with stats of the same variant.
+- `TStats extends LevelRecord` in `LevelProgress` and `TStats extends LevelRecord & IComparable<TStats>` in
+  `LevelProgressModel` (team decision, 2026-12-03): they need each result's level number and state, and the
+  model also asks whether one result beats another; the rest of the stats is the variant's.
+- `TProgress extends GameProgress` in `IProgressModel`, the variant factories, the progress repository and
+  gateway and the use cases that save or sync progress (team decision, 2026-12-03): they only need the game
+  id the progress belongs to; the rest of the shape is the game's.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
+- `TCursor extends DrawCursor` in `IPieceSource` and `FixedPieceSource`, `TCursor extends SeededDrawCursor` in
+  `RandomPieceSource` (team decision, 2026-12-02): a source only advances the draw count and must hand back
+  a cursor of the kind it received, so the variant's state keeps its own cursor type. A variant without
+  randomness (Hexa Fit) never carries a seed it would not use; a random source cannot be given a cursor
+  without one.
+- `T extends IMergeable<T>` in `slideAndMerge` (ENG-07, team decision 2026-12-02), both in
+  `src/domain/variants/hexa-merge/` because only Hexa Merge slides today. `slideAndMerge` slides one line
+  towards its start and merges colliding cells, each at most once per slide (`2 2 2 2 → 4 4`,
+  `2 2 2 → 4 2`); it returns the new line, the cells the merges produced (the score, MRG-07) and whether
+  anything changed (a slide that changes nothing is not a move, MRG-06). It needs only to ask two cells
+  whether they merge and what they become, so it runs on any cell with that capability. The bound names its own type (`IMergeable<T>`) so `mergeWith` returns a `T` that can merge
+  again on a later slide. Hexa Merge's cell will therefore be a `NumberTile` class holding its value rather
+  than a bare `number`, which cannot implement an interface. The test proves the genericity with a fake cell.
+- `TPiece` is unbounded in the piece sources: they only hand pieces out, never use them.
 
 **A match changes in one place.** The application starts a match with `factory.createMatch(bus, level?)`, which returns the `IMatch` to play and undo with. It is always the decorator, so no move can skip the undo history, and the application never asks which variant it plays. The match screen shows the undo and redo buttons only while `canUndo()` or `canRedo()` is true, so they never appear in Hexa Lines and Hexa Sort, nor in Hexa Fit before the first move. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
 
@@ -194,6 +249,7 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | `HexCoord` | `hex-coord.ts` | A cell: `neighbor(direction)`, `neighbors()`, `distanceTo`, and `rotate60(steps)` around the origin, counterclockwise for positive steps (FIT-03) |
 | `HexDirection` | `hex-direction.ts` | The 6 directions (`ALL`, counterclockwise from East) and one per axis (`AXES`). Names assume pointy-top cells; the domain only uses the steps. A slide in Hexa Merge is one of them |
 | `IBoardShape`, `HexagonShape`, `FigureShape` | `board-shape.ts`, `hexagon-shape.ts`, `figure-shape.ts` | **Strategy**: which cells a board has. A hexagon of a radius (Hexa Lines 4, Hexa Sort and Hexa Merge 2) or a level's figure (Hexa Fit). A new board size is a new radius, not a change to the board (ENG-09) |
+| `Piece` | `piece.ts` | A polyhex: its cells relative to an anchor, immutable and kept in a canonical form, so `equals` compares shapes wherever they were drawn. `rotate60(steps)` turns it (FIT-03) and `placedAt(origin)` gives the board cells it covers. What a piece carries besides its shape (a Hexa Lines colour, a Hexa Fit id) belongs to the variant |
 | `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | **Iterator**: walks the board without exposing its storage. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
 
 ## AOP
@@ -248,9 +304,12 @@ UCAB-hexablock-game/
 │   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, TurnResult,
 │   │   │                       #   undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, IGameVariantFactory (Abstract Factory)
-│   │   ├── levels/             #   LevelDefinition, Difficulty, FitLevel, SortLevel and their builders,
-│   │   │                       #   LevelProgress, LevelRecord, LevelState, unlock rule
-│   │   ├── progress/           #   GameProgress, EndlessProgress, IProgressModel
+│   │   ├── levels/             #   level definitions: LevelDefinition, Difficulty, FitLevel, SortLevel
+│   │   │                       #   and their builders
+│   │   ├── progress/           #   everything a player's progress is: GameProgress, IProgressModel,
+│   │   │                       #   IComparable, EndlessProgress, HighScoreProgressModel, LevelProgress,
+│   │   │                       #   LevelRecord, LevelState, LevelProgressModel, unlock
+│   │   │                       #   policies
 │   │   └── variants/           #   one folder per variant: cells, move, state, rules, scoring, factory,
 │   │       ├── hexa-lines/     #   domain service and its GameId constant
 │   │       ├── hexa-fit/

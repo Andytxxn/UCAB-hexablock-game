@@ -1,3 +1,4 @@
+import { GameProgress } from '@/domain/progress/game-progress';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { GameState } from '@/domain/engine/game-state';
@@ -20,7 +21,7 @@ export class StartGameUseCase<
   TMove extends IMove,
   TState extends GameState<TCell>,
   TStats,
-  TProgress,
+  TProgress extends GameProgress,
 > implements IUseCase<StartGameInput, IMatch<TMove, TState, TStats>> {
   constructor(
     private readonly factory: IGameVariantFactory<TCell, TMove, TState, TStats, TProgress>,

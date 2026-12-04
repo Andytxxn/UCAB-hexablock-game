@@ -1,3 +1,4 @@
+import { GameProgress } from '@/domain/progress/game-progress';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { IProgressGateway } from '@/application/ports/out/progress-gateway';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
@@ -12,7 +13,10 @@ export interface SyncProgressInput {
  * backend merges it with its own (the conflict rule lives only there) and returns the result, which
  * replaces the local one. A failed request leaves the local progress untouched.
  */
-export class SyncProgressUseCase<TProgress> implements IUseCase<SyncProgressInput, void> {
+export class SyncProgressUseCase<TProgress extends GameProgress> implements IUseCase<
+  SyncProgressInput,
+  void
+> {
   constructor(
     private readonly local: IProgressRepository<TProgress>,
     private readonly backend: IProgressGateway<TProgress>,

@@ -1,5 +1,6 @@
 import { LevelDefinition } from '../levels/level-definition';
 import { GameId } from '../shared/game-id';
+import { GameProgress } from '../progress/game-progress';
 import { IProgressModel } from '../progress/progress-model';
 import { GameEngine } from './game-engine';
 import { GameEventBus } from './game-event-bus';
@@ -13,15 +14,15 @@ import { UndoableMatch } from './undoable-match';
 /**
  * Abstract Factory: one per variant. Its public face is all the application needs, and `createMatch` is
  * the only way to start a match. `level` is absent in the endless variants. Randomness is not part of it:
- * a variant that draws at random (Hexa Lines, Hexa Merge) receives its seeded generator in its concrete
- * factory's constructor (MRG-08), so the variants without randomness carry no seed.
+ * a variant that draws at random (Hexa Lines, Hexa Merge) receives `IRandom` in its concrete factory's
+ * constructor and keeps the seed and draw count in its state (MRG-08), so the others carry no seed.
  */
 export interface IGameVariantFactory<
   TCell,
   TMove extends IMove,
   TState extends GameState<TCell>,
   TStats,
-  TProgress,
+  TProgress extends GameProgress,
 > {
   readonly gameId: GameId;
   createMatch(bus: GameEventBus, level?: LevelDefinition): IMatch<TMove, TState, TStats>;
@@ -37,7 +38,7 @@ export abstract class BaseVariantFactory<
   TMove extends IMove,
   TState extends GameState<TCell>,
   TStats,
-  TProgress,
+  TProgress extends GameProgress,
 > implements IGameVariantFactory<TCell, TMove, TState, TStats, TProgress> {
   abstract readonly gameId: GameId;
   /** Moves the player can undo: 0 none, n bounded, Infinity unlimited. */
