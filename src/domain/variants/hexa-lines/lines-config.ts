@@ -15,17 +15,20 @@ export interface LinesConfig {
   readonly traySize: number;
   /** Points per line cleared, before the combo and streak multipliers (LIN-08). */
   readonly lineBonus: number;
+  /** Multiplies the streak in the line bonus: 1 leaves it as it is, 2 doubles it (LIN-08). */
+  readonly streakMultiplier: number;
   readonly shapes: readonly LinesShape[];
 }
 
 /**
  * Team decisions 2026-12-04 (README, "Hexa Lines"): 8 shapes, 24 pieces once every orientation counts,
- * weighted towards the small ones; a line is worth 10.
+ * weighted towards the small ones; a line is worth 10 and the streak counts as it is.
  */
 export const DEFAULT_LINES_CONFIG: LinesConfig = {
   radius: 4,
   traySize: 3,
   lineBonus: 10,
+  streakMultiplier: 1,
   // prettier-ignore
   shapes: [
     { cells: [[0, 0]], color: 'red', weight: 2 },

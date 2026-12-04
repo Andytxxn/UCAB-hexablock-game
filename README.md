@@ -271,9 +271,10 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
   pieces. A shape's weight is its chance, split evenly among its orientations; small shapes weigh more.
 - **Tray**: 3 independent draws from the catalogue (`RandomPieceSource`), with no check that a piece fits;
   a tray where nothing fits ends the match (LIN-07).
-- **Score**: one point per cell placed, plus `10 × L × L × streak` when a move clears `L` lines; the streak
-  counts the clearing moves in a row, this one included, and a move that clears nothing resets it. Two lines
-  on the third clearing move in a row: `10 × 2 × 2 × 3 = 120`. The best match is the higher score.
+- **Score**: one point per cell placed, plus `10 × L × L × streak × streakMultiplier` when a move clears `L`
+  lines; the streak counts the clearing moves in a row, this one included, and a move that clears nothing
+  resets it. `streakMultiplier` is configurable and 1 by default. Two lines on the third clearing move in a
+  row: `10 × 2 × 2 × 3 × 1 = 120`. The best match is the higher score.
 
 | Piece | File | Role |
 |---|---|---|
@@ -285,7 +286,7 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | `LinesRules` | `lines-rules.ts` | **Strategy** (`IGameRules`): places the piece where all its cells are on the board and empty, clears every full line of the 3 axes (all found before any is emptied, so crossing lines all count), deals a new tray when the last piece is used and ends the match with `GameLost` when no piece on offer fits. There is no victory |
 | `PiecePlaced`, `LinesCleared` | `piece-placed.ts`, `lines-cleared.ts` | Domain events: the cells a move covered and the lines it cleared |
 | `LinesScoring`, `LinesStats` | `lines-scoring.ts`, `lines-stats.ts` | **Strategy** (`IScoringPolicy`): the score above (LIN-08), from the events alone. `LinesStats` holds the score and the streak and implements `IComparable` by score, so `HighScoreProgressModel` keeps the best match |
-| `LinesConfig`, `DEFAULT_LINES_CONFIG` | `lines-config.ts` | The radius, tray size, line bonus and catalogue (shapes as `[q, r]` cells), with the team's values as the default. A new piece shape or another bonus is a config change (ENG-09) |
+| `LinesConfig`, `DEFAULT_LINES_CONFIG` | `lines-config.ts` | The radius, tray size, line bonus, streak multiplier and catalogue (shapes as `[q, r]` cells), with the team's values as the default. A new piece shape or another bonus is a config change (ENG-09) |
 | `HEXA_LINES` | `hexa-lines-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
 | `HexaLinesFactory` | `hexa-lines-factory.ts` | **Abstract Factory**: turns the catalogue into one weighted piece per orientation and builds the match from its `LinesConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource` |
 

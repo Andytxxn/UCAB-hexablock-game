@@ -53,7 +53,7 @@ export class HexaLinesFactory extends BaseVariantFactory<
   }
 
   protected createScoring(): LinesScoring {
-    return new LinesScoring(this.config.lineBonus);
+    return new LinesScoring(this.config.lineBonus, this.config.streakMultiplier);
   }
 
   protected createInitialState(): LinesState {

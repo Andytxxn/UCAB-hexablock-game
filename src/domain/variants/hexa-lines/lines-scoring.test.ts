@@ -4,7 +4,7 @@ import { LinesScoring } from './lines-scoring';
 import { LinesStats } from './lines-stats';
 import { PiecePlaced } from './piece-placed';
 
-const scoring = () => new LinesScoring(10);
+const scoring = () => new LinesScoring(10, 1);
 
 describe('LinesScoring', () => {
   it('should_start_with_no_score_and_no_streak', () => {
@@ -40,6 +40,17 @@ describe('LinesScoring', () => {
 
     // Assert
     expect(stats).toEqual(after);
+  });
+
+  it('should_multiply_the_streak_by_the_streak_multiplier_when_it_is_configured', () => {
+    // Arrange: third clearing move in a row, streak × 2 = 6
+    const doubled = new LinesScoring(10, 2);
+
+    // Act
+    const stats = doubled.update(new LinesStats(100, 2), [new PiecePlaced(1), new LinesCleared(2)]);
+
+    // Assert
+    expect(stats).toEqual(new LinesStats(100 + 1 + 10 * 2 * 2 * 6, 3));
   });
 });
 

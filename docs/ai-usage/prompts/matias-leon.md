@@ -412,3 +412,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-04 12:38:05 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
 
 > sigue con la 4.2
+
+## 2026-12-04 13:33:25 UTC-04:00 · `feature/hexa-lines` · session `0ea49a93`
+
+> que en el config de hexa lines exista un streakmultiplier, como esta ahorita esta seteado en 1, la idea es que sea un valor configurable y que no sume, sino multiplique al multiplier anterior, por ejemplo: streak * streakmultiplier, por default es 1.
