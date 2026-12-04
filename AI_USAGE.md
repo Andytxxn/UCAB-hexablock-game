@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; progress models |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; progress models; game variants (Hexa Merge) |
 
 ## Usage Log
 
@@ -185,6 +185,17 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - Five commits: `Language` and `resolveLanguage` with an i18next instance and es/en locales; `GameOption` and `HomeScreen` with three `renderRouter` tests (using game ids that are not variants, so the route can only come from `hasLevels`); placeholder settings, levels and match screens; `main/games.ts` and the routes in `src/app/`; and the README "Navigation and the game selector" section. Typecheck also checked against the generated typed routes.
   - An explanation in Spanish of the dependency flow, the `hasLevels` decision, i18n and each test (not committed).
 - **Team modifications:** The team fixed the scope before any code: one home screen with the game selector (FUN-01); the game list built in `main/` and passed to the screen, so presentation never imports main and a fifth game is one entry; navigation decided by `hasLevels`, never by the game id; thin routes with placeholder screens; i18n from the start with Spanish as the fallback; and 3–4 essential tests that find elements by text or role. Reviewing the plan, the team saw that the language test only covered unsupported languages, so a `resolveLanguage` that always returned Spanish would pass; it asked for the `'en'` and `'es'` cases, and for `Language` as a string enum, following the team convention. Before the PR, Isabella reviewed the code: the suite, typecheck, lint and an Android bundle pass, and the tests fail when the language rule, the `hasLevels` navigation or the received game list is broken.
+
+### Entry 009 — Game variants
+
+- **Dates:** 2026-12-03 → 2026-12-03 · **Authors:** Matias Leon · **Branches / PRs:** `feature/hexa-merge`
+- **Task:** Build each puzzle variant on the generic engine (phase 4 of the domain plan), starting with Hexa Merge (MRG-01…09).
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
+  - 2026-12-03: continue with phase 4, activity 4.1 (Hexa Merge), in a pull request stacked on #23.
+- **Result obtained:**
+  - Four questions on the open decisions (target tile, 2 vs 4 odds, where each match's seed comes from, which match is best), then, test first: `NumberTile` (implements `IMergeable`), `SlideMove`, `MergeState` (board plus seeded draw cursor), `TileDrop`, `MergeRules` (slide every line, drop a tile, win at the target, lose with no slide left, reject a slide that changes nothing), the `TilesMerged` event, `MergeScoring` and `MergeStats` (`IComparable`), `HexaMergeFactory` (`undoLimit = 1`) and the `ISeedSource` port; README "Hexa Merge" section.
+- **Team modifications:** The team decided the open points of section 16: the target tile is 2048; a new tile is a 2 with 75 % chance and a 4 with 25 %, departing from the AI's suggested 90/10; the seed of each match comes from an `ISeedSource` port injected into the factory, over `IClock.now()` or a seed derived from a base seed; and the best match is the one with the higher score. The team asked to review the code before opening the pull request.
 
 ## Critical Evaluation
 
