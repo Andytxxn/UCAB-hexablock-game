@@ -1,4 +1,5 @@
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
+import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
 import type { GameOption } from '@/presentation/screens/game-option';
 
@@ -9,6 +10,6 @@ import type { GameOption } from '@/presentation/screens/game-option';
 export const GAMES: readonly GameOption[] = [
   { gameId: HEXA_LINES, hasLevels: false },
   { gameId: 'hexa-fit', hasLevels: true },
-  { gameId: 'hexa-sort', hasLevels: true },
+  { gameId: HEXA_SORT, hasLevels: true },
   { gameId: HEXA_MERGE, hasLevels: false },
 ];

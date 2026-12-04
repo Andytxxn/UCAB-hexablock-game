@@ -175,7 +175,7 @@ types and plugs in its rules, scoring and factory.
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
-| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack will be its own source with the same interface. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
+| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack comes from its own source with the same interface, `RandomStackSource`. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
 | `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/fakes/fake-random.ts`, which returns fixed values by draw |
 
 A move returns the `Turn` it played (the new state and its events, which the screen can animate) or
@@ -216,6 +216,10 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 - `TProgress extends GameProgress` in `IProgressModel`, the variant factories, the progress repository and
   gateway and the use cases that save or sync progress (team decision, 2026-12-03): they only need the game
   id the progress belongs to; the rest of the shape is the game's.
+- `TLevel extends LevelDefinition` in the variant factories, `StartGameUseCase`, `GetLevelsUseCase` and
+  `ILevelRepository` (team decision, 2026-12-04), `LevelDefinition` by default: the application only needs a
+  level's id, game, number and difficulty to list, order and unlock it, while each factory reads its own
+  level (Hexa Sort's goals and colours) with no cast. The endless variants keep the default and get no level.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
 - `TCursor extends DrawCursor` in `IPieceSource` and `FixedPieceSource`, `TCursor extends SeededDrawCursor` in
@@ -308,6 +312,40 @@ tile is a **2 with 75 %** chance and a **4 with 25 %**, and the best match is th
 | `MergeConfig`, `DEFAULT_MERGE_CONFIG` | `merge-config.ts` | The radius, starting tiles, target and new-tile chances, with the team's values as the default. Another size or target is a new config, not a code change (ENG-09). It is plain data, not a generic of the factory: only the concrete factory reads it |
 | `HEXA_MERGE` | `hexa-merge-id.ts` | The game id, written once: the factory's `gameId` and the home list (`src/main/games.ts`) read it |
 | `HexaMergeFactory` | `hexa-merge-factory.ts` | **Abstract Factory**: builds the match from its `MergeConfig`, `undoLimit = 1` (MRG-09), receives `IRandom` and `ISeedSource` |
+
+### Hexa Sort
+
+`src/domain/variants/hexa-sort/`, SRT-01…06 (the levels themselves, SRT-07, come with the level files).
+Team decisions (2026-12-04):
+
+- **Offer**: one stack at a time (SRT-02 says "the stack"); placing it draws the next one.
+- **Stacks**: 2 to 6 tokens in 1 to 3 runs of the level's colours, never the same colour in two runs in a
+  row, drawn with `IRandom` from the seed and draw count in the state. No run of a new stack reaches the
+  clearing run: only a transfer clears, so a full run there would never leave. Any height works: a stack too
+  tall for the runs drawn gets the runs it needs, and only a shape that cannot fit its tallest stack under
+  the clearing run with the runs allowed (one, with a one-colour palette) is rejected.
+- **Transfer**: only the top run counts. Two adjacent stacks with the same top colour pass the top run to
+  the one whose top run is longer; on a tie it goes to the neighbour of the stack being looked at. Both are
+  looked at again, in cascade, until nothing moves. When a top run reaches 10, only that run is removed: the
+  tokens below stay, and the colour they uncover cascades too.
+- **Score**: 1 point per token transferred and 10 per token cleared (a stack of 10 is worth 100). The record
+  of a level is the completed result first, then the higher score.
+- **Level**: a `SortLevel` gives the goals to win and the colours; how many and how they grow from level to
+  level is decided with the level files (phase 5).
+
+| Piece | File | Role |
+|---|---|---|
+| `ColorStack` | `color-stack.ts` | The cell: tokens bottom to top, immutable. Knows its `top`, its `topRun` and moves its top run onto another stack |
+| `RandomStackSource` | `random-stack-source.ts` | **Strategy** (`IPieceSource`): draws a new stack of the level's colours as described above, every run shorter than `clearAt` |
+| `TransferCascade` | `transfer-cascade.ts` | The resolution rule: runs the transfers from the cell just played and clears every top run of 10, leaving the tokens below in play. It ends because every transfer joins two runs into one and every clear removes one |
+| `PlaceStackMove`, `SortState` | `place-stack-move.ts`, `sort-state.ts` | The move (an empty cell) and the state: board, offered stack, cursor of the next one and goals met |
+| `SortRules` | `sort-rules.ts` | **Strategy** (`IGameRules`): places, runs the cascade, draws the next stack; `GameWon` at the level's goals, `GameLost` when the board is full |
+| `TokensTransferred`, `StackCleared` | `tokens-transferred.ts`, `stack-cleared.ts` | Domain events: the tokens a move's cascade moved and each run it cleared (one goal each) |
+| `SortScoring`, `SortStats` | `sort-scoring.ts`, `sort-stats.ts` | **Strategy** (`IScoringPolicy`): the score above from the events; winning marks the level `Completed`. `SortStats` is the level's record (`LevelRecord`) and ranks itself (`IComparable`), so `LevelProgressModel` keeps the best |
+| `SortLevel` | `sort-level.ts` | The level: `LevelDefinition` plus `goals` and `colors`. The factory receives it typed through `TLevel` |
+| `SortConfig`, `DEFAULT_SORT_CONFIG` | `sort-config.ts` | What every level shares: radius 2, clear at 10, stack sizes and points. A change there is a new config (ENG-09) |
+| `HEXA_SORT` | `hexa-sort-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
+| `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level |
 
 ## AOP
 
