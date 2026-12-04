@@ -396,3 +396,19 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-03 19:44:10 UTC-04:00 · `feature/hexa-merge` · session `1c6b94f3`
 
 > Muy bien, me parecen bien estos cambios que propones. Vamos a implementarlos, como bien dices, en un PR de refactor. Pero también estaquéalo sobre el que abrimos para para crear hexa merge. Y vamos a hacer un cambio también pequeño. Vamos a buscar en el código, en el dominio, todo lo que sea export function solo. O sea, eso no me gusta, tener funciones sueltas que no estén dentro de una clase. No deberían estar dentro de clases. Aunque sea una sola clase que tenga un método, igual. No es bueno tener el export function así sin nada más. Bueno, sería eso. Y bueno, nada, sí, modificar el código con estos cambios.
+
+## 2026-12-03 20:03:51 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `1c6b94f3`
+
+> Excelente. Ahora, finalmente, ¿no te parece que en Examerge Factory podemos prescindir de el seed que nada más está para generar el initial state? Porque al final de cuentas lo que hace es dropear unas fichas en el tablero. Y bueno, necesitamos justamente el seed para mantener el context del cursor. Pero no podríamos utilizar directamente un método que exponga el game rules de Examerge para generar eso de una vez.
+
+## 2026-12-04 12:30:34 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
+
+> continua con la actividad 4.2
+
+## 2026-12-04 12:33:14 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
+
+> mergea lo que hace falta en develop, los pr 23 al 25
+
+## 2026-12-04 12:38:05 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
+
+> sigue con la 4.2
