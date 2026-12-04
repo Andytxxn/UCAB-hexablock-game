@@ -1,0 +1,30 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { initI18n } from '@/presentation/i18n/i18n';
+import { Language } from '@/presentation/i18n/language';
+import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
+
+import { FakeVariantModule } from '../../../tests/fakes/fake-variant-module';
+import { MatchScreen } from './match-screen';
+
+describe('MatchScreen', () => {
+  beforeAll(() => initI18n(Language.English));
+
+  it('should_start_new_match_when_play_again_is_pressed', async () => {
+    // Arrange
+    const variant = new FakeVariantModule([MatchOutcome.Won, MatchOutcome.Playing]);
+    await render(
+      <GestureHandlerRootView>
+        <MatchScreen gameId="fake-game" variant={variant} />
+      </GestureHandlerRootView>,
+    );
+    await screen.findByText('You won!');
+
+    // Act
+    await fireEvent.press(screen.getByRole('button', { name: 'Play again' }));
+
+    // Assert
+    expect(screen.queryByText('You won!')).not.toBeOnTheScreen();
+  });
+});

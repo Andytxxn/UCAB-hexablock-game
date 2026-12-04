@@ -6,7 +6,16 @@
   },
   "settings": { "title": "Ajustes" },
   "levels": { "title": "Niveles" },
-  "match": { "title": "Partida" },
+  "match": {
+    "title": "Partida",
+    "score": "Puntaje",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "won": "¡Ganaste!",
+    "lost": "Perdiste",
+    "playAgain": "Jugar de nuevo",
+    "comingSoon": "Próximamente"
+  },
   "games": {
     "hexa-lines": "Hexa Lines",
     "hexa-fit": "Hexa Fit",
