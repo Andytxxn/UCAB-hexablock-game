@@ -184,3 +184,41 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-02 12:33:35 UTC-04:00 · `feature/home-and-game-selection` · session `e3664ecc`
 
 > /open-pr
+
+## 2026-12-04 16:09:37 UTC-04:00 · `develop` · session `bf8bd1f1`
+
+> /start-task feature board-and-match-screen
+
+## 2026-12-04 16:11:32 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
+
+> <pasted_content id="9afa">
+> Quiero el render del tablero y la pantalla de partida, compartidos por las cuatro variantes, y probarlos con Hexa Merge, que es la única variante en develop. Solo el plan, sin código todavía.
+>
+> Lo que necesito:
+> 1. HexLayout en src/presentation/components/: pasa una HexCoord a un punto en píxeles (celdas pointy-top, como asume HexDirection) y calcula el tamaño del tablero. Funciones puras, sin React.
+> 2. En src/presentation/viewmodel/: GameView, datos planos que no saben de variantes (por cada celda su coordenada, un texto y un color, más las líneas de puntaje), y Gesture, lo que hace el jugador en pantalla. Por ahora deslizar con un ángulo, pero que después quepan "tocar celda" y "arrastrar pieza" (Hexa Lines) sin cambiar la pantalla.
+> 3. IVariantModule: la interfaz NO genérica que ve la pantalla (empezar partida, jugar un gesto, deshacer, rehacer, canUndo/canRedo, la vista actual, si la partida terminó y cómo). GameViewModel: la clase genérica que la implementa. Guarda el IMatch que devuelve StartGameUseCase y juega con ApplyMoveUseCase, UndoMoveUseCase y RedoMoveUseCase. Usa el presenter de la variante para armar la GameView y su gesture mapper para pasar de Gesture a movimiento. Sabe que la partida terminó por GameWon o GameLost en los eventos del Turn, nunca preguntando la variante.
+> 4. Hexa Merge en src/presentation/variants/hexa-merge/: un presenter (MergeState y MergeStats → GameView: el valor de cada ficha, un color por valor y el puntaje) y un gesture mapper (ángulo del deslizamiento → la HexDirection más cercana de las 6 → SlideMove; un deslizamiento muy corto no es movimiento).
+> 5. BoardRenderer en src/presentation/components/: dibuja cualquier GameView con react-native-svg usando HexLayout. No conoce variantes.
+> 6. Un hook en src/presentation/hooks/ que conecta el view model con React y vuelve a dibujar después de cada jugada.
+> 7. MatchScreen (reemplaza el placeholder): tablero, puntaje, botones de deshacer y rehacer que solo aparecen si canUndo()/canRedo() (como dice el README) y un aviso simple de "ganaste"/"perdiste" con "jugar de nuevo". Las pantallas de victoria y derrota de verdad y guardar el progreso van en otra rama, porque el repositorio local todavía no existe. Todo texto con t(), en es y en.
+> 8. En src/main/: un VariantRegistry que arma el módulo de cada juego (por ahora solo Hexa Merge, con HexaMergeFactory, CounterBasedRandom, un ISeedSource y el GameEventBus). La ruta play.tsx le pide el módulo por gameId. Un gameId sin módulo muestra "próximamente" y no se cae. Nada de if ni switch por variante: la pantalla no sabe qué juego es.
+>
+> Sobre ISeedSource: todavía no hay implementación. No la escribas en src/infrastructure/ (es de Andrea) sin preguntarme. En el plan dime dónde la pondrías y qué haría.
+>
+> Reglas:
+> - No toques src/domain ni src/infrastructure. src/application solo si hace falta, y me lo dices en el plan.
+> - react-native-gesture-handler está en la versión 3.3, cuya API cambió respecto de la 2. Revisa los tipos instalados en node_modules antes de proponer cómo detectar el deslizamiento, y dime si hace falta GestureHandlerRootView en _layout.
+> - Tiene que funcionar en web (npm run web), porque lo voy a probar con el mouse.
+> - Tests: solo los esenciales, 5 o 6 en total. HexLayout (una coordenada conocida va al píxel esperado); gesture mapper (un ángulo da la dirección correcta y un deslizamiento corto no da movimiento); GameViewModel con la variante falsa de tests/fakes (jugar cambia la vista y detecta el fin de partida); y uno de la pantalla que busque por texto o rol. Nombres should_... y Arrange/Act/Assert, como pide CLAUDE.md.
+> - Ningún commit con tests en rojo: cada commit lleva su test y su código. Commits chicos. Los tests de arquitectura siguen pasando.
+> - Si necesitas un paquete, pregúntame antes; se instala con npx expo install.
+> - README: una sección corta del render y de cómo una variante nueva agrega su presenter y su gesture mapper. Actualiza "Adding a fifth variant" si cambia.
+>
+> En el plan dime:
+> - qué archivos creas y en qué capa queda cada uno;
+> - cómo queda IVariantModule (sus métodos) y por qué la pantalla no necesita genéricos;
+> - cómo pasa el ángulo a una de las 6 direcciones;
+> - qué prueba cada test, en una línea;
+> - si algo choca con el README, el SPEC o la configuración actual.
+> </pasted_content id="9afa">
