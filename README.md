@@ -320,7 +320,10 @@ Team decisions (2026-12-04):
 
 - **Offer**: one stack at a time (SRT-02 says "the stack"); placing it draws the next one.
 - **Stacks**: 2 to 6 tokens in 1 to 3 runs of the level's colours, never the same colour in two runs in a
-  row, drawn with `IRandom` from the seed and draw count in the state.
+  row, drawn with `IRandom` from the seed and draw count in the state. No run of a new stack reaches the
+  clearing run: only a transfer clears, so a full run there would never leave. Any height works: a stack too
+  tall for the runs drawn gets the runs it needs, and only a shape that cannot fit its tallest stack under
+  the clearing run with the runs allowed (one, with a one-colour palette) is rejected.
 - **Transfer**: only the top run counts. Two adjacent stacks with the same top colour pass the top run to
   the one whose top run is longer; on a tie it goes to the neighbour of the stack being looked at. Both are
   looked at again, in cascade, until nothing moves. When a top run reaches 10, only that run is removed: the
@@ -333,7 +336,7 @@ Team decisions (2026-12-04):
 | Piece | File | Role |
 |---|---|---|
 | `ColorStack` | `color-stack.ts` | The cell: tokens bottom to top, immutable. Knows its `top`, its `topRun` and moves its top run onto another stack |
-| `RandomStackSource` | `random-stack-source.ts` | **Strategy** (`IPieceSource`): draws a new stack of the level's colours as described above |
+| `RandomStackSource` | `random-stack-source.ts` | **Strategy** (`IPieceSource`): draws a new stack of the level's colours as described above, every run shorter than `clearAt` |
 | `TransferCascade` | `transfer-cascade.ts` | The resolution rule: runs the transfers from the cell just played and clears every top run of 10, leaving the tokens below in play. It ends because every transfer joins two runs into one and every clear removes one |
 | `PlaceStackMove`, `SortState` | `place-stack-move.ts`, `sort-state.ts` | The move (an empty cell) and the state: board, offered stack, cursor of the next one and goals met |
 | `SortRules` | `sort-rules.ts` | **Strategy** (`IGameRules`): places, runs the cascade, draws the next stack; `GameWon` at the level's goals, `GameLost` when the board is full |
@@ -342,7 +345,7 @@ Team decisions (2026-12-04):
 | `SortLevel` | `sort-level.ts` | The level: `LevelDefinition` plus `goals` and `colors`. The factory receives it typed through `TLevel` |
 | `SortConfig`, `DEFAULT_SORT_CONFIG` | `sort-config.ts` | What every level shares: radius 2, clear at 10, stack sizes and points. A change there is a new config (ENG-09) |
 | `HEXA_SORT` | `hexa-sort-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
-| `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level, and rejects a config whose `maxHeight` reaches `clearAt` (a new one-colour stack would already hold a full run, which only a transfer clears) |
+| `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level |
 
 ## AOP
 

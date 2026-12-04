@@ -12,17 +12,29 @@ export interface StackShape {
 
 /**
  * The piece source of Hexa Sort (team decision 2026-12-04): a stack of `minHeight`–`maxHeight` tokens in
- * 1–`maxRuns` runs of the level's colours, never the same colour in two runs in a row. Every choice is one
- * draw of the seeded generator: the height, the number of runs, each run's colour, then the run each spare
- * token joins (every run has at least one).
+ * 1–`maxRuns` runs of the level's colours, never the same colour in two runs in a row. No run reaches
+ * `clearAt`: only a transfer clears a run, so a new stack must not hold a full one. A tall stack therefore
+ * gets as many runs as its height needs. Every choice is one draw of the seeded generator: the height, the
+ * number of runs, each run's colour, then the run each spare token joins among those with room left.
  */
 export class RandomStackSource implements IPieceSource<ColorStack, SeededDrawCursor> {
+  private readonly longestRun: number;
+  private readonly mostRuns: number;
+
   constructor(
     private readonly random: IRandom,
     private readonly palette: readonly TokenColor[],
     private readonly shape: StackShape,
+    clearAt: number,
   ) {
     if (palette.length === 0) throw new RangeError('A stack needs at least one colour');
+    this.longestRun = clearAt - 1;
+    this.mostRuns = palette.length > 1 ? shape.maxRuns : 1;
+    if (shape.maxHeight > this.mostRuns * this.longestRun) {
+      throw new RangeError(
+        `A stack of ${shape.maxHeight} tokens cannot fit in ${this.mostRuns} runs shorter than ${clearAt}`,
+      );
+    }
   }
 
   draw(at: SeededDrawCursor): Draw<ColorStack, SeededDrawCursor> {
@@ -35,8 +47,8 @@ export class RandomStackSource implements IPieceSource<ColorStack, SeededDrawCur
     };
     const { minHeight, maxHeight, maxRuns } = this.shape;
     const height = minHeight + pick(maxHeight - minHeight + 1);
-    const most = Math.min(height, this.palette.length > 1 ? maxRuns : 1);
-    const runs = Math.min(1 + pick(maxRuns), most);
+    const needed = Math.ceil(height / this.longestRun);
+    const runs = Math.min(Math.max(1 + pick(maxRuns), needed), this.mostRuns, height);
 
     const colors: TokenColor[] = [];
     for (let i = 0; i < runs; i++) {
@@ -44,7 +56,10 @@ export class RandomStackSource implements IPieceSource<ColorStack, SeededDrawCur
       colors.push(choices[pick(choices.length)]);
     }
     const lengths = colors.map(() => 1);
-    for (let spare = height - runs; spare > 0; spare--) lengths[pick(runs)]++;
+    for (let spare = height - runs; spare > 0; spare--) {
+      const roomy = lengths.flatMap((length, i) => (length < this.longestRun ? [i] : []));
+      lengths[roomy[pick(roomy.length)]]++;
+    }
 
     const tokens = colors.flatMap((color, i) => Array<TokenColor>(lengths[i]).fill(color));
     return { piece: ColorStack.of(tokens), next: cursor };
