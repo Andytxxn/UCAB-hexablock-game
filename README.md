@@ -216,6 +216,10 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 - `TProgress extends GameProgress` in `IProgressModel`, the variant factories, the progress repository and
   gateway and the use cases that save or sync progress (team decision, 2026-12-03): they only need the game
   id the progress belongs to; the rest of the shape is the game's.
+- `TLevel extends LevelDefinition` in the variant factories, `StartGameUseCase`, `GetLevelsUseCase` and
+  `ILevelRepository` (team decision, 2026-12-04), `LevelDefinition` by default: the application only needs a
+  level's id, game, number and difficulty to list, order and unlock it, while each factory reads its own
+  level (Hexa Sort's goals and colours) with no cast. The endless variants keep the default and get no level.
 - `SnapshotHistory<TSnapshot>` is unbounded: it never looks inside a snapshot.
 - `TCell` is unbounded: a cell can be a colour, a piece id, a stack or a number tile.
 - `TCursor extends DrawCursor` in `IPieceSource` and `FixedPieceSource`, `TCursor extends SeededDrawCursor` in

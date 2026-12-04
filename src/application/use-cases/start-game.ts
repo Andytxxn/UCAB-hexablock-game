@@ -7,9 +7,9 @@ import { IMove } from '@/domain/engine/move';
 import { IGameVariantFactory } from '@/domain/engine/variant-factory';
 import { LevelDefinition } from '@/domain/levels/level-definition';
 
-export interface StartGameInput {
+export interface StartGameInput<TLevel extends LevelDefinition = LevelDefinition> {
   /** The level chosen in the level selection (from GetLevels); absent in the endless variants. */
-  readonly level?: LevelDefinition;
+  readonly level?: TLevel;
 }
 
 /**
@@ -22,13 +22,14 @@ export class StartGameUseCase<
   TState extends GameState<TCell>,
   TStats,
   TProgress extends GameProgress,
-> implements IUseCase<StartGameInput, IMatch<TMove, TState, TStats>> {
+  TLevel extends LevelDefinition = LevelDefinition,
+> implements IUseCase<StartGameInput<TLevel>, IMatch<TMove, TState, TStats>> {
   constructor(
-    private readonly factory: IGameVariantFactory<TCell, TMove, TState, TStats, TProgress>,
+    private readonly factory: IGameVariantFactory<TCell, TMove, TState, TStats, TProgress, TLevel>,
     private readonly bus: GameEventBus,
   ) {}
 
-  async execute({ level }: StartGameInput): Promise<IMatch<TMove, TState, TStats>> {
+  async execute({ level }: StartGameInput<TLevel>): Promise<IMatch<TMove, TState, TStats>> {
     return this.factory.createMatch(this.bus, level);
   }
 }
