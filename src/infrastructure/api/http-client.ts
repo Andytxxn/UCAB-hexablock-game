@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { SessionExpiredError } from '@/application/ports/out/auth-errors';
 import { IAuthSession } from '@/application/ports/out/auth-session';
+import { ApiError, UnexpectedResponseError } from './api-errors';
 
 /** The part of `fetch`'s options the client sends. */
 export interface FetchRequest {
@@ -65,7 +67,15 @@ export class HttpClient {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: new AbortController().signal,
     });
-    return schema.parse(JSON.parse(await response.text()));
+    const json = parseJson(await response.text());
+    if (response.status < 200 || response.status >= 300) {
+      throw errorFrom(response.status, json);
+    }
+    const parsed = schema.safeParse(json);
+    if (!parsed.success) {
+      throw new UnexpectedResponseError(response.status, z.prettifyError(parsed.error));
+    }
+    return parsed.data;
   }
 
   private async headers(hasBody: boolean): Promise<Record<string, string>> {
@@ -76,6 +86,34 @@ export class HttpClient {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
   }
+}
+
+/** The API's single error body (`ErrorResponseFilter` in UCAB-hexablock-api). */
+const errorBody = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+
+const NOT_JSON = Symbol('not JSON');
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return NOT_JSON;
+  }
+}
+
+function errorFrom(status: number, json: unknown): Error {
+  const parsed = errorBody.safeParse(json);
+  if (!parsed.success) {
+    return new UnexpectedResponseError(
+      status,
+      'the error body is not { error: { code, message } }',
+    );
+  }
+  const { code, message } = parsed.data.error;
+  if (status === 401 && code === 'UNAUTHORIZED') {
+    return new SessionExpiredError();
+  }
+  return new ApiError(status, code, message);
 }
 
 function queryString(query: Query): string {

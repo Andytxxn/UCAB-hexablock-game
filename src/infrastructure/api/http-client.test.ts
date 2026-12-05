@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { FakeFetch } from '../../../tests/fakes/fake-fetch';
 import { InMemoryAuthSession } from '../../../tests/fakes/in-memory-auth-session';
+import { SessionExpiredError } from '@/application/ports/out/auth-errors';
+import { ApiError, UnexpectedResponseError } from './api-errors';
 import { HttpClient } from './http-client';
 
 const BASE_URL = 'https://api.example.com';
@@ -97,6 +99,88 @@ describe('HttpClient', () => {
 
     // Assert
     expect(network.lastRequest.headers).not.toHaveProperty('Authorization');
+  });
+
+  it('should_reject_with_the_api_error_code_and_message_when_the_api_answers_with_an_error', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(404, {
+      error: { code: 'GAME_NOT_FOUND', message: 'Unknown game hexa-x' },
+    });
+
+    // Act
+    const request = clientWith(network).get('/ping', pong);
+
+    // Assert
+    await expect(request).rejects.toEqual(
+      expect.objectContaining({
+        status: 404,
+        code: 'GAME_NOT_FOUND',
+        message: 'Unknown game hexa-x',
+      }),
+    );
+    await expect(request).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('should_reject_with_session_expired_when_the_api_answers_unauthorized', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(401, {
+      error: { code: 'UNAUTHORIZED', message: 'jwt expired' },
+    });
+
+    // Act
+    const request = clientWith(network, await signedIn('old-jwt')).get('/ping', pong);
+
+    // Assert
+    await expect(request).rejects.toBeInstanceOf(SessionExpiredError);
+  });
+
+  it('should_reject_with_api_error_when_a_401_has_another_code', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(401, {
+      error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+    });
+
+    // Act
+    const request = clientWith(network).post('/auth/login', {}, pong);
+
+    // Assert
+    await expect(request).rejects.toEqual(
+      expect.objectContaining({ status: 401, code: 'INVALID_CREDENTIALS' }),
+    );
+  });
+
+  it('should_reject_with_unexpected_response_when_an_error_body_is_not_the_api_error_shape', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(502, '<html>Bad Gateway</html>');
+
+    // Act
+    const request = clientWith(network).get('/ping', pong);
+
+    // Assert
+    await expect(request).rejects.toEqual(expect.objectContaining({ status: 502 }));
+    await expect(request).rejects.toBeInstanceOf(UnexpectedResponseError);
+  });
+
+  it('should_reject_with_unexpected_response_when_a_success_body_is_not_json', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, 'pong');
+
+    // Act
+    const request = clientWith(network).get('/ping', pong);
+
+    // Assert
+    await expect(request).rejects.toBeInstanceOf(UnexpectedResponseError);
+  });
+
+  it('should_reject_with_unexpected_response_when_a_success_body_breaks_the_schema', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: 'yes' });
+
+    // Act
+    const request = clientWith(network).get('/ping', pong);
+
+    // Assert
+    await expect(request).rejects.toBeInstanceOf(UnexpectedResponseError);
   });
 
   it('should_ask_for_json_when_sending_any_request', async () => {

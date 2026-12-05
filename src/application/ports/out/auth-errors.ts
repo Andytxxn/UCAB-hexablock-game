@@ -13,3 +13,11 @@ export class AccountAlreadyExistsError extends Error {
     this.name = 'AccountAlreadyExistsError';
   }
 }
+
+/** The backend rejected the session's token (missing, malformed or expired): the user must sign in again. */
+export class SessionExpiredError extends Error {
+  constructor() {
+    super('The session has expired; sign in again');
+    this.name = 'SessionExpiredError';
+  }
+}
