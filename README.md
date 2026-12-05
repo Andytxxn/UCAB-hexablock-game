@@ -392,6 +392,33 @@ Team decisions (2026-12-04):
 | `HEXA_SORT` | `hexa-sort-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
 | `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level |
 
+### Hexa Fit
+
+`src/domain/variants/hexa-fit/`, FIT-01…06 (the 15 levels, FIT-07, come with the level files). Team decisions
+(2026-12-05):
+
+- **Moves**: place, remove and rotate a piece (§1.5). Only a piece on offer turns, 60° at a time, and turning
+  counts as a move; a placed piece is removed, turned and placed again.
+- **Pieces on offer**: the board alone says which pieces are placed; every other piece of the level is on
+  offer. There is no tray to keep in step with the board, and no `release` on the engine's `Tray` (ISP).
+- **Stars**: completing the level is 1 star, plus 1 within the level's `parMoves` and 1 within its
+  `parSeconds`.
+- **Score**: the only criterion of the record and of the leaderboard. `1000 × stars + 500 × max(0, 1 −
+  moves / (2 × parMoves)) + 499 × max(0, 1 − seconds / (2 × parSeconds))`, rounded; the two bonuses add up to
+  less than 1000, so more stars always score more. A level not completed scores 0, so a completed result always
+  beats one that is not.
+
+| Piece | File | Role |
+|---|---|---|
+| `PieceId`, `FitPiece` | `fit-piece.ts` | The cell is the id of the piece on it. A `FitPiece` is a level's piece: its id and its `Piece`, turned the way the player left it |
+| `IFitMove`, `PlaceFitPieceMove`, `RemoveFitPieceMove`, `RotateFitPieceMove` | `fit-move.ts`, `place-fit-piece-move.ts`, `remove-fit-piece-move.ts`, `rotate-fit-piece-move.ts` | **Command**-like moves: each plays itself on the state (`playOn`), so the rules never ask which kind of move they got (no `instanceof`) |
+| `FitState` | `fit-state.ts` | The figure as the board and every piece of the level. `offered()`, `isCovered`, and `place`, `remove` and `rotate`, each returning the next state or `undefined` when not allowed |
+| `FitRules` | `fit-rules.ts` | **Strategy** (`IGameRules`): plays the move and announces `GameWon` once the figure is covered (FIT-04). There is no defeat (FIT-05) |
+| `FitScoring`, `FitStats`, `FitPar` | `fit-scoring.ts`, `fit-stats.ts` | **Strategy** (`IScoringPolicy`): every accepted turn is a move, and undo takes it back with the stats; the time comes from `IClock`, read once when the match's scoring is made and again on the win. `FitStats` is the level's record and ranks by score alone |
+| `FitLevel` | `fit-level.ts` | The level: `LevelDefinition` plus the figure, the pieces with their ids, `parMoves` and `parSeconds`, as plain data. The factory receives it typed through `TLevel` |
+| `HEXA_FIT` | `hexa-fit-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
+| `HexaFitFactory` | `hexa-fit-factory.ts` | **Abstract Factory**: builds the match from a `FitLevel`, `undoLimit = Infinity` (FIT-05, FUN-08), receives `IClock`; refuses to start without a level |
+
 ## Board rendering and the match screen
 
 The match screen (`presentation/screens/match-screen.tsx`) and the board are written once for the four games
