@@ -32,7 +32,9 @@ function stateWith(radius: number, filled: string[], tray: (TrayPiece | undefine
     const [q, r] = key.split(',').map(Number);
     board.set(HexCoord.of(q, r), 'grey');
   }
-  return new LinesState(board, 0, new Tray(tray), { seed: 1, draw: 0 });
+  // A used slot still holds a piece; which one does not matter.
+  const offer = tray.reduce((t, p, i) => (p ? t : t.use(i)), Tray.of(tray.map((p) => p ?? single)));
+  return new LinesState(board, 0, offer, { seed: 1, draw: 0 });
 }
 
 const at = (q: number, r: number) => HexCoord.of(q, r);

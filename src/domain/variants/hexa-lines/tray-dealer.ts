@@ -10,7 +10,7 @@ export class TrayDealer {
   ) {}
 
   /** The new tray and the cursor after its draws. */
-  deal(at: SeededDrawCursor): { tray: Tray; next: SeededDrawCursor } {
+  deal(at: SeededDrawCursor): { tray: Tray<TrayPiece>; next: SeededDrawCursor } {
     const slots: TrayPiece[] = [];
     let next = at;
     for (let i = 0; i < this.size; i++) {
@@ -19,6 +19,6 @@ export class TrayDealer {
       slots.push(draw.piece);
       next = draw.next;
     }
-    return { tray: new Tray(slots), next };
+    return { tray: Tray.of(slots), next };
   }
 }
