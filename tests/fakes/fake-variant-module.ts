@@ -1,0 +1,48 @@
+import { HexCoord } from '@/domain/hex/hex-coord';
+import { GameView } from '@/presentation/viewmodel/game-view';
+import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
+import { IVariantModule } from '@/presentation/viewmodel/variant-module';
+
+const ONE_CELL_VIEW: GameView = {
+  cells: [{ coord: HexCoord.of(0, 0), label: '2', color: '#FFFFFF' }],
+  score: [{ label: 'match.score', value: '0' }],
+  pieces: [],
+};
+
+/**
+ * A scripted match for the screen tests: the n-th `start()` begins a match already in the n-th outcome
+ * (the last one repeats), so a test can show a finished match without playing it. Gestures do nothing.
+ */
+export class FakeVariantModule implements IVariantModule {
+  private starts = 0;
+  private current = MatchOutcome.Playing;
+
+  constructor(private readonly outcomes: readonly MatchOutcome[]) {}
+
+  async start(): Promise<void> {
+    this.current = this.outcomes[Math.min(this.starts, this.outcomes.length - 1)];
+    this.starts++;
+  }
+
+  async play(): Promise<void> {}
+
+  async undo(): Promise<void> {}
+
+  async redo(): Promise<void> {}
+
+  canUndo(): boolean {
+    return false;
+  }
+
+  canRedo(): boolean {
+    return false;
+  }
+
+  view(): GameView | undefined {
+    return this.starts > 0 ? ONE_CELL_VIEW : undefined;
+  }
+
+  outcome(): MatchOutcome {
+    return this.current;
+  }
+}

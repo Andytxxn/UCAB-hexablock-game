@@ -6,7 +6,17 @@
   },
   "settings": { "title": "Settings" },
   "levels": { "title": "Levels" },
-  "match": { "title": "Match" },
+  "match": {
+    "title": "Match",
+    "score": "Score",
+    "streak": "Streak",
+    "undo": "Undo",
+    "redo": "Redo",
+    "won": "You won!",
+    "lost": "You lost",
+    "playAgain": "Play again",
+    "comingSoon": "Coming soon"
+  },
   "games": {
     "hexa-lines": "Hexa Lines",
     "hexa-fit": "Hexa Fit",

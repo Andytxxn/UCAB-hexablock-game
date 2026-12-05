@@ -184,3 +184,115 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-02 12:33:35 UTC-04:00 · `feature/home-and-game-selection` · session `e3664ecc`
 
 > /open-pr
+
+## 2026-12-04 16:09:37 UTC-04:00 · `develop` · session `bf8bd1f1`
+
+> /start-task feature board-and-match-screen
+
+## 2026-12-04 16:11:32 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
+
+> <pasted_content id="9afa">
+> Quiero el render del tablero y la pantalla de partida, compartidos por las cuatro variantes, y probarlos con Hexa Merge, que es la única variante en develop. Solo el plan, sin código todavía.
+>
+> Lo que necesito:
+> 1. HexLayout en src/presentation/components/: pasa una HexCoord a un punto en píxeles (celdas pointy-top, como asume HexDirection) y calcula el tamaño del tablero. Funciones puras, sin React.
+> 2. En src/presentation/viewmodel/: GameView, datos planos que no saben de variantes (por cada celda su coordenada, un texto y un color, más las líneas de puntaje), y Gesture, lo que hace el jugador en pantalla. Por ahora deslizar con un ángulo, pero que después quepan "tocar celda" y "arrastrar pieza" (Hexa Lines) sin cambiar la pantalla.
+> 3. IVariantModule: la interfaz NO genérica que ve la pantalla (empezar partida, jugar un gesto, deshacer, rehacer, canUndo/canRedo, la vista actual, si la partida terminó y cómo). GameViewModel: la clase genérica que la implementa. Guarda el IMatch que devuelve StartGameUseCase y juega con ApplyMoveUseCase, UndoMoveUseCase y RedoMoveUseCase. Usa el presenter de la variante para armar la GameView y su gesture mapper para pasar de Gesture a movimiento. Sabe que la partida terminó por GameWon o GameLost en los eventos del Turn, nunca preguntando la variante.
+> 4. Hexa Merge en src/presentation/variants/hexa-merge/: un presenter (MergeState y MergeStats → GameView: el valor de cada ficha, un color por valor y el puntaje) y un gesture mapper (ángulo del deslizamiento → la HexDirection más cercana de las 6 → SlideMove; un deslizamiento muy corto no es movimiento).
+> 5. BoardRenderer en src/presentation/components/: dibuja cualquier GameView con react-native-svg usando HexLayout. No conoce variantes.
+> 6. Un hook en src/presentation/hooks/ que conecta el view model con React y vuelve a dibujar después de cada jugada.
+> 7. MatchScreen (reemplaza el placeholder): tablero, puntaje, botones de deshacer y rehacer que solo aparecen si canUndo()/canRedo() (como dice el README) y un aviso simple de "ganaste"/"perdiste" con "jugar de nuevo". Las pantallas de victoria y derrota de verdad y guardar el progreso van en otra rama, porque el repositorio local todavía no existe. Todo texto con t(), en es y en.
+> 8. En src/main/: un VariantRegistry que arma el módulo de cada juego (por ahora solo Hexa Merge, con HexaMergeFactory, CounterBasedRandom, un ISeedSource y el GameEventBus). La ruta play.tsx le pide el módulo por gameId. Un gameId sin módulo muestra "próximamente" y no se cae. Nada de if ni switch por variante: la pantalla no sabe qué juego es.
+>
+> Sobre ISeedSource: todavía no hay implementación. No la escribas en src/infrastructure/ (es de Andrea) sin preguntarme. En el plan dime dónde la pondrías y qué haría.
+>
+> Reglas:
+> - No toques src/domain ni src/infrastructure. src/application solo si hace falta, y me lo dices en el plan.
+> - react-native-gesture-handler está en la versión 3.3, cuya API cambió respecto de la 2. Revisa los tipos instalados en node_modules antes de proponer cómo detectar el deslizamiento, y dime si hace falta GestureHandlerRootView en _layout.
+> - Tiene que funcionar en web (npm run web), porque lo voy a probar con el mouse.
+> - Tests: solo los esenciales, 5 o 6 en total. HexLayout (una coordenada conocida va al píxel esperado); gesture mapper (un ángulo da la dirección correcta y un deslizamiento corto no da movimiento); GameViewModel con la variante falsa de tests/fakes (jugar cambia la vista y detecta el fin de partida); y uno de la pantalla que busque por texto o rol. Nombres should_... y Arrange/Act/Assert, como pide CLAUDE.md.
+> - Ningún commit con tests en rojo: cada commit lleva su test y su código. Commits chicos. Los tests de arquitectura siguen pasando.
+> - Si necesitas un paquete, pregúntame antes; se instala con npx expo install.
+> - README: una sección corta del render y de cómo una variante nueva agrega su presenter y su gesture mapper. Actualiza "Adding a fifth variant" si cambia.
+>
+> En el plan dime:
+> - qué archivos creas y en qué capa queda cada uno;
+> - cómo queda IVariantModule (sus métodos) y por qué la pantalla no necesita genéricos;
+> - cómo pasa el ángulo a una de las 6 direcciones;
+> - qué prueba cada test, en una línea;
+> - si algo choca con el README, el SPEC o la configuración actual.
+> </pasted_content id="9afa">
+
+## 2026-12-04 16:48:13 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: cómo una sola pantalla sirve para los cuatro juegos sin if por variante, por qué IVariantModule no es genérico y GameViewModel sí, cómo el ángulo del deslizamiento se convierte en una de las 6 direcciones, cómo se sabe que la partida terminó, qué hace el VariantRegistry, qué habría que agregar para una quinta variante y qué prueba cada test.
+
+## 2026-12-04 16:50:18 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
+
+> /open-pr
+
+## 2026-12-04 21:01:10 UTC-04:00 · `feature/board-and-match-screen` · session `691855c3`
+
+> <pasted_content id="d030">
+> Mi PR de feature/board-and-match-screen tiene un conflicto con develop en AI_USAGE.md, porque se fusionó el PR #27 de Hexa Lines. Resuélvelo como hicimos en feature/account-use-cases:
+> 1. git fetch y merge de origin/develop en esta rama (merge, no rebase).
+> 2. En el conflicto de AI_USAGE.md (la fila de Claude Code en la tabla de herramientas) quédate con las dos cosas, así: "... game variants (Hexa Merge, Hexa Lines); board rendering and the match screen". No cambies nada más de ese archivo.
+> 3. Antes del commit corre npm test y npm run typecheck; tienen que estar en verde.
+> 4. Mensaje del commit: chore(ai-usage): merge develop into feature/board-and-match-screen
+> 5. Haz push de la rama. No abras otro PR: el que ya existe se actualiza solo.
+> Si aparece algún conflicto fuera de AI_USAGE.md, para y avísame.
+> </pasted_content id="d030">
+
+## 2026-12-04 21:45:08 UTC-04:00 · `develop` · session `c652342b`
+
+> /start-task feature hexa-lines-view
+
+## 2026-12-04 21:45:39 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> <pasted_content id="ded8">
+> Quiero que Hexa Lines se pueda jugar en pantalla (FUN-04, LIN-02, LIN-03, LIN-06) usando la pantalla de partida genérica que ya está en develop (GameViewModel, BoardRenderer, VariantRegistry). Solo el plan, sin código todavía.
+>
+> Lo que necesito:
+> 1. Una bandeja genérica: GameView agrega las piezas en oferta. Por cada hueco, la forma de la pieza (celdas relativas) y su color, o vacío si ya se usó, para que las demás no se muevan (como hace Tray). Merge devuelve una bandeja vacía. Hexa Fit la va a reutilizar después (sus piezas vienen del nivel y se pueden rotar), así que nada de nombres de Lines en lo genérico.
+> 2. Un componente de bandeja en src/presentation/components/ que dibuja esas piezas debajo del tablero, con el mismo HexLayout y más chicas.
+> 3. Arrastrar: el jugador toma una pieza de la bandeja y la suelta sobre el tablero. Mientras arrastra, la pieza sigue al dedo o al mouse. Al soltar se emite un gesto nuevo, subclase de Gesture (por ejemplo DropPiece, con el hueco y la celda del tablero donde cae el ancla de la pieza). Si la suelta fuera del tablero, o la jugada se rechaza porque no cabe, la pieza vuelve a la bandeja y no pasa nada más.
+> 4. Para saber la celda, HexLayout agrega la inversa de toPixel: de un píxel a la HexCoord más cercana (redondeo en coordenadas cúbicas, Red Blob Games).
+> 5. Hexa Lines en src/presentation/variants/hexa-lines/: un presenter (LinesState y LinesStats → GameView: el color de cada celda desde una tabla nombre de color → color de pantalla, la bandeja, el puntaje y la racha) y un gesture mapper (DropPiece → PlacePieceMove; cualquier otro gesto, nada).
+> 6. El tablero de Lines tiene radio 4 (61 celdas): el tamaño de celda tiene que ajustarse al ancho de la pantalla para que entre en un teléfono. Que sirva también para Merge.
+> 7. Registrar Hexa Lines en el VariantRegistry con HexaLinesFactory, CounterBasedRandom y MathRandomSeedSource. No tiene deshacer (undoLimit 0), así que los botones no deberían aparecer solos.
+> 8. Los textos nuevos (por ejemplo "Racha") con t(), en es y en.
+>
+> Reglas:
+> - No toques src/domain, src/application ni src/infrastructure. Si al dominio de Lines le falta algo, dímelo en el plan y se lo pido a Matias.
+> - GameViewModel e IVariantModule no deberían cambiar: eso es lo que quiero demostrar. La pantalla de partida puede cambiar solo para mostrar la bandeja de forma genérica. Si algo más tiene que cambiar, explícame por qué.
+> - Nada de if ni switch por variante.
+> - Tiene que funcionar en web con el mouse y en el teléfono con gesture-handler 3.3, como el BoardRenderer.
+> - Tests: solo los esenciales, 4 o 5. HexLayout de píxel a celda (ida y vuelta, y un punto cerca del borde entre dos celdas); el gesture mapper de Lines (DropPiece da el PlacePieceMove correcto y un Swipe no da nada); el presenter (un hueco usado de la bandeja sale vacío). Nombres should_... y Arrange/Act/Assert.
+> - Ningún commit con tests en rojo: cada commit lleva su test y su código. Los tests de arquitectura siguen pasando.
+> - Si necesitas un paquete, pregúntame antes; se instala con npx expo install.
+> - README: actualiza la sección del render con la bandeja y el arrastre, y cómo una variante con piezas las muestra.
+>
+> En el plan dime:
+> - qué archivos creas o cambias y en qué capa;
+> - cómo queda la bandeja en GameView y el gesto de soltar una pieza;
+> - cómo pasas de la posición del dedo en la pantalla a una celda del tablero;
+> - si la pantalla de partida, GameViewModel o IVariantModule cambian, y por qué;
+> - qué prueba cada test, en una línea;
+> - si algo choca con el README, el SPEC o la configuración.
+> </pasted_content id="ded8">
+
+## 2026-12-04 22:17:46 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> <pasted_content id="ded8">
+> Probé Hexa Lines en web (Safari) y el arrastre no funciona. Al hacer clic en una pieza de la bandeja, su hueco queda vacío y aparece la pieza grande (al tamaño del tablero), un poco por encima del clic, pero queda congelada: no sigue al mouse y al soltar no pasa nada. Solo desaparece cuando agarro otra pieza. O sea, el arrastre empieza pero nunca llegan onUpdate ni onDeactivate.
+> Mi sospecha: al empezar el arrastre, PieceTray reemplaza la pieza por un hueco vacío sin gesto, eso desmonta el GestureDetector de esa pieza y el pan se corta sin terminar. Confírmalo leyendo el código y explícamelo antes de cambiar nada.
+> Si es eso, el arreglo es mantener montado el detector del hueco durante el arrastre y solo ocultar la pieza (por ejemplo con opacity 0). Revisa también que, si el gesto se cancela o termina de cualquier forma, el arrastre se limpie siempre (onFinalize), para que la pieza grande nunca quede colgada. Va en un commit fix(ui) aparte, con la suite en verde.
+> </pasted_content id="ded8">
+
+## 2026-12-04 22:25:39 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: por qué agregar Hexa Lines no cambió GameViewModel ni IVariantModule, qué es la bandeja genérica y cómo la reutilizaría Hexa Fit, cómo se pasa de la posición del dedo a una casilla (centroide, levantamiento, marco de PlayArea y redondeo cúbico), por qué lo que se ve y donde cae salen de una sola función, qué falta en el dominio (Tray sin número de huecos) y qué prueba cada test.
+
+## 2026-12-04 22:26:59 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> /open-pr

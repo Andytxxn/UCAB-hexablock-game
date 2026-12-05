@@ -58,6 +58,8 @@ main, app ────┘
   MurmurHash3 finalizer; tests use any fixed seed (MRG-08, TST-04).
 - The seed of each new match comes from `ISeedSource` (`domain/engine/seed-source.ts`, team decision 2026-12-03),
   injected into the factory of a variant that draws at random next to `IRandom`; `createMatch` takes no seed.
+  `MathRandomSeedSource` (`infrastructure/system/`) takes an unsigned 32-bit seed from `Math.random`; only the
+  seed comes from the platform, every draw of the match then comes from it.
   Tests give a fixed one.
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
@@ -145,8 +147,8 @@ game's moves, stats and progress together without the use case knowing which gam
 | `GetLeaderboardUseCase` | none | `{ gameId, level?, limit }` → entries | `ILeaderboardGateway` |
 | `LoginUseCase`, `RegisterUseCase` | none | credentials → `AuthSession` | `IAuthGateway`, `IAuthSession` |
 
-- **The screen holds the match.** `StartGameUseCase` returns the `IMatch`, and the match screen passes it to
-  the other match use cases. No use case keeps a match between calls.
+- **The match screen's view model holds the match.** `StartGameUseCase` returns the `IMatch`, and
+  `GameViewModel` passes it to the other match use cases. No use case keeps a match between calls.
 - **`ApplyMoveUseCase` only delegates.** It exists so that an aspect wrapping it (logging, profiling) sees
   every move of the four games in one place (AOP-05).
 - **Each one takes only what it uses (ISP).** `UndoMoveUseCase` and `RedoMoveUseCase` take an `IUndoable`
@@ -347,6 +349,76 @@ Team decisions (2026-12-04):
 | `HEXA_SORT` | `hexa-sort-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
 | `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level |
 
+## Board rendering and the match screen
+
+The match screen (`presentation/screens/match-screen.tsx`) and the board are written once for the four games
+(FUN-03, ARC-06). The screen never knows which game it shows: it gets an `IVariantModule`, sends it gestures and
+draws the plain `GameView` it returns.
+
+| Piece | File | Role |
+|---|---|---|
+| `HexLayout` | `presentation/components/hex-layout.ts` | Pure geometry, no React: `toPixel(coord)` for pointy-top cells (`x = size·√3·(q + r/2)`, `y = size·3/2·r`, Red Blob Games) and its inverse `fromPixel(point)` (cube rounding), the 6 `corners` of a cell, the `bounds` of a board, and `fitting(coords, maxWidth, maxSize)`, the largest cell size at which a board fits a width |
+| `GameView`, `CellView`, `ScoreLine`, `PieceView` | `presentation/viewmodel/game-view.ts` | Plain data that knows no variant: every cell of the board (empty ones too) with its coordinate, text and colour, the score lines as i18n key and value, and `pieces`, the pieces on offer, one per slot: its cells relative to its anchor (0, 0) and its colour, or `undefined` for a used slot. A game without pieces returns `[]` |
+| `Gesture`, `Swipe`, `DropPiece` | `presentation/viewmodel/gesture.ts` | What the player does. A `Swipe` (angle and distance) on the board, or a `DropPiece` (the slot and the board cell under the piece's anchor) when a piece is let go over the board. A tap on a cell will be another subclass |
+| `IVariantModule` | `presentation/viewmodel/variant-module.ts` | What the screen sees: `start(level?)`, `play(gesture)`, `undo()`, `redo()`, `canUndo()`, `canRedo()`, `view()` and `outcome()` (`MatchOutcome`: playing, won, lost). No type parameters |
+| `GameViewModel<TMove, TState, TStats>` | `presentation/viewmodel/game-view-model.ts` | Implements `IVariantModule` once for every variant. Holds the `IMatch` from `StartGameUseCase` and plays it with `ApplyMoveUseCase`, `UndoMoveUseCase` and `RedoMoveUseCase`, received through `IUseCase` so aspects can wrap them. Learns the match is over from the `GameWon` or `GameLost` of the played turn, never by asking the variant |
+| `IStatePresenter<TState, TStats>`, `IGestureMapper<TMove>` | `presentation/viewmodel/` | **Strategy**: the only variant-specific parts of the view model. The presenter turns state and stats into a `GameView`; the mapper turns a `Gesture` into a move, or `undefined` for a gesture that is no move of that game |
+| `MergePresenter`, `MergeGestureMapper` | `presentation/variants/hexa-merge/` | Hexa Merge's pair: each tile's value with a colour per value from a table, and the score; a swipe to the nearest of the 6 directions |
+| `LinesPresenter`, `LinesGestureMapper` | `presentation/variants/hexa-lines/` | Hexa Lines' pair: each filled cell in its colour from a table (colour name → screen colour), the tray with used slots left empty, the score and the streak; a `DropPiece` to the `PlacePieceMove` of that slot and cell, any other gesture to no move. The presenter takes the tray size in its constructor (`DEFAULT_LINES_CONFIG.traySize`), since `Tray` does not expose it |
+| `BoardRenderer` | `presentation/components/board-renderer.tsx` | Draws any `GameView` with react-native-svg and `HexLayout`, and reports swipes through gesture-handler 3 (`usePanGesture` with JS callbacks, `onDeactivate`). Works with a finger and with a mouse on the web |
+| `PieceTray`, `PieceShape` | `presentation/components/piece-tray.tsx` | Draws `GameView.pieces` in a row under the board at half the board's cell size. Every slot has the box of the largest piece, so a used slot keeps its place. Each piece has its own `usePanGesture` (test id `piece-<slot>`) and reports the drag in window pixels. While a piece is dragged its slot only hides it (opacity 0): unmounting it would end its gesture mid-drag. `onFinalize` clears the drag however the gesture ends |
+| `PieceDrag` | `presentation/components/piece-drag.ts` | Pure geometry: `anchorAt(finger, cells)`, where the anchor of a dragged piece goes, and `cellAt(finger, cells, boardOrigin)`, the board cell it lands on, from the same numbers |
+| `PlayArea` | `presentation/components/play-area.tsx` | The board, the tray and the dragged piece, for any game. Fits the cell size to its width (`HexLayout.fitting`, at most 36 px), draws the dragged piece at the board's size in an absolute layer, and emits `DropPiece` when it is let go over a board cell |
+| `useVariantModule` | `presentation/hooks/use-variant-module.ts` | Starts the match and makes React draw again after every action |
+| `VariantRegistry`, `VARIANTS` | `main/variant-registry.ts` | One builder per `gameId`. `app/games/[gameId]/play.tsx` asks it for a module; an id with no builder shows "Coming soon" |
+
+**Why the screen needs no generics.** What goes in (`Gesture`) and what comes out (`GameView`, `MatchOutcome`,
+booleans) are the same for every game. The variant's move, state and stats types stay inside
+`GameViewModel`; the compiler checks that the factory, the presenter and the mapper agree on them once, where
+`VARIANTS` builds the module. Outside, every module is the same type, so the registry holds them in one map
+with no `switch` on the game.
+
+**From a swipe to a direction.** `BoardRenderer` measures the swipe with y pointing up
+(`angle = atan2(−dy, dx)`, since screen y grows downwards). With pointy-top cells the 6 neighbours lie at:
+
+| Angle | 0° | 60° | 120° | 180° | 240° | 300° |
+|---|---|---|---|---|---|---|
+| `HexDirection` | East | NorthEast | NorthWest | West | SouthWest | SouthEast |
+
+That is the order of `HexDirection.ALL`, so `MergeGestureMapper` rounds the angle to the nearest multiple
+of 60° and takes that index modulo 6 (negative angles and angles near 360° wrap to East). A swipe shorter than
+30 px is no move.
+
+**From a finger to a cell.** What the player sees and where the piece lands come from one function,
+`PieceDrag`, in one frame, `PlayArea`'s:
+
+1. The finger arrives in window pixels (`absoluteX`, `absoluteY`). When a drag starts, `PlayArea` measures
+   itself with `measureInWindow` (web and native) and subtracts that offset.
+2. The finger holds the piece by its centroid, lifted 1.5 cells above it so the finger does not hide it:
+   `anchor = finger − (0, lift) − centroid`, where the centroid is the mean of `toPixel` of the piece's cells
+   and the anchor (0, 0) is at the origin. The dragged piece is drawn with its anchor there.
+3. On release, the anchor minus the board's cell (0, 0) (the board's `onLayout` position plus the `origin` of its
+   `bounds`, the shift `BoardRenderer` draws with) goes through `HexLayout.fromPixel`. It rounds in cube
+   coordinates: round q, r and s = −q − r, and recompute the one that moved most from the other two. Rounding
+   q and r on their own picks the wrong cell near a corner.
+4. A cell off the board emits nothing. Otherwise `PlayArea` emits `DropPiece(slot, cell)`; if the rules reject
+   the move (it does not fit) the state does not change. In both cases the piece is back in its slot, since
+   the tray only hides it while it is dragged.
+
+**A variant with pieces.** Its presenter fills `GameView.pieces` (one entry per slot, `undefined` once used)
+and its gesture mapper reads `DropPiece`. A variant without pieces returns `pieces: []` and the tray draws
+nothing, so the screen has no check on the game. Hexa Fit will put the way each piece faces now in its
+`cells`; turning a piece will be another `Gesture`. `GameViewModel` and `IVariantModule` did not change to
+add Hexa Lines: it is a presenter, a gesture mapper and one entry in `VARIANTS`.
+
+The undo and redo buttons appear only while `canUndo()` or `canRedo()` is true. When the match ends the screen
+shows a simple "You won" or "You lost" notice with "Play again"; the real victory and defeat screens (FUN-07)
+and saving the high score (FUN-09) come later.
+
+**gesture-handler 3.** `GestureDetector` must be inside `GestureHandlerRootView` on Android and iOS (it throws
+in development otherwise), so `app/_layout.tsx` wraps the whole app in it. Jest loads
+`react-native-gesture-handler/jestSetup.js` (`setupFiles` in `package.json`).
+
 ## AOP
 
 Cross-cutting concerns live in **aspects**, kept out of business code: no use case logs, measures time or
@@ -421,19 +493,20 @@ UCAB-hexablock-game/
 │   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
 │   │   ├── api/                #   HTTP client for UCAB-hexablock-api, auth and leaderboard gateways
 │   │   ├── audio/              #   expo-audio adapter and the listener of the domain event bus
-│   │   └── system/             #   CounterBasedRandom (IRandom) and SystemClock (IClock)
+│   │   └── system/             #   CounterBasedRandom (IRandom), MathRandomSeedSource (ISeedSource), SystemClock (IClock)
 │   ├── presentation/           # Interface adapters — driving side
 │   │   ├── screens/            #   shared screens (home, game and level selection, match, victory, defeat),
 │   │   │                       #   no conditionals on the variant
-│   │   ├── components/         #   BoardRenderer and hex board (react-native-svg), HexLayout, pieces, buttons
-│   │   ├── viewmodel/          #   GameViewModel, GameView, Gesture, IVariantModule
+│   │   ├── components/         #   BoardRenderer (react-native-svg, gesture-handler), HexLayout
+│   │   ├── viewmodel/          #   IVariantModule, GameViewModel, GameView, Gesture, MatchOutcome,
+│   │   │                       #   IStatePresenter, IGestureMapper
 │   │   ├── variants/           #   one folder per variant: state presenter and gesture mapper
 │   │   ├── hooks/              #   bridge between the view models and React
 │   │   ├── i18n/               #   i18next setup, Language enum (device language, Spanish otherwise) and
 │   │   │                       #   locales/ (es, en)
 │   │   └── theme/
-│   └── main/                   # Frameworks & drivers — composition root: VariantModule, VariantRegistry,
-│                               # dependency wiring and games.ts (the home selector's list)
+│   └── main/                   # Frameworks & drivers — composition root: VariantRegistry (one builder per
+│                               # game), dependency wiring and games.ts (the home selector's list)
 ├── assets/
 │   └── levels/                 # level configuration files: hexa-fit/ (15+), hexa-sort/ (10+)
 ├── drizzle/                    # SQL migrations generated by drizzle-kit
@@ -447,14 +520,16 @@ UCAB-hexablock-game/
 
 Unit tests live next to the code they test (`*.test.ts`).
 
-`VariantModule` lives in `main/` because it joins pieces from both sides of the adapters ring: the
-presenter and gesture mapper from `presentation/`, the state mapper and level parser from `infrastructure/`.
-Those two folders never import each other; the screens only see the non-generic `IVariantModule`.
+`VariantRegistry` lives in `main/` because each game's builder joins pieces from both sides of the adapters
+ring: the presenter and gesture mapper from `presentation/`, the random generator and seed source (and later
+the state mapper and level parser) from `infrastructure/`. Those two folders never import each other; the
+screens only see the non-generic `IVariantModule`.
 
 Adding a fifth variant means adding a folder under `domain/variants/` (rules, state, factory) and one under
-`presentation/variants/` (presenter, gesture mapper), its state mapper and, if it has levels, its level parser
-in `infrastructure/`, and registering its module in `main/`. The engine, the use cases and the shared screens
-do not change.
+`presentation/variants/` (an `IStatePresenter` and an `IGestureMapper`, plus a new `Gesture` subclass if it
+needs a gesture the board does not emit yet), its state mapper and, if it has levels, its level parser in
+`infrastructure/`, and one builder in `VARIANTS` (`main/variant-registry.ts`). The engine, the use cases,
+`GameViewModel`, `BoardRenderer` and the shared screens do not change.
 
 ### Navigation and the game selector
 
@@ -469,5 +544,6 @@ otherwise: the route comes from the data, never from the id, so the screen has n
 Every visible text comes from `t()`, the game names included (`games.<gameId>` in each locale).
 
 **Adding a game to the selector:** one entry in `GAMES` (`src/main/games.ts`) and its name under `games` in
-`src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. Once the
-variant modules exist, `GAMES` will be derived from the `VariantRegistry`.
+`src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
+is not derived from the `VariantRegistry` yet: only Hexa Merge is registered, and the other three games must
+stay on the home screen, where their match screen says "Coming soon".
