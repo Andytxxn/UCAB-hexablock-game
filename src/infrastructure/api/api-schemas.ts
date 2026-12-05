@@ -16,3 +16,16 @@ export const authSessionSchema = z.object({
 export const leaderboardSchema = z.array(
   z.object({ rank: z.number().int(), username: z.string(), score: z.number() }),
 );
+
+/** `ProgressResponseDto`: the body of PUT /games/{gameId}/progress. Its `gameId` is not read. */
+export const progressSchema = z.object({
+  highScore: z.number().int().min(0),
+  records: z.array(
+    z.object({
+      number: z.number().int().min(1),
+      stars: z.number().int().min(0).max(3),
+      bestScore: z.number().int().min(0),
+      completed: z.boolean(),
+    }),
+  ),
+});
