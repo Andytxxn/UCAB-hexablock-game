@@ -242,3 +242,41 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > 5. Haz push de la rama. No abras otro PR: el que ya existe se actualiza solo.
 > Si aparece algún conflicto fuera de AI_USAGE.md, para y avísame.
 > </pasted_content id="d030">
+
+## 2026-12-04 21:45:08 UTC-04:00 · `develop` · session `c652342b`
+
+> /start-task feature hexa-lines-view
+
+## 2026-12-04 21:45:39 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> <pasted_content id="ded8">
+> Quiero que Hexa Lines se pueda jugar en pantalla (FUN-04, LIN-02, LIN-03, LIN-06) usando la pantalla de partida genérica que ya está en develop (GameViewModel, BoardRenderer, VariantRegistry). Solo el plan, sin código todavía.
+>
+> Lo que necesito:
+> 1. Una bandeja genérica: GameView agrega las piezas en oferta. Por cada hueco, la forma de la pieza (celdas relativas) y su color, o vacío si ya se usó, para que las demás no se muevan (como hace Tray). Merge devuelve una bandeja vacía. Hexa Fit la va a reutilizar después (sus piezas vienen del nivel y se pueden rotar), así que nada de nombres de Lines en lo genérico.
+> 2. Un componente de bandeja en src/presentation/components/ que dibuja esas piezas debajo del tablero, con el mismo HexLayout y más chicas.
+> 3. Arrastrar: el jugador toma una pieza de la bandeja y la suelta sobre el tablero. Mientras arrastra, la pieza sigue al dedo o al mouse. Al soltar se emite un gesto nuevo, subclase de Gesture (por ejemplo DropPiece, con el hueco y la celda del tablero donde cae el ancla de la pieza). Si la suelta fuera del tablero, o la jugada se rechaza porque no cabe, la pieza vuelve a la bandeja y no pasa nada más.
+> 4. Para saber la celda, HexLayout agrega la inversa de toPixel: de un píxel a la HexCoord más cercana (redondeo en coordenadas cúbicas, Red Blob Games).
+> 5. Hexa Lines en src/presentation/variants/hexa-lines/: un presenter (LinesState y LinesStats → GameView: el color de cada celda desde una tabla nombre de color → color de pantalla, la bandeja, el puntaje y la racha) y un gesture mapper (DropPiece → PlacePieceMove; cualquier otro gesto, nada).
+> 6. El tablero de Lines tiene radio 4 (61 celdas): el tamaño de celda tiene que ajustarse al ancho de la pantalla para que entre en un teléfono. Que sirva también para Merge.
+> 7. Registrar Hexa Lines en el VariantRegistry con HexaLinesFactory, CounterBasedRandom y MathRandomSeedSource. No tiene deshacer (undoLimit 0), así que los botones no deberían aparecer solos.
+> 8. Los textos nuevos (por ejemplo "Racha") con t(), en es y en.
+>
+> Reglas:
+> - No toques src/domain, src/application ni src/infrastructure. Si al dominio de Lines le falta algo, dímelo en el plan y se lo pido a Matias.
+> - GameViewModel e IVariantModule no deberían cambiar: eso es lo que quiero demostrar. La pantalla de partida puede cambiar solo para mostrar la bandeja de forma genérica. Si algo más tiene que cambiar, explícame por qué.
+> - Nada de if ni switch por variante.
+> - Tiene que funcionar en web con el mouse y en el teléfono con gesture-handler 3.3, como el BoardRenderer.
+> - Tests: solo los esenciales, 4 o 5. HexLayout de píxel a celda (ida y vuelta, y un punto cerca del borde entre dos celdas); el gesture mapper de Lines (DropPiece da el PlacePieceMove correcto y un Swipe no da nada); el presenter (un hueco usado de la bandeja sale vacío). Nombres should_... y Arrange/Act/Assert.
+> - Ningún commit con tests en rojo: cada commit lleva su test y su código. Los tests de arquitectura siguen pasando.
+> - Si necesitas un paquete, pregúntame antes; se instala con npx expo install.
+> - README: actualiza la sección del render con la bandeja y el arrastre, y cómo una variante con piezas las muestra.
+>
+> En el plan dime:
+> - qué archivos creas o cambias y en qué capa;
+> - cómo queda la bandeja en GameView y el gesto de soltar una pieza;
+> - cómo pasas de la posición del dedo en la pantalla a una celda del tablero;
+> - si la pantalla de partida, GameViewModel o IVariantModule cambian, y por qué;
+> - qué prueba cada test, en una línea;
+> - si algo choca con el README, el SPEC o la configuración.
+> </pasted_content id="ded8">
