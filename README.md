@@ -260,8 +260,37 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | `HexCoord` | `hex-coord.ts` | A cell: `neighbor(direction)`, `neighbors()`, `distanceTo`, and `rotate60(steps)` around the origin, counterclockwise for positive steps (FIT-03) |
 | `HexDirection` | `hex-direction.ts` | The 6 directions (`ALL`, counterclockwise from East) and one per axis (`AXES`). Names assume pointy-top cells; the domain only uses the steps. A slide in Hexa Merge is one of them |
 | `IBoardShape`, `HexagonShape`, `FigureShape` | `board-shape.ts`, `hexagon-shape.ts`, `figure-shape.ts` | **Strategy**: which cells a board has. A hexagon of a radius (Hexa Lines 4, Hexa Sort and Hexa Merge 2) or a level's figure (Hexa Fit). A new board size is a new radius, not a change to the board (ENG-09) |
-| `Piece` | `piece.ts` | A polyhex: its cells relative to an anchor, immutable and kept in a canonical form, so `equals` compares shapes wherever they were drawn. `rotate60(steps)` turns it (FIT-03) and `placedAt(origin)` gives the board cells it covers. What a piece carries besides its shape (a Hexa Lines colour, a Hexa Fit id) belongs to the variant |
+| `Piece` | `piece.ts` | A polyhex: its cells relative to an anchor, immutable and kept in a canonical form, so `equals` compares shapes wherever they were drawn. `rotate60(steps)` turns it (FIT-03), `orientations()` lists the distinct ways it can face (Hexa Lines, where the player cannot rotate, offers each one as a piece) and `placedAt(origin)` gives the board cells it covers. What a piece carries besides its shape (a Hexa Lines colour, a Hexa Fit id) belongs to the variant |
 | `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | **Iterator**: walks the board without exposing its storage. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
+| `HexBoard.contains` | `hex-board.ts` | Whether a cell belongs to the shape. `isEmpty` is also true outside it, so a piece that may stick out of the board (Hexa Lines) asks both |
+
+### Hexa Lines
+
+`src/domain/variants/hexa-lines/`, LIN-01…08. Team decisions (2026-12-04):
+
+- **Catalogue**: 8 shapes of 1 to 5 cells (single, domino, straight 3, triangle, bent 3, straight 4, rhombus,
+  straight 5), one colour each. The player cannot rotate (LIN-03), so each orientation is its own piece: 24
+  pieces. A shape's weight is its chance, split evenly among its orientations; small shapes weigh more.
+- **Tray**: 3 independent draws from the catalogue (`RandomPieceSource`), with no check that a piece fits;
+  a tray where nothing fits ends the match (LIN-07).
+- **Score**: one point per cell placed, plus `10 × L × L × streak × streakMultiplier` when a move clears `L`
+  lines; the streak counts the clearing moves in a row, this one included, and a move that clears nothing
+  resets it. `streakMultiplier` is configurable and 1 by default. Two lines on the third clearing move in a
+  row: `10 × 2 × 2 × 3 × 1 = 120`. The best match is the higher score.
+
+| Piece | File | Role |
+|---|---|---|
+| `Color` | `color.ts` | The cell: the colour of the piece that filled it. The UI decides how it looks |
+| `TrayPiece`, `Tray` | `tray-piece.ts`, `tray.ts` | A piece on offer (a `Piece` in a fixed orientation plus its colour) and the tray of slots. A used slot stays empty so the others keep their place |
+| `TrayDealer` | `tray-dealer.ts` | Deals a full tray with `traySize` draws in a row from the piece source, from the `SeededDrawCursor` in the state |
+| `PlacePieceMove` | `place-piece-move.ts` | The move: a tray slot and the cell its anchor goes on |
+| `LinesState` | `lines-state.ts` | The board, the tray and the cursor of the next tray |
+| `LinesRules` | `lines-rules.ts` | **Strategy** (`IGameRules`): places the piece where all its cells are on the board and empty, clears every full line of the 3 axes (all found before any is emptied, so crossing lines all count), deals a new tray when the last piece is used and ends the match with `GameLost` when no piece on offer fits. There is no victory |
+| `PiecePlaced`, `LinesCleared` | `piece-placed.ts`, `lines-cleared.ts` | Domain events: the cells a move covered and the lines it cleared |
+| `LinesScoring`, `LinesStats` | `lines-scoring.ts`, `lines-stats.ts` | **Strategy** (`IScoringPolicy`): the score above (LIN-08), from the events alone. `LinesStats` holds the score and the streak and implements `IComparable` by score, so `HighScoreProgressModel` keeps the best match |
+| `LinesConfig`, `DEFAULT_LINES_CONFIG` | `lines-config.ts` | The radius, tray size, line bonus, streak multiplier and catalogue (shapes as `[q, r]` cells), with the team's values as the default. A new piece shape or another bonus is a config change (ENG-09) |
+| `HEXA_LINES` | `hexa-lines-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
+| `HexaLinesFactory` | `hexa-lines-factory.ts` | **Abstract Factory**: turns the catalogue into one weighted piece per orientation and builds the match from its `LinesConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource` |
 
 ### Hexa Merge
 

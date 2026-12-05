@@ -27,6 +27,19 @@ export class Piece {
     return Piece.of(this.cells.map((c) => c.rotate60(steps)));
   }
 
+  /**
+   * Every distinct way the shape can face, starting with this one: a symmetric shape has fewer than 6
+   * (a bar 3, a triangle 2). For a variant where the player cannot rotate, each one is its own piece.
+   */
+  orientations(): Piece[] {
+    const all: Piece[] = [];
+    for (let steps = 0; steps < 6; steps++) {
+      const turned = this.rotate60(steps);
+      if (!all.some((p) => p.equals(turned))) all.push(turned);
+    }
+    return all;
+  }
+
   /** The board cells the piece covers with its anchor on `origin`. */
   placedAt(origin: HexCoord): HexCoord[] {
     return this.cells.map((c) => HexCoord.of(origin.q + c.q, origin.r + c.r));

@@ -61,6 +61,19 @@ describe('Piece', () => {
   });
 
   it.each([
+    { name: 'single', piece: Piece.of([HexCoord.of(0, 0)]), count: 1 },
+    { name: 'bar', piece: bar(), count: 3 },
+    { name: 'triangle', piece: triangle(), count: 2 },
+  ])('should_list_$count_distinct_orientations_when_the_piece_is_a_$name', ({ piece, count }) => {
+    // Act
+    const orientations = piece.orientations();
+
+    // Assert
+    expect(orientations).toHaveLength(count);
+    expect(orientations[0].equals(piece)).toBe(true);
+  });
+
+  it.each([
     { name: 'empty', cells: [] },
     { name: 'repeated', cells: [HexCoord.of(0, 0), HexCoord.of(0, 0)] },
   ])('should_reject_the_cells_when_they_are_$name', ({ cells }) => {

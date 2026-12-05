@@ -230,3 +230,15 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-04 16:50:18 UTC-04:00 · `feature/board-and-match-screen` · session `bf8bd1f1`
 
 > /open-pr
+
+## 2026-12-04 21:01:10 UTC-04:00 · `feature/board-and-match-screen` · session `691855c3`
+
+> <pasted_content id="d030">
+> Mi PR de feature/board-and-match-screen tiene un conflicto con develop en AI_USAGE.md, porque se fusionó el PR #27 de Hexa Lines. Resuélvelo como hicimos en feature/account-use-cases:
+> 1. git fetch y merge de origin/develop en esta rama (merge, no rebase).
+> 2. En el conflicto de AI_USAGE.md (la fila de Claude Code en la tabla de herramientas) quédate con las dos cosas, así: "... game variants (Hexa Merge, Hexa Lines); board rendering and the match screen". No cambies nada más de ese archivo.
+> 3. Antes del commit corre npm test y npm run typecheck; tienen que estar en verde.
+> 4. Mensaje del commit: chore(ai-usage): merge develop into feature/board-and-match-screen
+> 5. Haz push de la rama. No abras otro PR: el que ya existe se actualiza solo.
+> Si aparece algún conflicto fuera de AI_USAGE.md, para y avísame.
+> </pasted_content id="d030">

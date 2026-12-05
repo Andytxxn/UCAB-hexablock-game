@@ -38,6 +38,11 @@ export class HexBoard<TCell> {
     }
   }
 
+  /** Whether the cell is part of the board's shape: `isEmpty` is also true outside it. */
+  contains(c: HexCoord): boolean {
+    return this.shape.contains(c);
+  }
+
   isEmpty(c: HexCoord): boolean {
     return !this.cells.has(c.key);
   }

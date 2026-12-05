@@ -396,3 +396,43 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-03 19:44:10 UTC-04:00 · `feature/hexa-merge` · session `1c6b94f3`
 
 > Muy bien, me parecen bien estos cambios que propones. Vamos a implementarlos, como bien dices, en un PR de refactor. Pero también estaquéalo sobre el que abrimos para para crear hexa merge. Y vamos a hacer un cambio también pequeño. Vamos a buscar en el código, en el dominio, todo lo que sea export function solo. O sea, eso no me gusta, tener funciones sueltas que no estén dentro de una clase. No deberían estar dentro de clases. Aunque sea una sola clase que tenga un método, igual. No es bueno tener el export function así sin nada más. Bueno, sería eso. Y bueno, nada, sí, modificar el código con estos cambios.
+
+## 2026-12-03 20:03:51 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `1c6b94f3`
+
+> Excelente. Ahora, finalmente, ¿no te parece que en Examerge Factory podemos prescindir de el seed que nada más está para generar el initial state? Porque al final de cuentas lo que hace es dropear unas fichas en el tablero. Y bueno, necesitamos justamente el seed para mantener el context del cursor. Pero no podríamos utilizar directamente un método que exponga el game rules de Examerge para generar eso de una vez.
+
+## 2026-12-04 12:30:34 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
+
+> continua con la actividad 4.2
+
+## 2026-12-04 12:33:14 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
+
+> mergea lo que hace falta en develop, los pr 23 al 25
+
+## 2026-12-04 12:38:05 UTC-04:00 · `refactor/engine-turn-and-scoring` · session `0ea49a93`
+
+> sigue con la 4.2
+
+## 2026-12-04 13:33:25 UTC-04:00 · `feature/hexa-lines` · session `0ea49a93`
+
+> que en el config de hexa lines exista un streakmultiplier, como esta ahorita esta seteado en 1, la idea es que sea un valor configurable y que no sume, sino multiplique al multiplier anterior, por ejemplo: streak * streakmultiplier, por default es 1.
+
+## 2026-12-04 13:52:21 UTC-04:00 · `feature/hexa-lines` · session `0ea49a93`
+
+> bien ahora continua con la 4.3
+
+## 2026-12-04 14:02:26 UTC-04:00 · `feature/hexa-sort` · session `0ea49a93`
+
+> continua
+
+## 2026-12-04 14:39:23 UTC-04:00 · `feature/hexa-sort` · session `0ea49a93`
+
+> muy bien pero hazle este cambio, cuando se llega al clear at, no se elimina toda la pila, solo el toprun, es decir, la pila superior de colores formada, las de abajo siguen estando, y al quedar descubiertas debe aplicarse la regla cascada, otra cosa, se valida que randomsouerce nunca entrege un colorstack con rangos de colores sucesivos iguales al clearAt?
+
+## 2026-12-04 14:54:03 UTC-04:00 · `feature/hexa-sort` · session `0ea49a93`
+
+> Sí, pero esa no es la mejor solución, porque estás acotando el height o el clear at del height. Realmente debería ser que tú puedas tener cualquier height, pero que internamente el stack no puede tener runs que sean mayores que clear at. Eso es lo que no puede pasar.
+
+## 2026-12-04 14:59:18 UTC-04:00 · `feature/hexa-sort` · session `0ea49a93`
+
+> abre los PR de lines y sort

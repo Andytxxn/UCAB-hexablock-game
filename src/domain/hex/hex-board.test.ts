@@ -61,6 +61,20 @@ describe('HexBoard', () => {
     expect(set).toThrow(CoordOutsideBoardError);
   });
 
+  it.each([
+    { cell: east, expected: true },
+    { cell: outside, expected: false },
+  ])('should_tell_whether_$cell.key_is_on_the_board_when_asked', ({ cell, expected }) => {
+    // Arrange
+    const board = HexBoard.empty<string>(twoCells);
+
+    // Act
+    const contains = board.contains(cell);
+
+    // Assert
+    expect(contains).toBe(expected);
+  });
+
   it('should_list_the_coords_of_its_shape', () => {
     // Arrange
     const board = HexBoard.empty<string>(twoCells);
