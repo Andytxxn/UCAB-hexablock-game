@@ -21,3 +21,11 @@ export class SessionExpiredError extends Error {
     this.name = 'SessionExpiredError';
   }
 }
+
+/** Registration rejected: a field breaks its rules (username, email or password). Carries the backend's reason. */
+export class InvalidAccountDataError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidAccountDataError';
+  }
+}
