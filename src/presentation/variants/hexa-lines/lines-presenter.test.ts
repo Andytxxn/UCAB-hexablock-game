@@ -5,7 +5,7 @@ import { Piece } from '@/domain/hex/piece';
 import { Color } from '@/domain/variants/hexa-lines/color';
 import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
-import { Tray } from '@/domain/variants/hexa-lines/tray';
+import { Tray } from '@/domain/engine/tray';
 import { TrayPiece } from '@/domain/variants/hexa-lines/tray-piece';
 
 import { LinesPresenter } from './lines-presenter';
