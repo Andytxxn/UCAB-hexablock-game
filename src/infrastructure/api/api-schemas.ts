@@ -11,3 +11,8 @@ export const authSessionSchema = z.object({
   username: z.string(),
   token: z.string(),
 });
+
+/** `LeaderboardEntryDto[]`: the body of GET /games/{gameId}/leaderboard. */
+export const leaderboardSchema = z.array(
+  z.object({ rank: z.number().int(), username: z.string(), score: z.number() }),
+);
