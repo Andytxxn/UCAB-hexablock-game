@@ -9,6 +9,7 @@
   "match": {
     "title": "Match",
     "score": "Score",
+    "streak": "Streak",
     "undo": "Undo",
     "redo": "Redo",
     "won": "You won!",

@@ -15,11 +15,25 @@ export interface ScoreLine {
 }
 
 /**
+ * A piece on offer, as the tray draws it: its cells relative to its anchor, which is (0, 0), and its fill
+ * colour. A game where pieces turn shows the way each one faces now.
+ */
+export interface PieceView {
+  readonly cells: readonly HexCoord[];
+  readonly color: string;
+}
+
+/**
  * What the match screen shows, as plain data that knows no variant. Each variant's presenter builds it from
  * its state and stats. `cells` holds every cell of the board, the empty ones too, so the renderer draws the
- * shape without knowing it.
+ * shape without knowing it. `pieces` holds the pieces on offer, one per slot.
  */
 export interface GameView {
   readonly cells: readonly CellView[];
   readonly score: readonly ScoreLine[];
+  /**
+   * One entry per slot: `undefined` for a used slot, so the others keep their place under the player's finger.
+   * Empty for a game without pieces.
+   */
+  readonly pieces: readonly (PieceView | undefined)[];
 }

@@ -30,6 +30,6 @@ export class MergePresenter implements IStatePresenter<MergeState, MergeStats> {
         ? { coord, label: String(tile.value), color: TILE_COLORS.get(tile.value) ?? HIGHEST_COLOR }
         : { coord, label: '', color: EMPTY_COLOR };
     });
-    return { cells, score: [{ label: 'match.score', value: String(stats.score) }] };
+    return { cells, score: [{ label: 'match.score', value: String(stats.score) }], pieces: [] };
   }
 }

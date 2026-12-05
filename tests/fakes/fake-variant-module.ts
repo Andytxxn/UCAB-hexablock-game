@@ -6,6 +6,7 @@ import { IVariantModule } from '@/presentation/viewmodel/variant-module';
 const ONE_CELL_VIEW: GameView = {
   cells: [{ coord: HexCoord.of(0, 0), label: '2', color: '#FFFFFF' }],
   score: [{ label: 'match.score', value: '0' }],
+  pieces: [],
 };
 
 /**
