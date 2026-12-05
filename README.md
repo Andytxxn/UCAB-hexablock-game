@@ -7,6 +7,7 @@ Requires Node.js 24 and npm.
 
 ```bash
 npm ci              # install dependencies
+cp .env.example .env  # then set EXPO_PUBLIC_API_URL to the UCAB-hexablock-api base URL
 npx expo start      # run the app (Expo Go or a development build)
 npm test            # run all test suites
 npm run typecheck   # TypeScript check
@@ -128,6 +129,47 @@ unknown id at runtime.
 `LevelDefinition` (`src/domain/levels/level-definition.ts`) is an interface with `id`, `gameId`, `number`
 (from 1) and `difficulty: Difficulty`. Each variant's level type (`FitLevel`, `SortLevel`) extends it, and
 its builder validates the level file.
+
+### HTTP client
+
+`src/infrastructure/api/` implements the driven ports that talk to UCAB-hexablock-api. It uses no HTTP library:
+
+- `HttpClient` (`http-client.ts`) sends and receives JSON and adds `Authorization: Bearer <token>` when
+  `IAuthSession` has a session. It takes `fetch` in its constructor, so tests pass `FakeFetch`
+  (`tests/fakes/fake-fetch.ts`) and no test touches the network (TST-04). The base URL comes from
+  `EXPO_PUBLIC_API_URL` (`api-config.ts`, see `.env.example`).
+- Every response body is checked with zod against the API's DTOs (`api-schemas.ts`) before a gateway reads
+  it. A request times out after 10 seconds (`AbortController`); the timeout can be set per client.
+- Errors are typed. The ones the UI must react to are port errors in `application/ports/out` (team decision,
+  2026-12-04): `NetworkError` (no network or a timeout), `SessionExpiredError` (401 `UNAUTHORIZED`),
+  `InvalidAccountDataError` (400 `VALIDATION_ERROR` on registration, with the API's message),
+  `AccountAlreadyExistsError` (409 `EMAIL_TAKEN` / `USERNAME_TAKEN`) and `InvalidCredentialsError`
+  (401 `INVALID_CREDENTIALS`). The rest stay in the adapter: `ApiError` (any other `{ error: { code, message } }`)
+  and `UnexpectedResponseError` (a body that is not JSON or breaks the contract).
+- `HttpAuthGateway` (`IAuthGateway`), `HttpLeaderboardGateway` (`ILeaderboardGateway`,
+  `GET /games/{gameId}/leaderboard?level=&limit=`) and `HttpProgressGateway<TProgress>` (`IProgressGateway`,
+  `PUT /games/{gameId}/progress`).
+
+**Progress mappers (Strategy).** The API keeps one progress JSON for every game:
+`{ highScore, records: [{ number, stars, bestScore, completed }] }`. `HttpProgressGateway<TProgress>` is
+written once and receives an `IProgressMapper<TProgress>` (`progress/progress-mapper.ts`) that translates one
+progress shape:
+
+- `EndlessProgressMapper<TStats>`: the best match's score is `highScore`. No best sends 0, and a high score
+  of 0 comes back as no best, since the API cannot tell them apart (accepted by the team).
+- `LevelProgressMapper<TStats extends LevelRecord>`: one record per level. The bound is there because the
+  mapper reads `number` and `state` itself (`completed` ↔ `LevelState.Completed`). It sends a high score
+  of 0. The API merges stars and best score separately, so a record that comes back may join the stars of
+  one match with the score of another (accepted by the team).
+
+Each mapper takes a codec (`progress/stats-codecs.ts`) with the only part that is specific to a variant: how
+to read its stats and how to build them back. `HighScoreCodec<TStats>` has `scoreOf` and `fromScore`.
+`LevelStatsCodec<TStats>` has `starsOf`, `scoreOf` and `fromResult`. Codecs today are in
+`infrastructure/api/variants/`: `linesHighScoreCodec` (a restored best has streak 0) and
+`mergeHighScoreCodec`. A level-based variant adds its codec when it lands, and a variant without stars reads 0.
+A new variant only adds a codec. The gateway and the mappers do not change (OCP).
+
+The contract tests (Pact, TST-12) are planned for the `test/api-contract` branch.
 
 ### Use cases
 
@@ -453,7 +495,9 @@ UCAB-hexablock-game/
 │   ├── infrastructure/         # Interface adapters — driven side
 │   │   ├── persistence/        #   Drizzle schema, SQLite and in-memory repositories, state mappers
 │   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
-│   │   ├── api/                #   HTTP client for UCAB-hexablock-api, auth and leaderboard gateways
+│   │   ├── api/                #   HttpClient for UCAB-hexablock-api, auth and leaderboard gateways,
+│   │   │   ├── progress/       #   HttpProgressGateway, progress mappers (Strategy) and codec interfaces
+│   │   │   └── variants/       #   each variant's stats codec
 │   │   ├── audio/              #   expo-audio adapter and the listener of the domain event bus
 │   │   └── system/             #   CounterBasedRandom (IRandom), MathRandomSeedSource (ISeedSource), SystemClock (IClock)
 │   ├── presentation/           # Interface adapters — driving side
@@ -489,7 +533,7 @@ screens only see the non-generic `IVariantModule`.
 
 Adding a fifth variant means adding a folder under `domain/variants/` (rules, state, factory) and one under
 `presentation/variants/` (an `IStatePresenter` and an `IGestureMapper`, plus a new `Gesture` subclass if it
-needs a gesture the board does not emit yet), its state mapper and, if it has levels, its level parser in
+needs a gesture the board does not emit yet), its state mapper, its stats codec and, if it has levels, its level parser in
 `infrastructure/`, and one builder in `VARIANTS` (`main/variant-registry.ts`). The engine, the use cases,
 `GameViewModel`, `BoardRenderer` and the shared screens do not change.
 
