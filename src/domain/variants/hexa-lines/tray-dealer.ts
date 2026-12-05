@@ -1,5 +1,5 @@
 import { IPieceSource, SeededDrawCursor } from '../../engine/piece-source';
-import { Tray } from './tray';
+import { Tray } from '../../engine/tray';
 import { TrayPiece } from './tray-piece';
 
 /** Deals a full tray (LIN-06): `size` independent draws in a row from the piece source (team decision 2026-12-04). */

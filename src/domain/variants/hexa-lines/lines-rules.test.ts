@@ -11,7 +11,7 @@ import { LinesRules } from './lines-rules';
 import { LinesState } from './lines-state';
 import { PiecePlaced } from './piece-placed';
 import { PlacePieceMove } from './place-piece-move';
-import { Tray } from './tray';
+import { Tray } from '../../engine/tray';
 import { TrayDealer } from './tray-dealer';
 import { TrayPiece } from './tray-piece';
 

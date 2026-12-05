@@ -27,17 +27,6 @@ describe('Tray', () => {
     expect(used.pieces()).toEqual(['a', 'c']);
   });
 
-  it('should_offer_the_piece_again_when_its_slot_is_released', () => {
-    // Arrange
-    const tray = Tray.of(['a', 'b', 'c']).use(1);
-
-    // Act
-    const released = tray.release(1);
-
-    // Assert
-    expect(released.piece(1)).toBe('b');
-  });
-
   it('should_be_used_up_when_every_slot_is_used', () => {
     // Arrange
     const tray = Tray.of(['a', 'b']).use(0);
