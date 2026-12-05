@@ -490,3 +490,19 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-05 18:53:59 UTC-04:00 · `feature/hexa-fit` · session `0ea49a93`
 
 > perfecto, abre una ultima branch implementando la fase 5 completa
+
+## 2026-12-05 19:23:27 UTC-04:00 · `feature/level-files` · session `0ea49a93`
+
+> donde existe el metodo donde se usa el builder para construir un nivel en especifico?
+
+## 2026-12-05 19:25:56 UTC-04:00 · `feature/level-files` · session `0ea49a93`
+
+> Algo importante, sefun las specs, los niveles no viven dentro de la api? y es game quien toma esa data de ahi en lugar de una carpeta assets?
+
+## 2026-12-05 19:28:22 UTC-04:00 · `feature/level-files` · session `0ea49a93`
+
+> abre un pr con todos estos cambios, dejando como pendiente que los niveles salgan de la api y no de assets
+
+## 2026-12-05 19:28:39 UTC-04:00 · `feature/level-files` · session `0ea49a93`
+
+> abre un pr stackeado con todos estos cambios, dejando como pendiente que los niveles salgan de la api y no de assets

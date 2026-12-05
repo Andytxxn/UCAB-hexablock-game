@@ -422,7 +422,14 @@ Team decisions (2026-12-04):
 ### Level files
 
 The levels of Hexa Fit and Hexa Sort are loaded from configuration files, not written in code (FUN-05, FIT-07,
-SRT-07). Team decisions (2026-12-05):
+SRT-07).
+
+> **Pending (SPEC §10, PRD-03):** the levels must come from the API (`GET /games/{gameId}/levels`, generic schema
+> with `data` per game, API-04 and API-05), so a level can be added without updating the app. Today they are
+> bundled in `assets/levels/`. The change is another `ILevelSource` over the HTTP client (made asynchronous),
+> decoders that read the API's envelope and pass `data` to the Builder, and these levels loaded into the API.
+
+Team decisions (2026-12-05):
 
 - **Format**: JSON, one file per level, in `assets/levels/hexa-fit/` (15) and `assets/levels/hexa-sort/` (10).
   Changing the format must not change the code that uses the levels (OCP): the format lives only in an
