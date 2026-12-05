@@ -4,10 +4,15 @@ import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { GameId } from '@/domain/shared/game-id';
+import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
+import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
+import { DEFAULT_LINES_CONFIG } from '@/domain/variants/hexa-lines/lines-config';
 import { HexaMergeFactory } from '@/domain/variants/hexa-merge/hexa-merge-factory';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
 import { CounterBasedRandom } from '@/infrastructure/system/counter-based-random';
 import { MathRandomSeedSource } from '@/infrastructure/system/math-random-seed-source';
+import { LinesGestureMapper } from '@/presentation/variants/hexa-lines/lines-gesture-mapper';
+import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
 import { MergeGestureMapper } from '@/presentation/variants/hexa-merge/merge-gesture-mapper';
 import { MergePresenter } from '@/presentation/variants/hexa-merge/merge-presenter';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
@@ -44,5 +49,21 @@ const buildHexaMerge = (): IVariantModule =>
     new MergeGestureMapper(),
   );
 
+/** No undo (undoLimit 0), so the screen shows no undo or redo button. The presenter's tray size is the factory's. */
+const buildHexaLines = (): IVariantModule =>
+  new GameViewModel(
+    new StartGameUseCase(new HexaLinesFactory(random, seeds), bus),
+    new ApplyMoveUseCase(),
+    new UndoMoveUseCase(),
+    new RedoMoveUseCase(),
+    new LinesPresenter(DEFAULT_LINES_CONFIG.traySize),
+    new LinesGestureMapper(),
+  );
+
 /** A new playable game is one entry here. */
-export const VARIANTS = new VariantRegistry(new Map([[HEXA_MERGE, buildHexaMerge]]));
+export const VARIANTS = new VariantRegistry(
+  new Map([
+    [HEXA_LINES, buildHexaLines],
+    [HEXA_MERGE, buildHexaMerge],
+  ]),
+);

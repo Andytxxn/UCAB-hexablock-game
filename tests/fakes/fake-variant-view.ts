@@ -17,7 +17,7 @@ export class FakePresenter implements IStatePresenter<FakeState, FakeStats> {
       label: String(state.total),
       color: '#FFFFFF',
     }));
-    return { cells, score: [{ label: 'match.score', value: String(stats.points) }] };
+    return { cells, score: [{ label: 'match.score', value: String(stats.points) }], pieces: [] };
   }
 }
 

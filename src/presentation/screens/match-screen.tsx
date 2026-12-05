@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { GameId } from '@/domain/shared/game-id';
-import { BoardRenderer } from '@/presentation/components/board-renderer';
+import { PlayArea } from '@/presentation/components/play-area';
 import { useVariantModule } from '@/presentation/hooks/use-variant-module';
 import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
 import type { IVariantModule } from '@/presentation/viewmodel/variant-module';
@@ -18,7 +18,7 @@ const OUTCOME_MESSAGE: Partial<Record<MatchOutcome, string>> = {
 };
 
 /**
- * The match, the same screen for every game: score, board, undo and redo, and a notice when the match ends.
+ * The match, the same screen for every game: score, board and pieces on offer, undo and redo, and a notice when the match ends.
  * It knows no variant: it gets an IVariantModule, or none for a game that cannot be played yet.
  */
 export function MatchScreen({ gameId, variant }: Props) {
@@ -44,7 +44,7 @@ function Match({ gameId, variant }: { gameId: GameId; variant: IVariantModule })
           {t(line.label)}: {line.value}
         </Text>
       ))}
-      {view && <BoardRenderer view={view} onGesture={(g) => void play(g)} />}
+      {view && <PlayArea view={view} onGesture={(g) => void play(g)} />}
       <View style={styles.actions}>
         {canUndo && (
           <Pressable accessibilityRole="button" style={styles.button} onPress={() => void undo()}>

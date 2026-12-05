@@ -9,6 +9,7 @@
   "match": {
     "title": "Partida",
     "score": "Puntaje",
+    "streak": "Racha",
     "undo": "Deshacer",
     "redo": "Rehacer",
     "won": "¡Ganaste!",

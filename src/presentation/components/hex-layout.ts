@@ -28,6 +28,35 @@ export class HexLayout {
     return { x: this.size * SQRT3 * (c.q + c.r / 2), y: this.size * 1.5 * c.r };
   }
 
+  /**
+   * The cell whose hexagon holds `p`, the inverse of `toPixel`. The fractional axial coordinate is rounded in
+   * cube coordinates (s = −q − r): round all three, then recompute the one that moved most from the other two,
+   * so a point near a corner never lands on a cell it is not in.
+   * Source: Red Blob Games, "Hexagonal Grids", pixel to hex and hex rounding.
+   */
+  fromPixel(p: Point): HexCoord {
+    const q = ((SQRT3 / 3) * p.x - p.y / 3) / this.size;
+    const r = ((2 / 3) * p.y) / this.size;
+    const s = -q - r;
+    let rq = Math.round(q);
+    let rr = Math.round(r);
+    const rs = Math.round(s);
+    const dq = Math.abs(rq - q);
+    const dr = Math.abs(rr - r);
+    const ds = Math.abs(rs - s);
+    if (dq > dr && dq > ds) rq = -rr - rs;
+    else if (dr > ds) rr = -rq - rs;
+    return HexCoord.of(rq, rr);
+  }
+
+  /**
+   * The largest cell size, at most `maxSize`, at which every cell of `coords` fits in `maxWidth` pixels.
+   * The width of the bounds grows linearly with the size, so it is the width at size 1 scaled.
+   */
+  static fitting(coords: Iterable<HexCoord>, maxWidth: number, maxSize: number): number {
+    return Math.min(maxSize, maxWidth / new HexLayout(1).bounds(coords).width);
+  }
+
   /** The 6 corners of the cell centred at `center`, starting at 30° (pointy-top). */
   corners(center: Point): Point[] {
     return [0, 1, 2, 3, 4, 5].map((i) => {
