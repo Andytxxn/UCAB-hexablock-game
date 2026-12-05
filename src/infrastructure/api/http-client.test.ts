@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { FakeFetch } from '../../../tests/fakes/fake-fetch';
 import { InMemoryAuthSession } from '../../../tests/fakes/in-memory-auth-session';
 import { SessionExpiredError } from '@/application/ports/out/auth-errors';
+import { NetworkError } from '@/application/ports/out/network-error';
 import { ApiError, UnexpectedResponseError } from './api-errors';
 import { HttpClient } from './http-client';
 
@@ -19,6 +20,10 @@ const clientWith = (network: FakeFetch, session = new InMemoryAuthSession()) =>
   new HttpClient(BASE_URL, session, { fetch: network.fetch });
 
 describe('HttpClient', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('should_resolve_to_the_parsed_body_when_the_api_answers_with_success', async () => {
     // Arrange
     const network = new FakeFetch().respondWith(200, { pong: true });
@@ -192,5 +197,47 @@ describe('HttpClient', () => {
 
     // Assert
     expect(network.lastRequest.headers.Accept).toBe('application/json');
+  });
+  it('should_reject_with_network_error_when_the_network_fails', async () => {
+    // Arrange
+    const network = new FakeFetch().failWith(new TypeError('Network request failed'));
+
+    // Act
+    const request = clientWith(network).get('/ping', pong);
+
+    // Assert
+    await expect(request).rejects.toBeInstanceOf(NetworkError);
+  });
+
+  it('should_reject_with_network_error_when_the_api_does_not_answer_within_ten_seconds', async () => {
+    // Arrange
+    jest.useFakeTimers();
+    const network = new FakeFetch().hang();
+    const outcome = clientWith(network)
+      .get('/ping', pong)
+      .catch((error: unknown) => error);
+
+    // Act
+    await jest.advanceTimersByTimeAsync(10_000);
+
+    // Assert
+    await expect(outcome).resolves.toBeInstanceOf(NetworkError);
+  });
+
+  it('should_reject_with_network_error_when_the_configured_timeout_passes', async () => {
+    // Arrange
+    jest.useFakeTimers();
+    const network = new FakeFetch().hang();
+    const client = new HttpClient(BASE_URL, new InMemoryAuthSession(), {
+      fetch: network.fetch,
+      timeoutMs: 500,
+    });
+    const outcome = client.get('/ping', pong).catch((error: unknown) => error);
+
+    // Act
+    await jest.advanceTimersByTimeAsync(500);
+
+    // Assert
+    await expect(outcome).resolves.toBeInstanceOf(NetworkError);
   });
 });

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SessionExpiredError } from '@/application/ports/out/auth-errors';
 import { IAuthSession } from '@/application/ports/out/auth-session';
+import { NetworkError } from '@/application/ports/out/network-error';
 import { ApiError, UnexpectedResponseError } from './api-errors';
 
 /** The part of `fetch`'s options the client sends. */
@@ -24,7 +25,11 @@ export type Query = Readonly<Record<string, string | number | undefined>>;
 
 export interface HttpClientOptions {
   readonly fetch?: FetchFn;
+  /** How long a request may wait for the whole answer before it fails with `NetworkError`. */
+  readonly timeoutMs?: number;
 }
+
+const DEFAULT_TIMEOUT_MS = 10_000;
 
 const defaultFetch: FetchFn = (url, init) => fetch(url, init);
 
@@ -34,6 +39,7 @@ const defaultFetch: FetchFn = (url, init) => fetch(url, init);
  */
 export class HttpClient {
   private readonly fetch: FetchFn;
+  private readonly timeoutMs: number;
 
   constructor(
     private readonly baseUrl: string,
@@ -41,6 +47,7 @@ export class HttpClient {
     options: HttpClientOptions = {},
   ) {
     this.fetch = options.fetch ?? defaultFetch;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
   get<T>(path: string, schema: z.ZodType<T>, query: Query = {}): Promise<T> {
@@ -61,21 +68,38 @@ export class HttpClient {
     schema: z.ZodType<T>,
     body?: unknown,
   ): Promise<T> {
-    const response = await this.fetch(this.baseUrl + path, {
+    const { status, text } = await this.exchange(this.baseUrl + path, {
       method,
       headers: await this.headers(body !== undefined),
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: new AbortController().signal,
     });
-    const json = parseJson(await response.text());
-    if (response.status < 200 || response.status >= 300) {
-      throw errorFrom(response.status, json);
+    const json = parseJson(text);
+    if (status < 200 || status >= 300) {
+      throw errorFrom(status, json);
     }
     const parsed = schema.safeParse(json);
     if (!parsed.success) {
-      throw new UnexpectedResponseError(response.status, z.prettifyError(parsed.error));
+      throw new UnexpectedResponseError(status, z.prettifyError(parsed.error));
     }
     return parsed.data;
+  }
+
+  /** Sends the request and reads the whole body, within the timeout; any failure here is the network's. */
+  private async exchange(
+    url: string,
+    init: Omit<FetchRequest, 'signal'>,
+  ): Promise<{ status: number; text: string }> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const response = await this.fetch(url, { ...init, signal: controller.signal });
+      return { status: response.status, text: await response.text() };
+    } catch (error) {
+      const reason = controller.signal.aborted ? `no answer within ${this.timeoutMs} ms` : error;
+      throw new NetworkError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   private async headers(hasBody: boolean): Promise<Record<string, string>> {
