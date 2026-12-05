@@ -1,0 +1,23 @@
+import { LevelDefinition } from '@/domain/levels/level-definition';
+
+import { GameView } from './game-view';
+import { Gesture } from './gesture';
+import { MatchOutcome } from './match-outcome';
+
+/**
+ * A match of one game, as the match screen sees it. It has no type parameters: gestures go in, plain views
+ * come out, so every variant looks the same to the screen and the screen has no variant check.
+ */
+export interface IVariantModule {
+  /** Starts a new match, also to play again. `level` is absent in the endless games. */
+  start(level?: LevelDefinition): Promise<void>;
+  /** A gesture that is no move, or a move the rules reject, leaves the match as it is. */
+  play(gesture: Gesture): Promise<void>;
+  undo(): Promise<void>;
+  redo(): Promise<void>;
+  canUndo(): boolean;
+  canRedo(): boolean;
+  /** `undefined` before the first `start()`. */
+  view(): GameView | undefined;
+  outcome(): MatchOutcome;
+}
