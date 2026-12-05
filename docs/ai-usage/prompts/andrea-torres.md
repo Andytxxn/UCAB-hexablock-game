@@ -14,3 +14,40 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-29 18:51:57 UTC-04:00 · `chore/ci-pipeline` · session `51b21a8d`
 
 > /open-pr
+
+## 2026-12-04 22:58:53 UTC-04:00 · `develop` · session `0665f7db`
+
+> /start-task feature http client
+
+## 2026-12-04 23:02:15 UTC-04:00 · `feature/http-client` · session `0665f7db`
+
+> <pasted_content id="397c">
+> Implementa el cliente HTTP del juego contra UCAB-hexablock-api (su Swagger está en src/main/swagger.ts y sus DTOs en src/presentation/http de ese repo; léelos de origin/develop). Antes de escribir código, muéstrame un plan con los archivos por capa y los IDs del SPEC, y espera mi aprobación.
+>
+> Alcance:
+> - Un cliente HTTP base en infrastructure, sin librerías nuevas (fetch inyectable para los tests): URL base configurable con EXPO_PUBLIC_API_URL, JSON, header Authorization: Bearer con el token de IAuthSession, y traducción de los errores de la API ({ error: { code, message } }) y de los fallos de red a errores tipados.
+> - HttpAuthGateway (IAuthGateway): 409 EMAIL_TAKEN o USERNAME_TAKEN → AccountAlreadyExistsError; 401 INVALID_CREDENTIALS → InvalidCredentialsError.
+> - HttpLeaderboardGateway (ILeaderboardGateway): GET /games/{gameId}/leaderboard?level=&limit=.
+> - HttpProgressGateway<TProgress> (IProgressGateway): PUT /games/{gameId}/progress. La API usa { highScore, records: [{ number, stars, bestScore, completed }] }. La traducción va en un mapper por tipo de progreso, inyectado:
+>   - EndlessProgress: las stats del mejor ↔ highScore. Si no hay best, highScore 0; si la API devuelve 0, sin best.
+>   - LevelProgress: cada stats de nivel ↔ { number, stars, bestScore, completed }.
+>   - Cada variante aporta solo sus funciones para leer y crear sus stats. Hoy: LinesStats(score, streak 0 al volver) y MergeStats(score). El mapper de LevelProgress pruébalo con unas stats de prueba; SortStats(number, state, score; stars 0) todavía no está en develop (vive en origin/feature/hexa-sort), así que se agrega cuando llegue, igual que Hexa Fit.
+> - No toques el dominio ni los casos de uso de otros. Si algo del puerto no encaja con la API, dímelo antes.
+> - Los niveles (ILevelRepository) quedan fuera por ahora.
+> TDD con un fetch falso, commits pequeños.
+> </pasted_content id="397c">
+
+## 2026-12-04 23:06:21 UTC-04:00 · `feature/http-client` · session `0665f7db`
+
+> <pasted_content id="397c">
+> Apruebo el plan con estas decisiones:
+> 1. Opción (b) para los errores que el UI necesita: NetworkError (fallo de red o timeout), SessionExpiredError (401 UNAUTHORIZED) e InvalidAccountDataError (400 VALIDATION_ERROR en el registro, con el message de la API) van en application/ports/out, junto a auth-errors. ApiError y UnexpectedResponseError se quedan en infrastructure/api.
+> 2. zod para validar las respuestas.
+> 3. Pact en una rama aparte, test/api-contract, justo después de este PR.
+> 4. Sí al timeout con AbortController, 10 segundos por defecto, que termine en NetworkError.
+> Los puntos 2 y 3 de tus avisos los acepto tal cual. Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
+> </pasted_content id="397c">
+
+## 2026-12-04 23:21:39 UTC-04:00 · `feature/http-client` · session `0665f7db`
+
+> /open-pr
