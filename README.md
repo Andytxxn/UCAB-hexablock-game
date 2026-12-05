@@ -327,7 +327,7 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | Piece | File | Role |
 |---|---|---|
 | `Color` | `color.ts` | The cell: the colour of the piece that filled it. The UI decides how it looks |
-| `TrayPiece`, `Tray` | `tray-piece.ts`, `tray.ts` | A piece on offer (a `Piece` in a fixed orientation plus its colour) and the tray of slots. A used slot stays empty so the others keep their place |
+| `TrayPiece`, `Tray<TPiece>`, `TraySlot<TPiece>` | `tray-piece.ts`, `tray.ts`, `tray-slot.ts` | A piece on offer (a `Piece` in a fixed orientation plus its colour) and the tray of slots. A used slot keeps its place and its piece, so the others do not move; `slots()` gives every slot with `isUsed`, so the screen reads the tray size from the tray, not from the config. `use(slot)` puts a piece on the board and `release(slot)` offers it again (Hexa Fit will need it, FIT-05). `TPiece` is unbounded: the tray only holds pieces. It moves to a shared folder when Hexa Fit uses it |
 | `TrayDealer` | `tray-dealer.ts` | Deals a full tray with `traySize` draws in a row from the piece source, from the `SeededDrawCursor` in the state |
 | `PlacePieceMove` | `place-piece-move.ts` | The move: a tray slot and the cell its anchor goes on |
 | `LinesState` | `lines-state.ts` | The board, the tray and the cursor of the next tray |
