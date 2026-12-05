@@ -280,3 +280,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - qué prueba cada test, en una línea;
 > - si algo choca con el README, el SPEC o la configuración.
 > </pasted_content id="ded8">
+
+## 2026-12-04 22:17:46 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> <pasted_content id="ded8">
+> Probé Hexa Lines en web (Safari) y el arrastre no funciona. Al hacer clic en una pieza de la bandeja, su hueco queda vacío y aparece la pieza grande (al tamaño del tablero), un poco por encima del clic, pero queda congelada: no sigue al mouse y al soltar no pasa nada. Solo desaparece cuando agarro otra pieza. O sea, el arrastre empieza pero nunca llegan onUpdate ni onDeactivate.
+> Mi sospecha: al empezar el arrastre, PieceTray reemplaza la pieza por un hueco vacío sin gesto, eso desmonta el GestureDetector de esa pieza y el pan se corta sin terminar. Confírmalo leyendo el código y explícamelo antes de cambiar nada.
+> Si es eso, el arreglo es mantener montado el detector del hueco durante el arrastre y solo ocultar la pieza (por ejemplo con opacity 0). Revisa también que, si el gesto se cancela o termina de cualquier forma, el arrastre se limpie siempre (onFinalize), para que la pieza grande nunca quede colgada. Va en un commit fix(ui) aparte, con la suite en verde.
+> </pasted_content id="ded8">

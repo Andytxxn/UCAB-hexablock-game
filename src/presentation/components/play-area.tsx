@@ -75,6 +75,7 @@ export function PlayArea({ view, onGesture }: Props) {
   return (
     <View
       ref={rootRef}
+      testID="play-area"
       style={styles.root}
       onLayout={(e: LayoutChangeEvent) => {
         setWidth(e.nativeEvent.layout.width);
@@ -102,6 +103,7 @@ export function PlayArea({ view, onGesture }: Props) {
               if (dragRef.current) update({ slot: dragRef.current.slot, finger: local(window) });
             }}
             onDragEnd={onDragEnd}
+            onDragFinalize={() => update(undefined)}
           />
         </>
       )}
