@@ -1,0 +1,112 @@
+import { z } from 'zod';
+import { FakeFetch } from '../../../tests/fakes/fake-fetch';
+import { InMemoryAuthSession } from '../../../tests/fakes/in-memory-auth-session';
+import { HttpClient } from './http-client';
+
+const BASE_URL = 'https://api.example.com';
+
+const pong = z.object({ pong: z.boolean() });
+
+const signedIn = async (token: string) => {
+  const session = new InMemoryAuthSession();
+  await session.save({ userId: 'u-1', username: 'ana', token });
+  return session;
+};
+
+const clientWith = (network: FakeFetch, session = new InMemoryAuthSession()) =>
+  new HttpClient(BASE_URL, session, { fetch: network.fetch });
+
+describe('HttpClient', () => {
+  it('should_resolve_to_the_parsed_body_when_the_api_answers_with_success', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+
+    // Act
+    const body = await clientWith(network).get('/ping', pong);
+
+    // Assert
+    expect(body).toEqual({ pong: true });
+  });
+
+  it('should_send_the_request_to_the_path_under_the_base_url_when_getting', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+
+    // Act
+    await clientWith(network).get('/ping', pong);
+
+    // Assert
+    expect(network.lastRequest).toMatchObject({ method: 'GET', url: `${BASE_URL}/ping` });
+  });
+
+  it('should_append_the_defined_query_values_when_a_query_is_given', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+
+    // Act
+    await clientWith(network).get('/ping', pong, { level: 3, name: 'a b', missing: undefined });
+
+    // Assert
+    expect(network.lastRequest.url).toBe(`${BASE_URL}/ping?level=3&name=a%20b`);
+  });
+
+  it('should_send_the_body_as_json_when_posting', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(201, { pong: true });
+
+    // Act
+    await clientWith(network).post('/ping', { ball: 1 }, pong);
+
+    // Assert
+    expect(network.lastRequest).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { ball: 1 },
+    });
+  });
+
+  it('should_send_the_body_as_json_when_putting', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+
+    // Act
+    await clientWith(network).put('/ping', { ball: 2 }, pong);
+
+    // Assert
+    expect(network.lastRequest).toMatchObject({ method: 'PUT', body: { ball: 2 } });
+  });
+
+  it('should_send_the_session_token_as_bearer_when_the_user_is_signed_in', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+    const session = await signedIn('jwt-123');
+
+    // Act
+    await clientWith(network, session).get('/ping', pong);
+
+    // Assert
+    expect(network.lastRequest.headers.Authorization).toBe('Bearer jwt-123');
+  });
+
+  it('should_send_no_authorization_when_there_is_no_session', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+
+    // Act
+    await clientWith(network).get('/ping', pong);
+
+    // Assert
+    expect(network.lastRequest.headers).not.toHaveProperty('Authorization');
+  });
+
+  it('should_ask_for_json_when_sending_any_request', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(200, { pong: true });
+
+    // Act
+    await clientWith(network).get('/ping', pong);
+
+    // Assert
+    expect(network.lastRequest.headers.Accept).toBe('application/json');
+  });
+});
