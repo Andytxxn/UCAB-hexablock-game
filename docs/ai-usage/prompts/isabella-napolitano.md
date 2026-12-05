@@ -288,3 +288,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > Mi sospecha: al empezar el arrastre, PieceTray reemplaza la pieza por un hueco vacío sin gesto, eso desmonta el GestureDetector de esa pieza y el pan se corta sin terminar. Confírmalo leyendo el código y explícamelo antes de cambiar nada.
 > Si es eso, el arreglo es mantener montado el detector del hueco durante el arrastre y solo ocultar la pieza (por ejemplo con opacity 0). Revisa también que, si el gesto se cancela o termina de cualquier forma, el arrastre se limpie siempre (onFinalize), para que la pieza grande nunca quede colgada. Va en un commit fix(ui) aparte, con la suite en verde.
 > </pasted_content id="ded8">
+
+## 2026-12-04 22:25:39 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: por qué agregar Hexa Lines no cambió GameViewModel ni IVariantModule, qué es la bandeja genérica y cómo la reutilizaría Hexa Fit, cómo se pasa de la posición del dedo a una casilla (centroide, levantamiento, marco de PlayArea y redondeo cúbico), por qué lo que se ve y donde cae salen de una sola función, qué falta en el dominio (Tray sin número de huecos) y qué prueba cada test.
+
+## 2026-12-04 22:26:59 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
+
+> /open-pr
