@@ -17,10 +17,10 @@ describe('LinesPresenter', () => {
     const state = new LinesState(
       HexBoard.empty<Color>(new HexagonShape(1)),
       1,
-      new Tray([domino, undefined, domino]),
+      Tray.of([domino, domino, domino]).use(1),
       { seed: 1, draw: 3 },
     );
-    const presenter = new LinesPresenter(3);
+    const presenter = new LinesPresenter();
 
     // Act
     const view = presenter.present(state, new LinesStats(2, 0));

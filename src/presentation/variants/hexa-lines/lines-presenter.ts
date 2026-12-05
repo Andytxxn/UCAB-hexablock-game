@@ -23,22 +23,19 @@ const screenColor = (color: Color): string => COLORS.get(color) ?? FALLBACK_COLO
 
 /**
  * Shows Hexa Lines: each filled cell in its piece's colour, the tray with a used slot left empty (LIN-02), the
- * score and the streak (LIN-08). `traySize` comes from the same LinesConfig as the factory's: Tray does not
- * say how many slots it has.
+ * score and the streak (LIN-08). The tray says how many slots it has, so the size lives only in LinesConfig.
  */
 export class LinesPresenter implements IStatePresenter<LinesState, LinesStats> {
-  constructor(private readonly traySize: number) {}
-
   present(state: LinesState, stats: LinesStats): GameView {
     const cells = [...state.board.coords()].map((coord) => {
       const color = state.board.get(coord);
       return { coord, label: '', color: color === undefined ? EMPTY_COLOR : screenColor(color) };
     });
-    const pieces: (PieceView | undefined)[] = [];
-    for (let slot = 0; slot < this.traySize; slot++) {
-      const piece = state.tray.piece(slot);
-      pieces.push(piece && { cells: piece.shape.cells, color: screenColor(piece.color) });
-    }
+    const pieces: (PieceView | undefined)[] = state.tray
+      .slots()
+      .map(({ piece, isUsed }) =>
+        isUsed ? undefined : { cells: piece.shape.cells, color: screenColor(piece.color) },
+      );
     return {
       cells,
       score: [
