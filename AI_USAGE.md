@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files |
 
 ## Usage Log
 
@@ -245,6 +245,21 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - A plan with the files per layer, the SPEC ids and 11 commits; four port mismatches reported (unnamed 400/401 errors, a best of 0 points dropped, level records that merge stars and score separately, no timeout in `fetch`) and four decisions asked.
   - Eleven green TDD commits: `apiBaseUrl` and `.env.example`; `HttpClient` with a hand-written `FakeFetch`; error translation (`ApiError`, `UnexpectedResponseError`, `SessionExpiredError`); `NetworkError` on network failures and a 10 s timeout; `HttpAuthGateway` (with `InvalidAccountDataError`); `HttpLeaderboardGateway`; `EndlessProgressMapper`; `LevelProgressMapper` (tested with `FixtureStats`); `HttpProgressGateway`; the Hexa Lines and Hexa Merge high score codecs; and the README "HTTP client" section. 54 new tests; not wired in `main/` yet, since there is no real `IAuthSession`.
 - **Team modifications:** Andrea reviewed the plan before any code and chose: the errors the UI needs (`NetworkError`, `SessionExpiredError`, `InvalidAccountDataError`) in `application/ports/out` and the HTTP-only errors in infrastructure; zod for response validation; a 10 s timeout ending in `NetworkError`; Pact deferred to its own branch. She accepted the reported mismatches (a 0 best is dropped; a level record may combine values from two matches). She scoped Hexa Sort's codec out until the variant reaches `develop`.
+
+### Entry 012 — Level configuration files
+
+- **Dates:** 2026-12-05 → 2026-12-05 · **Authors:** Matias Leon · **Branches / PRs:** `feature/level-files`
+- **Task:** Load the Hexa Fit and Hexa Sort levels from configuration files (phase 5 of the domain plan: FUN-05, FIT-07, SRT-07), with a Builder that checks each level.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
+  - 2026-12-05: implement the whole phase 5 on a branch stacked on Hexa Fit; JSON with one file per level, and changing the format must not break OCP.
+  - 2026-12-05: ask where the Builder is used to build a given level.
+  - 2026-12-05: point out that, per the spec, the levels live in the API and the game should take them from there, not from `assets/`; then open the pull request leaving that pending.
+- **Result obtained:**
+  - Options for the format and the progression, then, test first: `LevelBuilder`, `FitLevelBuilder` and `SortLevelBuilder` with `InvalidLevelError` in the domain; in `src/infrastructure/levels/`, `ILevelSource` with `BundledLevelSource`, `ILevelDecoder` with the zod `FitLevelDecoder` and `SortLevelDecoder` (Template Method), and `ConfiguredLevelRepository<TLevel>`; 15 Hexa Fit and 10 Hexa Sort level files, the Fit ones tiled by a seeded exact-cover generator kept outside the repository; `bundled-levels.test.ts` with `tests/support/fit-solver.ts` checking that every level is valid, progressive and solvable; README "Level files" section.
+  - The path from `ConfiguredLevelRepository.findByNumber` through `ZodLevelDecoder.decode` to each decoder's `build`, where the Builder is used.
+  - Confirmation from SPEC §10, PRD-03 and the API's README (`GET /games/{gameId}/levels`, opaque `data` read by the game's Builder) that the AI had not checked; the change needed, recorded as pending in the README and this pull request.
+- **Team modifications:** The team chose JSON with one file per level, asking that changing the format must not break OCP, so the format lives only in an `ILevelSource`; Hexa Fit grows in figure size and pieces, with turned pieces from level 6; Hexa Sort grows in colours and goals. In review the team pointed out that, per SPEC §10 and PRD-03, the levels live in the API and the game must take them from there, not from `assets/`, which the AI had not checked; it asked to open the pull request with that change left pending.
 
 ## Critical Evaluation
 
