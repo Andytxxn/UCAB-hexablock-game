@@ -360,7 +360,7 @@ tile is a **2 with 75 %** chance and a **4 with 25 %**, and the best match is th
 
 ### Hexa Sort
 
-`src/domain/variants/hexa-sort/`, SRT-01…06 (the levels themselves, SRT-07, come with the level files).
+`src/domain/variants/hexa-sort/`, SRT-01…06; its 10 levels (SRT-07) are in "Level files" below.
 Team decisions (2026-12-04):
 
 - **Offer**: one stack at a time (SRT-02 says "the stack"); placing it draws the next one.
@@ -375,8 +375,8 @@ Team decisions (2026-12-04):
   tokens below stay, and the colour they uncover cascades too.
 - **Score**: 1 point per token transferred and 10 per token cleared (a stack of 10 is worth 100). The record
   of a level is the completed result first, then the higher score.
-- **Level**: a `SortLevel` gives the goals to win and the colours; how many and how they grow from level to
-  level is decided with the level files (phase 5).
+- **Level**: a `SortLevel` gives the goals to win and the colours; how they grow from level to level is in
+  "Level files" below.
 
 | Piece | File | Role |
 |---|---|---|
@@ -391,6 +391,67 @@ Team decisions (2026-12-04):
 | `SortConfig`, `DEFAULT_SORT_CONFIG` | `sort-config.ts` | What every level shares: radius 2, clear at 10, stack sizes and points. A change there is a new config (ENG-09) |
 | `HEXA_SORT` | `hexa-sort-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
 | `HexaSortFactory` | `hexa-sort-factory.ts` | **Abstract Factory**: builds the match from a `SortLevel` and its `SortConfig`, `undoLimit = 0`, receives `IRandom` and `ISeedSource`; refuses to start without a level |
+
+### Hexa Fit
+
+`src/domain/variants/hexa-fit/`, FIT-01…06; its 15 levels (FIT-07) are in "Level files" below. Team decisions
+(2026-12-05):
+
+- **Moves**: place, remove and rotate a piece (§1.5). Only a piece on offer turns, 60° at a time, and turning
+  counts as a move; a placed piece is removed, turned and placed again.
+- **Pieces on offer**: the board alone says which pieces are placed; every other piece of the level is on
+  offer. There is no tray to keep in step with the board, and no `release` on the engine's `Tray` (ISP).
+- **Stars**: completing the level is 1 star, plus 1 within the level's `parMoves` and 1 within its
+  `parSeconds`.
+- **Score**: the only criterion of the record and of the leaderboard. `1000 × stars + 500 × max(0, 1 −
+  moves / (2 × parMoves)) + 499 × max(0, 1 − seconds / (2 × parSeconds))`, rounded; the two bonuses add up to
+  less than 1000, so more stars always score more. A level not completed scores 0, so a completed result always
+  beats one that is not.
+
+| Piece | File | Role |
+|---|---|---|
+| `PieceId`, `FitPiece` | `fit-piece.ts` | The cell is the id of the piece on it. A `FitPiece` is a level's piece: its id and its `Piece`, turned the way the player left it |
+| `IFitMove`, `PlaceFitPieceMove`, `RemoveFitPieceMove`, `RotateFitPieceMove` | `fit-move.ts`, `place-fit-piece-move.ts`, `remove-fit-piece-move.ts`, `rotate-fit-piece-move.ts` | **Command**-like moves: each plays itself on the state (`playOn`), so the rules never ask which kind of move they got (no `instanceof`) |
+| `FitState` | `fit-state.ts` | The figure as the board and every piece of the level. `offered()`, `isCovered`, and `place`, `remove` and `rotate`, each returning the next state or `undefined` when not allowed |
+| `FitRules` | `fit-rules.ts` | **Strategy** (`IGameRules`): plays the move and announces `GameWon` once the figure is covered (FIT-04). There is no defeat (FIT-05) |
+| `FitScoring`, `FitStats`, `FitPar` | `fit-scoring.ts`, `fit-stats.ts` | **Strategy** (`IScoringPolicy`): every accepted turn is a move, and undo takes it back with the stats; the time comes from `IClock`, read once when the match's scoring is made and again on the win. `FitStats` is the level's record and ranks by score alone |
+| `FitLevel` | `fit-level.ts` | The level: `LevelDefinition` plus the figure, the pieces with their ids, `parMoves` and `parSeconds`, as plain data. The factory receives it typed through `TLevel` |
+| `HEXA_FIT` | `hexa-fit-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
+| `HexaFitFactory` | `hexa-fit-factory.ts` | **Abstract Factory**: builds the match from a `FitLevel`, `undoLimit = Infinity` (FIT-05, FUN-08), receives `IClock`; refuses to start without a level |
+
+### Level files
+
+The levels of Hexa Fit and Hexa Sort are loaded from configuration files, not written in code (FUN-05, FIT-07,
+SRT-07).
+
+> **Pending (SPEC §10, PRD-03):** the levels must come from the API (`GET /games/{gameId}/levels`, generic schema
+> with `data` per game, API-04 and API-05), so a level can be added without updating the app. Today they are
+> bundled in `assets/levels/`. The change is another `ILevelSource` over the HTTP client (made asynchronous),
+> decoders that read the API's envelope and pass `data` to the Builder, and these levels loaded into the API.
+
+Team decisions (2026-12-05):
+
+- **Format**: JSON, one file per level, in `assets/levels/hexa-fit/` (15) and `assets/levels/hexa-sort/` (10).
+  Changing the format must not change the code that uses the levels (OCP): the format lives only in an
+  `ILevelSource`.
+- **Hexa Fit difficulty**: the figure grows from 4 to 28 cells and the pieces from 2 to 8; from level 6 some
+  pieces come turned and must be rotated, on levels 11–15 all of them. Easy 1–5, medium 6–10, hard 11–15.
+  `parMoves` is the pieces plus the turns one solution needs; `parSeconds` grows with the pieces and the
+  difficulty.
+- **Hexa Sort difficulty**: from 2 to 6 colours and from 2 to 10 goals. Easy 1–3, medium 4–7, hard 8–10.
+
+Reading a file goes through three steps, each replaceable on its own:
+
+| Piece | File | Role |
+|---|---|---|
+| `ILevelSource`, `BundledLevelSource` | `infrastructure/levels/level-source.ts`, `bundled-level-source.ts`, `bundled-levels.ts` | Where the documents come from, already read from their format. `bundled-levels.ts` imports the JSON files, which Metro parses when it bundles the app; a new level is its file plus one import line. YAML or a download would be another `ILevelSource` |
+| `ILevelDecoder`, `ZodLevelDecoder`, `FitLevelDecoder`, `SortLevelDecoder` | `level-decoder.ts`, `fit-level-decoder.ts`, `sort-level-decoder.ts` | **Template Method**: the variant's zod schema checks the document's shape where it enters, then the variant's Builder checks the level. A bad file throws `InvalidLevelError` naming the level and the rule |
+| `ConfiguredLevelRepository<TLevel>` | `configured-level-repository.ts` | Implements the `ILevelRepository<TLevel>` port for one game: decodes every document, sorts by number, and rejects the list if a file is bad or two share a number |
+| `LevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`, `InvalidLevelError` | `domain/levels/level-builder.ts`, `hexa-fit/fit-level-builder.ts`, `hexa-sort/sort-level-builder.ts`, `domain/levels/invalid-level-error.ts` | **Builder** in the domain: a level is assembled step by step and `build()` checks its invariants. Fit: the figure and each piece are one connected group of distinct cells, the piece ids are distinct, the pieces' area equals the figure's (FIT-01), and the par allows one move per piece and some time. Sort: 1 goal or more and a palette with no repeated colour |
+
+`bundled-levels.test.ts` loads every bundled file through the same decoders and checks that there are at least
+15 and 10 levels, numbered from 1 without gaps, never easier as the number grows, and that every Hexa Fit level
+can be solved (`tests/support/fit-solver.ts`, an exact-cover search over every orientation of the pieces).
 
 ## Board rendering and the match screen
 
@@ -514,8 +575,8 @@ UCAB-hexablock-game/
 │   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, Turn,
 │   │   │                       #   undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
 │   │   │                       #   IScoringPolicy, IRandom, ISeedSource, IGameVariantFactory (Abstract Factory)
-│   │   ├── levels/             #   level definitions: LevelDefinition, Difficulty, FitLevel, SortLevel
-│   │   │                       #   and their builders
+│   │   ├── levels/             #   level definitions: LevelDefinition, Difficulty, LevelBuilder,
+│   │   │                       #   InvalidLevelError (FitLevel and SortLevel live in their variants)
 │   │   ├── progress/           #   everything a player's progress is: GameProgress, IProgressModel,
 │   │   │                       #   IComparable, EndlessProgress, HighScoreProgressModel, LevelProgress,
 │   │   │                       #   LevelRecord, LevelState, LevelProgressModel, unlock
