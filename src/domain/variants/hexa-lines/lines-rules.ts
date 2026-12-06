@@ -28,7 +28,7 @@ export class LinesRules implements IGameRules<Color, PlacePieceMove, LinesState>
     for (const c of cells) board.set(c, piece.color);
     const lines = this.clearFullLines(board);
 
-    let tray = state.tray.without(move.slot);
+    let tray = state.tray.use(move.slot);
     let cursor = state.cursor;
     if (tray.isUsedUp) ({ tray, next: cursor } = this.dealer.deal(cursor));
 

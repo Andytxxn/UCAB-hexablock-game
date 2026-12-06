@@ -5,7 +5,7 @@ import { Piece } from '@/domain/hex/piece';
 import { Color } from '@/domain/variants/hexa-lines/color';
 import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
-import { Tray } from '@/domain/variants/hexa-lines/tray';
+import { Tray } from '@/domain/engine/tray';
 import { TrayPiece } from '@/domain/variants/hexa-lines/tray-piece';
 
 import { LinesPresenter } from './lines-presenter';
@@ -17,10 +17,10 @@ describe('LinesPresenter', () => {
     const state = new LinesState(
       HexBoard.empty<Color>(new HexagonShape(1)),
       1,
-      new Tray([domino, undefined, domino]),
+      Tray.of([domino, domino, domino]).use(1),
       { seed: 1, draw: 3 },
     );
-    const presenter = new LinesPresenter(3);
+    const presenter = new LinesPresenter();
 
     // Act
     const view = presenter.present(state, new LinesStats(2, 0));

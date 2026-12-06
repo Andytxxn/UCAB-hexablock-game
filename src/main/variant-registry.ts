@@ -6,7 +6,6 @@ import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { GameId } from '@/domain/shared/game-id';
 import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
-import { DEFAULT_LINES_CONFIG } from '@/domain/variants/hexa-lines/lines-config';
 import { HexaMergeFactory } from '@/domain/variants/hexa-merge/hexa-merge-factory';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
 import { CounterBasedRandom } from '@/infrastructure/system/counter-based-random';
@@ -49,14 +48,14 @@ const buildHexaMerge = (): IVariantModule =>
     new MergeGestureMapper(),
   );
 
-/** No undo (undoLimit 0), so the screen shows no undo or redo button. The presenter's tray size is the factory's. */
+/** No undo (undoLimit 0), so the screen shows no undo or redo button. */
 const buildHexaLines = (): IVariantModule =>
   new GameViewModel(
     new StartGameUseCase(new HexaLinesFactory(random, seeds), bus),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
-    new LinesPresenter(DEFAULT_LINES_CONFIG.traySize),
+    new LinesPresenter(),
     new LinesGestureMapper(),
   );
 
