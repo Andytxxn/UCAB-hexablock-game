@@ -409,3 +409,12 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-07 22:57:57 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
 
 > Start now. Make the three commits of the plan in feature/hexa-sort-view, each with the suite green, and tell me when you are done.
+
+## 2026-12-07 23:07:25 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: qué es el campo layers y por qué es genérico y no de Sort, cómo se corta el hexágono en franjas y por qué con polígonos y no con recortes de SVG, cómo la pila ofrecida reutiliza la bandeja y el arrastre de Lines sin código nuevo, por qué no se muestra "objetivos 1/2" todavía y qué prueba cada test.
+
+## 2026-12-07 23:10:10 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> /open-pr
+> Esta rama está apilada sobre feature/level-selection (PR #36), que todavía no está fusionado. Abre el PR hacia develop igual, para que corran los checks. En la descripción pon al principio "Depende de #36: fusionar ese primero". En AI_USAGE.md documenta solo el trabajo de esta rama, no el de la pantalla de niveles.
