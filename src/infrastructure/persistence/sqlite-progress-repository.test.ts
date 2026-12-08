@@ -11,12 +11,14 @@ import { fitStatsSchema } from './variants/fit-stats-schema';
 const FIT = 'hexa-fit';
 const SORT = 'hexa-sort';
 
-const repository = async () =>
-  new SqliteProgressRepository<LevelProgress<FitStats>>(
-    await inMemoryDatabase(),
+const repository = async () => {
+  const database = await inMemoryDatabase();
+  return new SqliteProgressRepository<LevelProgress<FitStats>>(
+    async () => database,
     new JsonProgressSerializer(levelProgressSchema(fitStatsSchema)),
     (gameId) => new LevelProgressModel<FitStats>().empty(gameId),
   );
+};
 
 const progressWith = (gameId: string, ...levels: FitStats[]): LevelProgress<FitStats> => ({
   gameId,

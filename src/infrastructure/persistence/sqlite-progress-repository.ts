@@ -9,20 +9,25 @@ import { progressTable } from './schema';
 /**
  * The progress of one kind of game on the device (FUN-09), written once for every game: one row per game, its
  * progress as text. The injected serializer knows the shape of that progress, so this class never asks which
- * game it stores.
+ * game it stores. The database is asked for on each call, not in the constructor, so building the repository opens
+ * nothing: the composition root can build it at import time and the database opens and migrates on first use.
  */
 export class SqliteProgressRepository<
   TProgress extends GameProgress,
 > implements IProgressRepository<TProgress> {
-  /** `empty` is the progress model's `empty`: what a game with nothing stored loads as. */
+  /**
+   * `database` gives the database ready for queries (opened and migrated). `empty` is the progress model's
+   * `empty`: what a game with nothing stored loads as.
+   */
   constructor(
-    private readonly database: ProgressDatabase,
+    private readonly database: () => Promise<ProgressDatabase>,
     private readonly serializer: IProgressSerializer<TProgress>,
     private readonly empty: (gameId: GameId) => TProgress,
   ) {}
 
   async load(gameId: GameId): Promise<TProgress> {
-    const rows = await this.database
+    const database = await this.database();
+    const rows = await database
       .select({ payload: progressTable.payload })
       .from(progressTable)
       .where(eq(progressTable.gameId, gameId));
@@ -31,7 +36,8 @@ export class SqliteProgressRepository<
 
   async save(progress: TProgress): Promise<void> {
     const payload = this.serializer.serialize(progress);
-    await this.database
+    const database = await this.database();
+    await database
       .insert(progressTable)
       .values({ gameId: progress.gameId, payload })
       .onConflictDoUpdate({ target: progressTable.gameId, set: { payload } });
