@@ -1,6 +1,7 @@
 import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { MergeStats } from '@/domain/variants/hexa-merge/merge-stats';
 import { GameView } from '@/presentation/viewmodel/game-view';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
 const EMPTY_COLOR = '#E5E0D8';
@@ -31,5 +32,10 @@ export class MergePresenter implements IStatePresenter<MergeState, MergeStats> {
         : { coord, label: '', color: EMPTY_COLOR };
     });
     return { cells, score: [{ label: 'match.score', value: String(stats.score) }], pieces: [] };
+  }
+
+  /** No stars in this game: the summary is its score. */
+  summarize(stats: MergeStats): MatchSummary {
+    return { score: stats.score };
   }
 }

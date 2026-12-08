@@ -2,6 +2,7 @@ import { Color } from '@/domain/variants/hexa-lines/color';
 import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
 import { GameView, PieceView } from '@/presentation/viewmodel/game-view';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
 const EMPTY_COLOR = '#E5E0D8';
@@ -44,5 +45,10 @@ export class LinesPresenter implements IStatePresenter<LinesState, LinesStats> {
       ],
       pieces,
     };
+  }
+
+  /** No stars in this game: the summary is its score. */
+  summarize(stats: LinesStats): MatchSummary {
+    return { score: stats.score };
   }
 }

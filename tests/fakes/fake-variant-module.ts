@@ -2,6 +2,7 @@ import { HexCoord } from '@/domain/hex/hex-coord';
 import { LevelDefinition } from '@/domain/levels/level-definition';
 import { GameView } from '@/presentation/viewmodel/game-view';
 import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IVariantModule } from '@/presentation/viewmodel/variant-module';
 
 /** One cell, the score, and the id of the level the match started on (`-` without one). */
@@ -17,14 +18,17 @@ const oneCellView = (level?: LevelDefinition): GameView => ({
 /**
  * A scripted match for the screen tests: the n-th `start()` begins a match already in the n-th outcome
  * (the last one repeats), so a test can show a finished match without playing it. Its view shows the level
- * it started on. Gestures do nothing.
+ * it started on. Gestures do nothing. A finished match sums up as `score`.
  */
 export class FakeVariantModule implements IVariantModule {
   private starts = 0;
   private current = MatchOutcome.Playing;
   private level?: LevelDefinition;
 
-  constructor(private readonly outcomes: readonly MatchOutcome[]) {}
+  constructor(
+    private readonly outcomes: readonly MatchOutcome[],
+    private readonly score = 0,
+  ) {}
 
   async start(level?: LevelDefinition): Promise<void> {
     this.level = level;
@@ -52,5 +56,9 @@ export class FakeVariantModule implements IVariantModule {
 
   outcome(): MatchOutcome {
     return this.current;
+  }
+
+  summary(): MatchSummary | undefined {
+    return this.current === MatchOutcome.Playing ? undefined : { score: this.score };
   }
 }

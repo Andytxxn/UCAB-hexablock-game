@@ -1,6 +1,7 @@
 import { IUseCase } from '@/application/ports/in/use-case';
 import { ApplyMoveInput } from '@/application/use-cases/apply-move';
 import { RedoMoveInput } from '@/application/use-cases/redo-move';
+import { SaveProgressInput } from '@/application/use-cases/save-progress';
 import { StartGameInput } from '@/application/use-cases/start-game';
 import { UndoMoveInput } from '@/application/use-cases/undo-move';
 import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
@@ -13,6 +14,7 @@ import { GameView } from './game-view';
 import { Gesture } from './gesture';
 import { IGestureMapper } from './gesture-mapper';
 import { MatchOutcome } from './match-outcome';
+import { MatchSummary } from './match-summary';
 import { IStatePresenter } from './state-presenter';
 import { IVariantModule } from './variant-module';
 
@@ -21,12 +23,15 @@ import { IVariantModule } from './variant-module';
  * returns and plays it through the generic use cases. The variant's presenter and gesture mapper are its
  * only variant-specific parts, and its type parameters stay inside: outside it is an IVariantModule.
  *
- * It learns the match is over from the GameWon or GameLost of the played turn, never by asking the variant.
- * The use cases come in through their port, so an aspect (logging) can wrap them.
+ * It learns the match is over from the GameWon or GameLost of the played turn, never by asking the variant,
+ * and then saves it once, keeping the final stats the save returns for the end-of-match summary. A save that
+ * fails (no storage, e.g. SQLite on web) still ends the match, only with no summary: the logging aspect around
+ * the save records the error. The use cases come in through their port, so an aspect (logging) can wrap them.
  */
 export class GameViewModel<TMove extends IMove, TState, TStats> implements IVariantModule {
   private match?: IMatch<TMove, TState, TStats>;
   private currentOutcome = MatchOutcome.Playing;
+  private finalStats?: TStats;
 
   constructor(
     private readonly startGame: IUseCase<StartGameInput, IMatch<TMove, TState, TStats>>,
@@ -36,6 +41,7 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
     >,
     private readonly undoMove: IUseCase<UndoMoveInput, void>,
     private readonly redoMove: IUseCase<RedoMoveInput, void>,
+    private readonly saveProgress: IUseCase<SaveProgressInput<TMove, TState, TStats>, TStats>,
     private readonly presenter: IStatePresenter<TState, TStats>,
     private readonly mapper: IGestureMapper<TMove>,
   ) {}
@@ -43,13 +49,16 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
   async start(level?: LevelDefinition): Promise<void> {
     this.match = await this.startGame.execute({ level });
     this.currentOutcome = MatchOutcome.Playing;
+    this.finalStats = undefined;
   }
 
   async play(gesture: Gesture): Promise<void> {
     const move = this.mapper.toMove(gesture);
     if (!this.match || !move) return;
     const turn = await this.applyMove.execute({ match: this.match, move });
-    if (turn) this.currentOutcome = this.outcomeAfter(turn.events);
+    if (!turn || this.currentOutcome !== MatchOutcome.Playing) return;
+    this.currentOutcome = this.outcomeAfter(turn.events);
+    if (this.currentOutcome !== MatchOutcome.Playing) await this.save(this.match);
   }
 
   async undo(): Promise<void> {
@@ -74,6 +83,18 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
 
   outcome(): MatchOutcome {
     return this.currentOutcome;
+  }
+
+  summary(): MatchSummary | undefined {
+    return this.finalStats === undefined ? undefined : this.presenter.summarize(this.finalStats);
+  }
+
+  private async save(match: IMatch<TMove, TState, TStats>): Promise<void> {
+    try {
+      this.finalStats = await this.saveProgress.execute({ match });
+    } catch {
+      // The match is over all the same; the panel shows no summary.
+    }
   }
 
   private outcomeAfter(events: readonly GameEvent[]): MatchOutcome {

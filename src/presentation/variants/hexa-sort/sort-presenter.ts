@@ -3,6 +3,7 @@ import { ColorStack, TokenColor } from '@/domain/variants/hexa-sort/color-stack'
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
 import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
 import { CellView, GameView, PieceView } from '@/presentation/viewmodel/game-view';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
 const EMPTY_COLOR = '#E5E0D8';
@@ -48,5 +49,10 @@ export class SortPresenter implements IStatePresenter<SortState, SortStats> {
       ],
       pieces: [offered],
     };
+  }
+
+  /** No stars in this game: the summary is its score. */
+  summarize(stats: SortStats): MatchSummary {
+    return { score: stats.score };
   }
 }

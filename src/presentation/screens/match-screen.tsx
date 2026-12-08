@@ -1,7 +1,9 @@
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { GameId } from '@/domain/shared/game-id';
+import { MatchEnd } from '@/presentation/components/match-end';
 import { PlayArea } from '@/presentation/components/play-area';
 import { FindLevel, useVariantModule } from '@/presentation/hooks/use-variant-module';
 import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
@@ -12,33 +14,45 @@ import { PlaceholderScreen } from './placeholder-screen';
 type Props = {
   gameId: GameId;
   variant?: IVariantModule;
-  /** The level to play, in a level-based game; absent in the endless games. */
+  /** The number of the level to play, in a level-based game; absent in the endless games. */
+  level?: number;
+  /** Finds the game's levels by number: the one to play and, once it is won, the next one. */
   findLevel?: FindLevel;
 };
 
-/** The i18n key of the notice over a finished match. */
-const OUTCOME_MESSAGE: Partial<Record<MatchOutcome, string>> = {
-  [MatchOutcome.Won]: 'match.won',
-  [MatchOutcome.Lost]: 'match.lost',
-};
-
 /**
- * The match, the same screen for every game: score, board and pieces on offer, undo and redo, and a notice when the match ends.
+ * The match, the same screen for every game: score, board and pieces on offer, undo and redo, and the end-of-match panel.
  * It knows no variant: it gets an IVariantModule, or none for a game that cannot be played yet.
  */
-export function MatchScreen({ gameId, variant, findLevel }: Props) {
+export function MatchScreen({ gameId, variant, level, findLevel }: Props) {
   const { t } = useTranslation();
   if (!variant) {
     return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('match.comingSoon')} />;
   }
-  return <Match gameId={gameId} variant={variant} findLevel={findLevel} />;
+  return <Match gameId={gameId} variant={variant} level={level} findLevel={findLevel} />;
 }
 
-function Match({ gameId, variant, findLevel }: Props & { variant: IVariantModule }) {
+function Match({ gameId, variant, level, findLevel }: Props & { variant: IVariantModule }) {
   const { t } = useTranslation();
-  const { levelMissing, view, outcome, canUndo, canRedo, play, undo, redo, restart } =
-    useVariantModule(variant, findLevel);
-  const message = OUTCOME_MESSAGE[outcome];
+  const router = useRouter();
+  const {
+    levelMissing,
+    onLevel,
+    hasNextLevel,
+    view,
+    outcome,
+    summary,
+    canUndo,
+    canRedo,
+    play,
+    undo,
+    redo,
+    restart,
+  } = useVariantModule(variant, level, findLevel);
+
+  // Replaces the match, so Back still leads to the level list; the hook starts the new level.
+  const openLevel = (number: number) =>
+    router.replace({ pathname: '/games/[gameId]/play', params: { gameId, level: String(number) } });
 
   if (levelMissing) {
     return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('levels.notFound')} />;
@@ -67,19 +81,14 @@ function Match({ gameId, variant, findLevel }: Props & { variant: IVariantModule
           </Pressable>
         )}
       </View>
-      {message !== undefined && (
-        <View style={styles.overlay}>
-          <Text style={styles.message} accessibilityRole="alert">
-            {t(message)}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            style={styles.button}
-            onPress={() => void restart()}
-          >
-            <Text style={styles.buttonText}>{t('match.playAgain')}</Text>
-          </Pressable>
-        </View>
+      {outcome !== MatchOutcome.Playing && (
+        <MatchEnd
+          outcome={outcome}
+          onLevel={onLevel}
+          summary={summary}
+          onRestart={() => void restart()}
+          onNextLevel={hasNextLevel && level !== undefined ? () => openLevel(level + 1) : undefined}
+        />
       )}
     </View>
   );
@@ -97,12 +106,4 @@ const styles = StyleSheet.create({
     backgroundColor: '#208AEF',
   },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-  },
-  message: { fontSize: 32, fontWeight: 'bold' },
 });

@@ -3,21 +3,36 @@ import { RedoMoveUseCase } from '@/application/use-cases/redo-move';
 import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
-import { FakeMove, FakeVariantFactory } from '../../../tests/fakes/fake-variant';
-import { FakePresenter, FixedMoveMapper } from '../../../tests/fakes/fake-variant-view';
+import {
+  FakeMove,
+  FakeState,
+  FakeStats,
+  FakeVariantFactory,
+} from '../../../tests/fakes/fake-variant';
+import {
+  FakePresenter,
+  FixedMoveMapper,
+  ScriptedMoveMapper,
+} from '../../../tests/fakes/fake-variant-view';
+import { RecordingSaveProgress } from '../../../tests/fakes/recording-save-progress';
 
 import { GameViewModel } from './game-view-model';
+import { IGestureMapper } from './gesture-mapper';
 import { Swipe } from './gesture';
 import { MatchOutcome } from './match-outcome';
 
-async function startedViewModel(move: FakeMove) {
+async function startedViewModel(
+  mapper: IGestureMapper<FakeMove>,
+  save = new RecordingSaveProgress<FakeMove, FakeState, FakeStats>(),
+) {
   const viewModel = new GameViewModel(
     new StartGameUseCase(new FakeVariantFactory(), new GameEventBus()),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
+    save,
     new FakePresenter(),
-    new FixedMoveMapper(move),
+    mapper,
   );
   await viewModel.start();
   return viewModel;
@@ -26,7 +41,7 @@ async function startedViewModel(move: FakeMove) {
 describe('GameViewModel', () => {
   it('should_show_new_view_when_a_gesture_is_played', async () => {
     // Arrange
-    const viewModel = await startedViewModel(FakeMove.adding(5));
+    const viewModel = await startedViewModel(new FixedMoveMapper(FakeMove.adding(5)));
 
     // Act
     await viewModel.play(new Swipe(0, 100));
@@ -37,12 +52,27 @@ describe('GameViewModel', () => {
 
   it('should_report_won_when_turn_contains_game_won', async () => {
     // Arrange
-    const viewModel = await startedViewModel(FakeMove.winning());
+    const viewModel = await startedViewModel(new FixedMoveMapper(FakeMove.winning()));
 
     // Act
     await viewModel.play(new Swipe(0, 100));
 
     // Assert
     expect(viewModel.outcome()).toBe(MatchOutcome.Won);
+  });
+
+  it('should_save_once_with_the_final_score_when_the_match_ends_and_never_while_playing', async () => {
+    // Arrange
+    const save = new RecordingSaveProgress<FakeMove, FakeState, FakeStats>();
+    const moves = [FakeMove.adding(4), FakeMove.winning(3), FakeMove.losing()];
+    const viewModel = await startedViewModel(new ScriptedMoveMapper(moves), save);
+    const swipe = new Swipe(0, 100);
+
+    // Act
+    for (let turn = 0; turn < moves.length; turn++) await viewModel.play(swipe);
+
+    // Assert
+    expect(save.saved.map((stats) => stats.points)).toEqual([7]);
+    expect(viewModel.summary()).toEqual({ score: 7 });
   });
 });
