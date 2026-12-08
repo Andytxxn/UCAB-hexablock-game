@@ -97,3 +97,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > <status>completed</status>
 > <summary>Background command "Add Babel and Metro config for SQL migrations, then format and lint" completed (exit code 0)</summary>
 > </task-notification>
+
+## 2026-12-08 11:39:38 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> Sí: borra la sesión guardada cuando llegue un SessionExpiredError, en este mismo PR, con su test. Lo de guardar al terminar la partida lo coordino con Isabella y va en otro PR.

@@ -141,7 +141,8 @@ its builder validates the level file.
 - Every response body is checked with zod against the API's DTOs (`api-schemas.ts`) before a gateway reads
   it. A request times out after 10 seconds (`AbortController`); the timeout can be set per client.
 - Errors are typed. The ones the UI must react to are port errors in `application/ports/out` (team decision,
-  2026-12-04): `NetworkError` (no network or a timeout), `SessionExpiredError` (401 `UNAUTHORIZED`),
+  2026-12-04): `NetworkError` (no network or a timeout), `SessionExpiredError` (401 `UNAUTHORIZED`; the client clears the
+  stored session first, so the player signs in again),
   `InvalidAccountDataError` (400 `VALIDATION_ERROR` on registration, with the API's message),
   `AccountAlreadyExistsError` (409 `EMAIL_TAKEN` / `USERNAME_TAKEN`) and `InvalidCredentialsError`
   (401 `INVALID_CREDENTIALS`). The rest stay in the adapter: `ApiError` (any other `{ error: { code, message } }`)
