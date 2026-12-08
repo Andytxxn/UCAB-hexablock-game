@@ -9,6 +9,7 @@ Requires Node.js 24 and npm.
 npm ci              # install dependencies
 cp .env.example .env  # then set EXPO_PUBLIC_API_URL to the UCAB-hexablock-api base URL
 npx expo start      # run the app (Expo Go or a development build)
+npm run web         # run the app in the browser
 npm test            # run all test suites
 npm run typecheck   # TypeScript check
 npx expo lint       # lint, including Prettier formatting
@@ -559,7 +560,14 @@ progress model's `empty`) and upserts it. `endlessProgressRepository` and `level
 (`progress-repositories.ts`) build it from a stats schema; the app (`main/progress-repositories.ts`) and the
 integration tests use the same functions. The repository asks for the database on each call, and
 `main/database.ts` opens and migrates it on the first one, so importing the composition root opens nothing and
-no screen waits for a migration hook.
+no screen waits for a migration hook. It opens the file with `openDatabaseAsync`: on web SQLite runs in a web
+worker, and `openDatabaseSync` throws until that worker has loaded.
+
+**Web.** expo-sqlite runs on web as WebAssembly over `SharedArrayBuffer`, so `metro.config.js` bundles `.wasm`
+files and the development server sends `Cross-Origin-Embedder-Policy: credentialless` and
+`Cross-Origin-Opener-Policy: same-origin`, which make the page cross-origin isolated
+([Expo docs](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup)). A deployed web build must send the
+same headers from its host.
 
 `ProgressDatabase` is any Drizzle SQLite database, `BaseSQLiteDatabase<'sync' | 'async', unknown>`: the bound
 admits expo-sqlite's driver (synchronous) on the device and the proxy driver (asynchronous) in tests; the
@@ -576,6 +584,12 @@ variant with the generic `SaveProgressUseCase` and reads it back with a new repo
 iOS, Keystore on Android), not in SQLite where it would sit in plain text. It outlives closing the app; a stored
 session that cannot be read counts as none, and the player signs in again. It depends on `ISecureStore`, the
 three functions of expo-secure-store it uses, so tests pass `InMemorySecureStore`.
+
+expo-secure-store does not exist on web. There, `WebStorageStore` (another `ISecureStore`) keeps the same
+session in the browser's `localStorage`, so the team can test the app in a browser. `localStorage` is **not
+encrypted** and any script on the page can read it; Android and iOS keep the encrypted store. `sessionStore`
+(`main/session-store.ts`) chooses between them by `Platform.OS` in the composition root: neither
+`SecureStoreAuthSession` nor the use cases know which platform they run on.
 
 **Composition root.** The screens call, with no type parameters:
 
@@ -662,7 +676,7 @@ UCAB-hexablock-game/
 │   │   └── aspects/            #   AOP: decorators over the use cases (logging, authorization)
 │   ├── infrastructure/         # Interface adapters — driven side
 │   │   ├── persistence/        #   Drizzle schema, SqliteProgressRepository, progress serializer and schemas,
-│   │   │   │                   #   SecureStoreAuthSession (expo-secure-store)
+│   │   │   │                   #   SecureStoreAuthSession (expo-secure-store), WebStorageStore (web)
 │   │   │   └── variants/       #   each variant's stats schema (every field, read back into its class)
 │   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
 │   │   ├── api/                #   HttpClient for UCAB-hexablock-api, auth and leaderboard gateways,
