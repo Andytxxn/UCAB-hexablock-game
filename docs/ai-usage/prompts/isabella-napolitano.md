@@ -463,3 +463,22 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Primero solo el plan; cuando lo apruebe, impleméntalo.
 > </pasted_content id="2f06">
+
+## 2026-12-08 15:20:42 UTC-04:00 · `feature/settings-and-sound` · session `149eac8e`
+
+> <pasted_content id="622b">
+> Lee CLAUDE.md, docs/SPEC.md (FUN-01, FUN-10, FUN-11, la sección 7 AOP y el patrón Observer de la sección 5), src/domain/engine/game-event.ts y game-event-bus.ts, los eventos que publican las reglas de cada variante en src/domain/variants/, src/main/ (variant-registry.ts, aspects.ts), src/presentation/i18n/, src/presentation/screens/settings-screen.tsx y src/app/_layout.tsx. Los sonidos ya están en assets/sounds/: move.ogg, clear.ogg, win.ogg, lose.ogg y music.ogg.
+>
+> Quiero la pantalla de ajustes con idioma y sonido, y los sonidos del juego:
+> 1. Sonidos con Observer: un listener del GameEventBus (IGameEventListener) que recibe por constructor una tabla evento → efecto y un puerto de salida ISoundPlayer. Los efectos tienen nombres genéricos (Move, Clear, Win, Lose), sin palabras de ninguna variante. La tabla se arma en el composition root (src/main) con los eventos que existen hoy, y el listener se suscribe al bus que ya comparten las variantes. Un evento que no está en la tabla no suena. Nada de if ni switch por evento ni por variante: una variante nueva solo agrega filas a la tabla. Dime qué variante queda sin sonido al poner una pieza porque sus reglas no publican ese evento.
+> 2. ISoundPlayer en application/ports/out (tocar un efecto, música de fondo en loop, silenciar). Adaptador con expo-audio en src/infrastructure/audio/. Si el audio falla (por ejemplo, el navegador no deja sonar nada antes del primer toque), el juego sigue sin sonido y sin errores en pantalla.
+> 3. Preferencias del jugador (idioma, y sonido encendido o apagado) guardadas en el dispositivo: un puerto de salida y un adaptador en infrastructure que use expo-sqlite/kv-store (ya viene con expo-sqlite, sin dependencias nuevas). Sin nada guardado: el idioma del dispositivo (resolveLanguage) y el sonido encendido.
+> 4. Casos de uso con IUseCase para leer y guardar las preferencias, envueltos en el aspecto de logging como los demás. Guardar aplica el cambio: silencia o enciende el reproductor. La pantalla nunca toca el almacenamiento ni expo-audio directamente.
+> 5. Al abrir la app se cargan las preferencias: i18n arranca con el idioma guardado y la música empieza si el sonido está encendido.
+> 6. SettingsScreen: elegir el idioma (los de Language, cada uno con su nombre) y un interruptor de sonido; el cambio de idioma se ve al instante en toda la app. Textos en es y en.
+> 7. README: una sección de créditos de audio (TEAM-01): "Interface Sounds" y "Music Jingles" de Kenney (kenney.nl), CC0; "Cozy Puzzle Title" de MintoDog (opengameart.org/content/cozy-puzzle-title), CC0.
+>
+> Reglas: no tocar domain/; nada de if ni switch por variante ni por evento; commits pequeños y nunca en rojo; ningún commit solo de tipos. Tests: solo 3. (a) El listener toca el efecto de la tabla para un evento conocido y nada para uno desconocido. (b) Sin preferencias guardadas se usan el idioma del dispositivo y el sonido encendido; guardar el sonido apagado lo guarda y silencia el reproductor. (c) En la pantalla de ajustes, elegir English cambia los textos y apagar el sonido guarda la preferencia. Nombres should_..._when_.... Fakes escritos a mano en tests/fakes. El PR va hacia develop con "Depende de #41: fusionar ese primero".
+>
+> Primero solo el plan; cuando lo apruebe, impleméntalo.
+> </pasted_content id="622b">
