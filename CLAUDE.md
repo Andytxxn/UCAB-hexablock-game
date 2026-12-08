@@ -8,6 +8,8 @@ The backend lives in the sibling repository `UCAB-hexablock-api`.
 
 - **Stack (decided 2026-11-22):** TypeScript (strict), React Native + Expo SDK 58, expo-sqlite + Drizzle ORM,
   expo-router, react-native-svg, gesture-handler + reanimated, i18next, expo-audio, zod, Jest. Node.js 24.20, npm only.
+- **expo-secure-store (decided 2026-12-08)** keeps the signed-in session: the JWT is stored encrypted (Keychain /
+  Keystore), never in SQLite. Progress stays in SQLite.
 - The engine and the use cases stay framework-free: no imports from React Native, Expo or Drizzle there.
 - Commands: install `npm ci` · lint `npx expo lint` · format `npm run format` · typecheck `npm run typecheck` ·
   test `npm test` · run `npx expo start`. Add Expo packages with `npx expo install <package>`, not `npm install`.
