@@ -101,3 +101,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 11:39:38 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
 
 > Sí: borra la sesión guardada cuando llegue un SessionExpiredError, en este mismo PR, con su test. Lo de guardar al terminar la partida lo coordino con Isabella y va en otro PR.
+
+## 2026-12-08 11:42:20 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> Corre la suite completa, typecheck y lint antes del PR.
+
+## 2026-12-08 12:02:28 UTC-04:00 · `feature/local-persistence` · session `8212ef85`
+
+> /open-pr
