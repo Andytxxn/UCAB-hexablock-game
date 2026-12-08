@@ -1,9 +1,10 @@
 import { View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Svg, { Polygon } from 'react-native-svg';
+import Svg from 'react-native-svg';
 
 import type { PieceView } from '@/presentation/viewmodel/game-view';
 
+import { HexCell } from './hex-cell';
 import { Bounds, HexLayout, Point } from './hex-layout';
 
 const BORDER_COLOR = '#B9B1A5';
@@ -44,15 +45,13 @@ export function PieceShape({
       {piece.cells.map((cell) => {
         const pixel = layout.toPixel(cell);
         const center = { x: pixel.x + bounds.origin.x, y: pixel.y + bounds.origin.y };
-        const points = layout
-          .corners(center)
-          .map((p) => `${p.x},${p.y}`)
-          .join(' ');
         return (
-          <Polygon
+          <HexCell
             key={cell.key}
-            points={points}
-            fill={piece.color}
+            layout={layout}
+            center={center}
+            color={piece.color}
+            layers={piece.layers}
             stroke={BORDER_COLOR}
             strokeWidth={1}
           />

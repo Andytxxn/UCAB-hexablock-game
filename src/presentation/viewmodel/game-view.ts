@@ -6,6 +6,11 @@ export interface CellView {
   /** Empty for an empty cell. */
   readonly label: string;
   readonly color: string;
+  /**
+   * Colours from the bottom of the cell to its top, for a cell that holds several things (a stack of tokens):
+   * drawn as horizontal bands, one per entry, instead of `color`. Absent for a cell of one colour.
+   */
+  readonly layers?: readonly string[];
 }
 
 /** One line of the score panel: an i18n key and its value, already formatted. */
@@ -21,6 +26,8 @@ export interface ScoreLine {
 export interface PieceView {
   readonly cells: readonly HexCoord[];
   readonly color: string;
+  /** As in CellView: every cell of the piece drawn as these bands, bottom to top, instead of `color`. */
+  readonly layers?: readonly string[];
 }
 
 /**

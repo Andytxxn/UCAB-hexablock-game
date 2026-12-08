@@ -43,3 +43,30 @@ describe('HexLayout.fromPixel', () => {
     expect(coord).toEqual(HexCoord.of(1, 0));
   });
 });
+
+describe('HexLayout.bands', () => {
+  it('should_split_hexagon_into_bands_stacked_bottom_to_top', () => {
+    // Arrange
+    // Size 10: the hexagon spans y from -10 (top vertex) to 10 (bottom vertex), so each of 4 bands is 5 px tall.
+    const layout = new HexLayout(10);
+
+    // Act
+    const bands = layout.bands({ x: 0, y: 0 }, 4);
+
+    // Assert
+    const ranges = bands.map((band) => {
+      const ys = band.map((p) => p.y);
+      return [Math.min(...ys), Math.max(...ys)];
+    });
+    expect(ranges).toHaveLength(4);
+    [
+      [5, 10],
+      [0, 5],
+      [-5, 0],
+      [-10, -5],
+    ].forEach(([min, max], i) => {
+      expect(ranges[i][0]).toBeCloseTo(min);
+      expect(ranges[i][1]).toBeCloseTo(max);
+    });
+  });
+});

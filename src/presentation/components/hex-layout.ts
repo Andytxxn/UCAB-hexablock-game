@@ -15,6 +15,23 @@ export interface Bounds {
 const SQRT3 = Math.sqrt(3);
 
 /**
+ * One step of Sutherland–Hodgman: keeps the part of the convex polygon `points` on the `inside` side of the
+ * horizontal line y = `lineY`, adding the point where each edge crosses it.
+ */
+function clipY(points: readonly Point[], inside: (p: Point) => boolean, lineY: number): Point[] {
+  const kept: Point[] = [];
+  points.forEach((current, i) => {
+    const previous = points[(i + points.length - 1) % points.length];
+    if (inside(current) !== inside(previous)) {
+      const t = (lineY - previous.y) / (current.y - previous.y);
+      kept.push({ x: previous.x + t * (current.x - previous.x), y: lineY });
+    }
+    if (inside(current)) kept.push(current);
+  });
+  return kept;
+}
+
+/**
  * Where each cell of a board goes on screen: pointy-top cells with r growing downwards, as HexDirection
  * assumes. Pure geometry, no React, so every variant's board is laid out by the same code.
  * Source: Red Blob Games, "Hexagonal Grids", hex to pixel (https://www.redblobgames.com/grids/hexagons/).
@@ -65,6 +82,26 @@ export class HexLayout {
         x: center.x + this.size * Math.cos(angle),
         y: center.y + this.size * Math.sin(angle),
       };
+    });
+  }
+
+  /**
+   * The cell centred at `center` cut into `count` horizontal bands of equal height, from the bottom vertex up:
+   * the first band is the lowest on screen. Each band is the hexagon clipped to its y range, as a polygon.
+   * Source: Sutherland–Hodgman polygon clipping, against the two lines y = low and y = high.
+   */
+  bands(center: Point, count: number): Point[][] {
+    const hexagon = this.corners(center);
+    const step = (2 * this.size) / count;
+    const bottom = center.y + this.size;
+    return Array.from({ length: count }, (_, i) => {
+      const high = bottom - i * step;
+      const low = high - step;
+      return clipY(
+        clipY(hexagon, (p) => p.y <= high, high),
+        (p) => p.y >= low,
+        low,
+      );
     });
   }
 

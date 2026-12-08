@@ -345,3 +345,76 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-07 22:40:21 UTC-04:00 · `feature/level-selection` · session `18dcde79`
 
 > /open-pr
+
+## 2026-12-07 22:51:50 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> Esta rama sale de feature/level-selection (PR todavía sin fusionar), porque necesita la ruta de la partida con ?level=. No toques nada de lo de esa rama salvo que haga falta, y si hace falta, dímelo.Quiero que Hexa Sort se pueda jugar en pantalla (SRT-01 a SRT-05, FUN-05) con la pantalla de partida genérica y la selección de niveles que ya están en develop. Solo el plan, sin código todavía.
+>
+> Lo que necesito:
+> 1. Las pilas: cada casilla de Sort tiene una pila de fichas de colores (ColorStack, de abajo hacia arriba). El jugador tiene que ver todos los colores de cada pila, no solo el de arriba, porque solo se transfiere la racha de arriba. Propón la forma más simple y genérica de mostrarlo en GameView y en el BoardRenderer (por ejemplo, capas de colores por casilla), sin nombres de Sort en lo genérico. Merge y Lines no deberían cambiar, salvo devolver lo mismo de siempre.
+> 2. La pila ofrecida (hay una sola) va en la bandeja como una pieza de una celda, también con sus colores, y se pone en el tablero arrastrándola: reutiliza DropPiece (hueco 0) y el arrastre de Lines. Si se suelta en una casilla ocupada, vuelve a la bandeja.
+> 3. Un presenter de Hexa Sort en src/presentation/variants/hexa-sort/ (SortState y SortStats → GameView: tabla nombre de color → color de pantalla, las pilas, la pila ofrecida, el puntaje y los objetivos cumplidos) y un gesture mapper (DropPiece → PlaceStackMove; cualquier otro gesto, nada). Si para mostrar "objetivos cumplidos / objetivo del nivel" el presenter necesita el nivel y no lo tiene, dímelo en el plan y propón cómo resolverlo.
+> 4. Registrar Hexa Sort en el VariantRegistry con HexaSortFactory y lo que pida su constructor. No tiene deshacer (undoLimit 0).
+> 5. Los textos nuevos con t(), en es y en.
+>
+> Reglas:
+> - No toques src/domain, src/application ni src/infrastructure. Si al dominio le falta algo, dímelo y se lo pido a Matias.
+> - GameViewModel e IVariantModule no deberían cambiar. Si algo genérico tiene que cambiar, explícame por qué.
+> - Nada de if ni switch por variante.
+> - Tiene que funcionar en web: lo voy a probar desde la pantalla de niveles y con /games/hexa-sort/play?level=1.
+> - Tests: solo los esenciales, 3 o 4. El presenter (una pila de varios colores sale con todos sus colores en orden; la pila ofrecida sale en el hueco 0) y el gesture mapper (DropPiece da el PlaceStackMove de esa casilla; un Swipe no da nada). Nombres should_... y Arrange/Act/Assert.
+> - Ningún commit con tests en rojo ni commits solo de tipos. Los tests de arquitectura siguen pasando.
+> - README: agrega Hexa Sort a la sección del render.
+>
+> En el plan dime:
+> - qué archivos creas o cambias y en qué capa;
+> - cómo se ven las pilas y qué cambia en GameView y en el renderer;
+> - cómo se coloca la pila ofrecida;
+> - si algo genérico cambia, y por qué;
+> - qué prueba cada test, en una línea;
+> - si algo choca con el README, el SPEC o la configuración.
+
+## 2026-12-07 22:52:29 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> <pasted_content id="8fe6">
+> Esta rama sale de feature/level-selection (PR todavía sin fusionar), porque necesita la ruta de la partida con ?level=. No toques nada de lo de esa rama salvo que haga falta, y si hace falta, dímelo.
+>
+> Quiero que Hexa Sort se pueda jugar en pantalla (SRT-01 a SRT-05, FUN-05) con la pantalla de partida genérica y la selección de niveles que ya están en develop. Solo el plan, sin código todavía.
+>
+>   Lo que necesito:
+>   1. Las pilas: cada casilla de Sort tiene una pila de fichas de colores (ColorStack, de abajo hacia arriba). El jugador tiene que ver todos los colores de cada pila, no solo el de arriba, porque solo se transfiere la racha de arriba. Propón la forma más simple y genérica de mostrarlo en GameView y en el BoardRenderer (por ejemplo, capas de colores por casilla), sin nombres de Sort en lo genérico. Merge y Lines no deberían cambiar, salvo devolver lo mismo de siempre.
+>   2. La pila ofrecida (hay una sola) va en la bandeja como una pieza de una celda, también con sus colores, y se pone en el tablero arrastrándola: reutiliza DropPiece (hueco 0) y el arrastre de Lines. Si se suelta en una casilla ocupada, vuelve a la bandeja.
+>   3. Un presenter de Hexa Sort en src/presentation/variants/hexa-sort/ (SortState y SortStats → GameView: tabla nombre de color → color de pantalla, las pilas, la pila ofrecida, el puntaje y los objetivos cumplidos) y un gesture mapper (DropPiece → PlaceStackMove; cualquier otro gesto, nada). Si para mostrar "objetivos cumplidos / objetivo del nivel" el presenter necesita el nivel y no lo tiene, dímelo en el plan y propón cómo resolverlo.
+>   4. Registrar Hexa Sort en el VariantRegistry con HexaSortFactory y lo que pida su constructor. No tiene deshacer (undoLimit 0).
+>   5. Los textos nuevos con t(), en es y en.
+>
+>   Reglas:
+>   - No toques src/domain, src/application ni src/infrastructure. Si al dominio le falta algo, dímelo y se lo pido a Matias.
+>   - GameViewModel e IVariantModule no deberían cambiar. Si algo genérico tiene que cambiar, explícame por qué.
+>   - Nada de if ni switch por variante.
+>   - Tiene que funcionar en web: lo voy a probar desde la pantalla de niveles y con /games/hexa-sort/play?level=1.
+>   - Tests: solo los esenciales, 3 o 4. El presenter (una pila de varios colores sale con todos sus colores en orden; la pila ofrecida sale en el hueco 0) y el gesture mapper (DropPiece da el PlaceStackMove de esa casilla; un Swipe no da nada). Nombres should_... y Arrange/Act/Assert.
+>   - Ningún commit con tests en rojo ni commits solo de tipos. Los tests de arquitectura siguen pasando.
+>   - README: agrega Hexa Sort a la sección del render.
+>
+>   En el plan dime:
+>   - qué archivos creas o cambias y en qué capa;
+>   - cómo se ven las pilas y qué cambia en GameView y en el renderer;
+>   - cómo se coloca la pila ofrecida;
+>   - si algo genérico cambia, y por qué;
+>   - qué prueba cada test, en una línea;
+>   - si algo choca con el README, el SPEC o la configuración.
+> </pasted_content id="8fe6">
+
+## 2026-12-07 22:57:57 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> Start now. Make the three commits of the plan in feature/hexa-sort-view, each with the suite green, and tell me when you are done.
+
+## 2026-12-07 23:07:25 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: qué es el campo layers y por qué es genérico y no de Sort, cómo se corta el hexágono en franjas y por qué con polígonos y no con recortes de SVG, cómo la pila ofrecida reutiliza la bandeja y el arrastre de Lines sin código nuevo, por qué no se muestra "objetivos 1/2" todavía y qué prueba cada test.
+
+## 2026-12-07 23:10:10 UTC-04:00 · `feature/hexa-sort-view` · session `56931918`
+
+> /open-pr
+> Esta rama está apilada sobre feature/level-selection (PR #36), que todavía no está fusionado. Abre el PR hacia develop igual, para que corran los checks. En la descripción pon al principio "Depende de #36: fusionar ese primero". En AI_USAGE.md documenta solo el trabajo de esta rama, no el de la pantalla de niveles.
