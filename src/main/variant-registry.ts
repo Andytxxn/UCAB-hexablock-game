@@ -4,9 +4,12 @@ import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { GameId } from '@/domain/shared/game-id';
+import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
+import { FitGestureMapper } from '@/presentation/variants/hexa-fit/fit-gesture-mapper';
+import { FitPresenter } from '@/presentation/variants/hexa-fit/fit-presenter';
 import { LinesGestureMapper } from '@/presentation/variants/hexa-lines/lines-gesture-mapper';
 import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
 import { MergeGestureMapper } from '@/presentation/variants/hexa-merge/merge-gesture-mapper';
@@ -15,8 +18,13 @@ import { SortGestureMapper } from '@/presentation/variants/hexa-sort/sort-gestur
 import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
 import { IVariantModule } from '@/presentation/viewmodel/variant-module';
-import { SAVE_LINES_PROGRESS, SAVE_MERGE_PROGRESS, SAVE_SORT_PROGRESS } from './save-progress';
-import { LINES_FACTORY, MERGE_FACTORY, SORT_FACTORY } from './variant-factories';
+import {
+  SAVE_FIT_PROGRESS,
+  SAVE_LINES_PROGRESS,
+  SAVE_MERGE_PROGRESS,
+  SAVE_SORT_PROGRESS,
+} from './save-progress';
+import { FIT_FACTORY, LINES_FACTORY, MERGE_FACTORY, SORT_FACTORY } from './variant-factories';
 
 /**
  * The games that can be played, by id. It keeps a builder per game, not a module, so every visit to the match
@@ -72,11 +80,27 @@ const buildHexaSort = (): IVariantModule =>
     new SortGestureMapper(),
   );
 
+/**
+ * Unlimited undo and redo (FIT-05, FUN-08), so the screen shows both buttons when they apply. Played only on a
+ * level, like Hexa Sort.
+ */
+const buildHexaFit = (): IVariantModule =>
+  new GameViewModel(
+    new StartGameUseCase(FIT_FACTORY, bus),
+    new ApplyMoveUseCase(),
+    new UndoMoveUseCase(),
+    new RedoMoveUseCase(),
+    SAVE_FIT_PROGRESS,
+    new FitPresenter(),
+    new FitGestureMapper(),
+  );
+
 /** A new playable game is one entry here. */
 export const VARIANTS = new VariantRegistry(
   new Map([
     [HEXA_LINES, buildHexaLines],
     [HEXA_SORT, buildHexaSort],
+    [HEXA_FIT, buildHexaFit],
     [HEXA_MERGE, buildHexaMerge],
   ]),
 );
