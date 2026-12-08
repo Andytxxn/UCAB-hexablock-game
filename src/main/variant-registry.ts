@@ -15,6 +15,7 @@ import { SortGestureMapper } from '@/presentation/variants/hexa-sort/sort-gestur
 import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
 import { IVariantModule } from '@/presentation/viewmodel/variant-module';
+import { SAVE_LINES_PROGRESS, SAVE_MERGE_PROGRESS, SAVE_SORT_PROGRESS } from './save-progress';
 import { LINES_FACTORY, MERGE_FACTORY, SORT_FACTORY } from './variant-factories';
 
 /**
@@ -33,8 +34,8 @@ export class VariantRegistry {
 const bus = new GameEventBus();
 
 /**
- * Composition root of a playable game: the variant's factory, the generic use cases, and its presenter and
- * gesture mapper. The compiler checks here that the four agree on the move, state and stats types.
+ * Composition root of a playable game: the variant's factory, the generic use cases (saving included, from
+ * save-progress.ts), and its presenter and gesture mapper. The compiler checks here that the four agree on the move, state and stats types.
  */
 const buildHexaMerge = (): IVariantModule =>
   new GameViewModel(
@@ -42,6 +43,7 @@ const buildHexaMerge = (): IVariantModule =>
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
+    SAVE_MERGE_PROGRESS,
     new MergePresenter(),
     new MergeGestureMapper(),
   );
@@ -53,6 +55,7 @@ const buildHexaLines = (): IVariantModule =>
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
+    SAVE_LINES_PROGRESS,
     new LinesPresenter(),
     new LinesGestureMapper(),
   );
@@ -64,6 +67,7 @@ const buildHexaSort = (): IVariantModule =>
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
+    SAVE_SORT_PROGRESS,
     new SortPresenter(),
     new SortGestureMapper(),
   );

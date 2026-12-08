@@ -5,6 +5,7 @@
 import { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture } from '@/presentation/viewmodel/gesture';
 import { IGestureMapper } from '@/presentation/viewmodel/gesture-mapper';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
 import { FakeMove, FakeState, FakeStats } from './fake-variant';
@@ -19,6 +20,10 @@ export class FakePresenter implements IStatePresenter<FakeState, FakeStats> {
     }));
     return { cells, score: [{ label: 'match.score', value: String(stats.points) }], pieces: [] };
   }
+
+  summarize(stats: FakeStats): MatchSummary {
+    return { score: stats.points };
+  }
 }
 
 /** Turns every gesture into the same move. */
@@ -27,5 +32,16 @@ export class FixedMoveMapper implements IGestureMapper<FakeMove> {
 
   toMove(_gesture: Gesture): FakeMove {
     return this.move;
+  }
+}
+
+/** Turns the n-th gesture into the n-th move; past the end, into none. */
+export class ScriptedMoveMapper implements IGestureMapper<FakeMove> {
+  private next = 0;
+
+  constructor(private readonly moves: readonly FakeMove[]) {}
+
+  toMove(_gesture: Gesture): FakeMove | undefined {
+    return this.moves[this.next++];
   }
 }

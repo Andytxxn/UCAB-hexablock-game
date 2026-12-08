@@ -3,6 +3,7 @@ import { LevelDefinition } from '@/domain/levels/level-definition';
 import { GameView } from './game-view';
 import { Gesture } from './gesture';
 import { MatchOutcome } from './match-outcome';
+import { MatchSummary } from './match-summary';
 
 /**
  * A match of one game, as the match screen sees it. It has no type parameters: gestures go in, plain views
@@ -20,4 +21,6 @@ export interface IVariantModule {
   /** `undefined` before the first `start()`. */
   view(): GameView | undefined;
   outcome(): MatchOutcome;
+  /** The saved result of the match once it is over; `undefined` while playing, or if saving failed. */
+  summary(): MatchSummary | undefined;
 }

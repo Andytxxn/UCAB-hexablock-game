@@ -418,3 +418,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 
 > /open-pr
 > Esta rama está apilada sobre feature/level-selection (PR #36), que todavía no está fusionado. Abre el PR hacia develop igual, para que corran los checks. En la descripción pon al principio "Depende de #36: fusionar ese primero". En AI_USAGE.md documenta solo el trabajo de esta rama, no el de la pantalla de niveles.
+
+## 2026-12-08 13:00:54 UTC-04:00 · `develop` · session `88f4f8da`
+
+> /start-task feature end of match
+
+## 2026-12-08 13:01:21 UTC-04:00 · `feature/end-of-match` · session `88f4f8da`
+
+> <pasted_content id="2f06">
+> Lee CLAUDE.md, docs/SPEC.md (FUN-04, FUN-07, FUN-09, TST-11), src/main/save-progress.ts, src/main/variant-registry.ts, src/main/level-catalog.ts, src/presentation/viewmodel/ y src/presentation/screens/match-screen.tsx.
+>
+> Quiero el fin de partida para los 4 juegos:
+> 1. GameViewModel recibe por constructor el caso de uso de guardar (IUseCase<SaveProgressInput<TMove,TState,TStats>, TStats>). Cuando el turno trae GameWon o GameLost, lo llama UNA sola vez con la partida y se queda con las stats finales que devuelve. En variant-registry se le pasa SAVE_X_PROGRESS a cada variante.
+> 2. IStatePresenter convierte esas stats finales en un resumen genérico (puntaje y, si la variante las tiene, estrellas), sin vocabulario de ninguna variante. IVariantModule expone ese resumen (undefined mientras se juega).
+> 3. Un solo componente de fin de partida en MatchScreen: si ganaste, muestra el puntaje y las estrellas, "Siguiente nivel" (solo si existe un nivel n+1 en LEVELS) y "Jugar de nuevo". Si perdiste, "Reintentar" con el mismo nivel. En los juegos sin niveles dice "Fin de la partida" con el puntaje y "Nueva partida". Textos en es y en.
+> 4. "Siguiente nivel" navega a play?level=n+1.
+>
+> Reglas: nada de if ni switch por variante; no tocar domain/, application/ ni infrastructure/; commits pequeños y nunca en rojo; ningún commit solo de tipos. Tests: solo 3. (a) Se guarda una sola vez al ganar o perder y nunca mientras se juega. (b) La pantalla de victoria muestra el puntaje y "Siguiente nivel" lleva al nivel siguiente. (c) "Reintentar" vuelve a empezar el mismo nivel. Nombres should_..._when_....
+>
+> Primero solo el plan; cuando lo apruebe, impleméntalo.
+> </pasted_content id="2f06">
