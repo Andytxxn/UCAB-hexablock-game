@@ -496,3 +496,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 15:40:58 UTC-04:00 · `feature/settings-and-sound` · session `149eac8e`
 
 > Al abrir la web falla: Unable to resolve "../../assets/sounds/clear.ogg" from "src/main/audio.ts". Metro no tiene "ogg" en sus extensiones de assets. Agrega "ogg" a config.resolver.assetExts en metro.config.js, igual que se hizo con "wasm" (sin duplicarlo si ya está), sin tocar nada más. Hazlo en un commit aparte (fix(audio): ...). Corre typecheck, lint y tests antes del commit. No abras el PR todavía.
+
+## 2026-12-08 15:50:05 UTC-04:00 · `feature/settings-and-sound` · session `149eac8e`
+
+> /open-pr
