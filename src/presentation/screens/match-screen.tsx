@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -13,7 +14,9 @@ import { PlaceholderScreen } from './placeholder-screen';
 type Props = {
   gameId: GameId;
   variant?: IVariantModule;
-  /** The level to play, in a level-based game; absent in the endless games. */
+  /** The number of the level to play, in a level-based game; absent in the endless games. */
+  level?: number;
+  /** Finds the game's levels by number: the one to play and, once it is won, the next one. */
   findLevel?: FindLevel;
 };
 
@@ -21,19 +24,21 @@ type Props = {
  * The match, the same screen for every game: score, board and pieces on offer, undo and redo, and the end-of-match panel.
  * It knows no variant: it gets an IVariantModule, or none for a game that cannot be played yet.
  */
-export function MatchScreen({ gameId, variant, findLevel }: Props) {
+export function MatchScreen({ gameId, variant, level, findLevel }: Props) {
   const { t } = useTranslation();
   if (!variant) {
     return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('match.comingSoon')} />;
   }
-  return <Match gameId={gameId} variant={variant} findLevel={findLevel} />;
+  return <Match gameId={gameId} variant={variant} level={level} findLevel={findLevel} />;
 }
 
-function Match({ gameId, variant, findLevel }: Props & { variant: IVariantModule }) {
+function Match({ gameId, variant, level, findLevel }: Props & { variant: IVariantModule }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const {
     levelMissing,
     onLevel,
+    hasNextLevel,
     view,
     outcome,
     summary,
@@ -43,7 +48,11 @@ function Match({ gameId, variant, findLevel }: Props & { variant: IVariantModule
     undo,
     redo,
     restart,
-  } = useVariantModule(variant, findLevel);
+  } = useVariantModule(variant, level, findLevel);
+
+  // Replaces the match, so Back still leads to the level list; the hook starts the new level.
+  const openLevel = (number: number) =>
+    router.replace({ pathname: '/games/[gameId]/play', params: { gameId, level: String(number) } });
 
   if (levelMissing) {
     return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('levels.notFound')} />;
@@ -78,6 +87,7 @@ function Match({ gameId, variant, findLevel }: Props & { variant: IVariantModule
           onLevel={onLevel}
           summary={summary}
           onRestart={() => void restart()}
+          onNextLevel={hasNextLevel && level !== undefined ? () => openLevel(level + 1) : undefined}
         />
       )}
     </View>

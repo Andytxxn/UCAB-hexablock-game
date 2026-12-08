@@ -13,6 +13,8 @@ type Props = {
   summary?: MatchSummary;
   /** Starts the match again, on the same level if there is one. */
   onRestart: () => void;
+  /** Opens the next level; absent when a level was not won or the game has no next one. */
+  onNextLevel?: () => void;
 };
 
 /**
@@ -20,7 +22,7 @@ type Props = {
  * whether a level was played, never which game it is. A won game is "won" even without levels (Hexa Merge
  * reaches its target tile); a lost game without levels is simply over.
  */
-export function MatchEnd({ outcome, onLevel, summary, onRestart }: Props) {
+export function MatchEnd({ outcome, onLevel, summary, onRestart, onNextLevel }: Props) {
   const { t } = useTranslation();
   const won = outcome === MatchOutcome.Won;
   const title = won ? 'match.won' : onLevel ? 'match.lost' : 'match.gameOver';
@@ -40,6 +42,11 @@ export function MatchEnd({ outcome, onLevel, summary, onRestart }: Props) {
         <Text style={styles.line}>
           {t('match.stars')}: {summary.stars}
         </Text>
+      )}
+      {onNextLevel && (
+        <Pressable accessibilityRole="button" style={styles.button} onPress={onNextLevel}>
+          <Text style={styles.buttonText}>{t('match.nextLevel')}</Text>
+        </Pressable>
       )}
       <Pressable accessibilityRole="button" style={styles.button} onPress={onRestart}>
         <Text style={styles.buttonText}>{t(restart)}</Text>
