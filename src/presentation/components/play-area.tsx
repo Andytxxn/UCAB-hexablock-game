@@ -1,8 +1,9 @@
 import { ComponentRef, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
+import type { HexCoord } from '@/domain/hex/hex-coord';
 import type { GameView, PieceView } from '@/presentation/viewmodel/game-view';
-import { DropPiece, Gesture } from '@/presentation/viewmodel/gesture';
+import { DropPiece, Gesture, TapCell, TapSlot } from '@/presentation/viewmodel/gesture';
 
 import { BoardRenderer } from './board-renderer';
 import { HexLayout, Point } from './hex-layout';
@@ -24,10 +25,21 @@ const LIFT_IN_CELLS = 1.5;
 type Drag = { slot: number; finger: Point };
 
 /**
+ * The tray's cell size: `preferred` (a fraction of the board's), made smaller only when the widest piece alone
+ * would not fit in `width`. Games whose pieces fit keep the size they had.
+ */
+const trayCellSize = (pieces: GameView['pieces'], width: number, preferred: number): number => {
+  const unit = new HexLayout(1);
+  const widest = Math.max(0, ...pieces.map((p) => (p ? unit.bounds(p.cells).width : 0)));
+  return widest * preferred > width ? width / widest : preferred;
+};
+
+/**
  * The board, the pieces on offer under it and the piece being dragged, for any game. The cell size fits the
  * board to the width it is given. Every point is in this component's frame: the finger (window pixels minus
  * where this view is in the window), the board's cell (0, 0) (from the board's layout) and the dragged piece,
- * drawn in an absolute layer over the rest. PieceDrag turns them into what is drawn and where it lands.
+ * drawn in an absolute layer over the rest. PieceDrag turns them into what is drawn, where it lands and which
+ * cell a tap on the board hits, so a drop and a tap name a cell the same way.
  */
 export function PlayArea({ view, onGesture }: Props) {
   const [width, setWidth] = useState(0);
@@ -55,19 +67,27 @@ export function PlayArea({ view, onGesture }: Props) {
     setDrag(next);
   };
 
+  /** Where the centre of board cell (0, 0) is, in this component's frame. */
+  const boardOrigin = (): Point => {
+    const { origin } = layout.bounds(coords);
+    return { x: boardPosition.current.x + origin.x, y: boardPosition.current.y + origin.y };
+  };
+  const onBoard = (cell: HexCoord) => coords.some((c) => c.equals(cell));
+
   const onDragEnd = (window: Point, canceled: boolean) => {
     const current = dragRef.current;
     update(undefined);
     const piece = current && view.pieces[current.slot];
     if (canceled || !current || !piece) return;
-    const { origin } = layout.bounds(coords);
-    const boardOrigin = {
-      x: boardPosition.current.x + origin.x,
-      y: boardPosition.current.y + origin.y,
-    };
-    const cell = pieceDrag.cellAt(local(window), piece.cells, boardOrigin);
+    const cell = pieceDrag.cellAt(local(window), piece.cells, boardOrigin());
     // Let go off the board: nothing happens and the piece is back in its slot.
-    if (coords.some((c) => c.equals(cell))) onGesture(new DropPiece(current.slot, cell));
+    if (onBoard(cell)) onGesture(new DropPiece(current.slot, cell));
+  };
+
+  const onTapAt = (window: Point) => {
+    measure();
+    const cell = pieceDrag.cellUnder(local(window), boardOrigin());
+    if (onBoard(cell)) onGesture(new TapCell(cell));
   };
 
   const dragged = drag && view.pieces[drag.slot];
@@ -89,11 +109,11 @@ export function PlayArea({ view, onGesture }: Props) {
               boardPosition.current = { x: e.nativeEvent.layout.x, y: e.nativeEvent.layout.y };
             }}
           >
-            <BoardRenderer view={view} onGesture={onGesture} cellSize={size} />
+            <BoardRenderer view={view} onGesture={onGesture} cellSize={size} onTapAt={onTapAt} />
           </View>
           <PieceTray
             pieces={view.pieces}
-            cellSize={size * TRAY_SCALE}
+            cellSize={trayCellSize(view.pieces, width, size * TRAY_SCALE)}
             draggedSlot={drag?.slot}
             onDragStart={(slot, window) => {
               measure();
@@ -104,6 +124,7 @@ export function PlayArea({ view, onGesture }: Props) {
             }}
             onDragEnd={onDragEnd}
             onDragFinalize={() => update(undefined)}
+            onTap={(slot) => onGesture(new TapSlot(slot))}
           />
         </>
       )}

@@ -5,7 +5,7 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 import { HexCoord } from '@/domain/hex/hex-coord';
 import { HexagonShape } from '@/domain/hex/hexagon-shape';
 import type { GameView } from '@/presentation/viewmodel/game-view';
-import { DropPiece, Gesture } from '@/presentation/viewmodel/gesture';
+import { DropPiece, Gesture, TapSlot } from '@/presentation/viewmodel/gesture';
 
 import { HexLayout } from './hex-layout';
 import { PlayArea } from './play-area';
@@ -46,5 +46,36 @@ describe('PlayArea', () => {
 
     // Assert
     expect(gestures).toEqual([new DropPiece(0, HexCoord.of(0, 0))]);
+  });
+
+  it('should_send_a_tap_and_no_drop_when_a_tray_piece_is_touched_without_moving', async () => {
+    // Arrange
+    const coords = new HexagonShape(1).allCoords();
+    const view: GameView = {
+      cells: coords.map((coord) => ({ coord, label: '', color: '#FFFFFF' })),
+      score: [],
+      pieces: [{ cells: [HexCoord.of(0, 0)], color: '#FF0000' }],
+    };
+    const gestures: Gesture[] = [];
+    await render(
+      <GestureHandlerRootView>
+        <PlayArea view={view} onGesture={(g) => gestures.push(g)} />
+      </GestureHandlerRootView>,
+    );
+    await fireEvent(screen.getByTestId('play-area'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 600 } },
+    });
+    const point = { absoluteX: 10, absoluteY: 10 };
+    const tap = createGestureController('piece-tap-0');
+
+    // Act
+    await act(() => {
+      tap.begin(point);
+      tap.activate(point);
+      tap.end(point);
+    });
+
+    // Assert
+    expect(gestures).toEqual([new TapSlot(0)]);
   });
 });

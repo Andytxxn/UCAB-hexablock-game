@@ -1,5 +1,10 @@
 import { View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import Svg from 'react-native-svg';
 
 import type { PieceView } from '@/presentation/viewmodel/game-view';
@@ -17,6 +22,8 @@ export type DragHandlers = {
   onDragEnd: (window: Point, canceled: boolean) => void;
   /** The gesture is over however it ended (dropped, canceled or failed): nothing is being dragged any more. */
   onDragFinalize: () => void;
+  /** A slot was touched and let go without moving: a tap, not a drag. */
+  onTap: (slot: number) => void;
 };
 
 type Props = DragHandlers & {
@@ -64,7 +71,8 @@ export function PieceShape({
 /**
  * The pieces on offer, in a row under the board, smaller than on the board. It knows no variant: a used slot
  * stays as an empty space of the same size, so the others do not move, and a game without pieces draws
- * nothing. Each piece can be dragged; where it is dropped is PlayArea's business.
+ * nothing. A row too long for the width wraps into more rows, centred. Each piece can be dragged or tapped;
+ * where it is dropped is PlayArea's business.
  */
 export function PieceTray({ pieces, cellSize, draggedSlot, ...handlers }: Props) {
   if (pieces.length === 0) return null;
@@ -75,7 +83,16 @@ export function PieceTray({ pieces, cellSize, draggedSlot, ...handlers }: Props)
   const height = Math.max(0, ...boxes.map((b) => b.height));
 
   return (
-    <View style={{ flexDirection: 'row', gap: cellSize * 2 }} accessibilityLabel="pieces">
+    <View
+      style={{
+        alignSelf: 'stretch',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        gap: cellSize * 2,
+      }}
+      accessibilityLabel="pieces"
+    >
       {pieces.map((piece, slot) => (
         <View key={slot} style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
           {piece && (
@@ -94,8 +111,10 @@ export function PieceTray({ pieces, cellSize, draggedSlot, ...handlers }: Props)
 }
 
 /**
- * One piece of the tray with its own pan gesture (a hook cannot be called in a loop). While it is dragged it is
- * `hidden`, still mounted, so its gesture lives until the piece is let go.
+ * One piece of the tray with its own gestures (a hook cannot be called in a loop): a pan to drag it and a tap,
+ * competing, so the first to activate wins. The pan activates only once the finger moves; the tap only if it is
+ * let go without moving, so a still touch is a tap and never a drop. While it is dragged it is `hidden`, still
+ * mounted, so its gesture lives until the piece is let go.
  */
 function TraySlot({
   slot,
@@ -106,6 +125,7 @@ function TraySlot({
   onDragMove,
   onDragEnd,
   onDragFinalize,
+  onTap,
 }: DragHandlers & { slot: number; piece: PieceView; layout: HexLayout; hidden: boolean }) {
   // JS callbacks, not worklets, as in BoardRenderer: the view model lives on the JS thread.
   const pan = usePanGesture({
@@ -117,9 +137,15 @@ function TraySlot({
     // Always the last callback, after onDeactivate or without it, so the dragged piece is never left hanging.
     onFinalize: () => onDragFinalize(),
   });
+  const tap = useTapGesture({
+    disableReanimated: true,
+    testID: `piece-tap-${slot}`,
+    onActivate: () => onTap(slot),
+  });
+  const gesture = useCompetingGestures(pan, tap);
 
   return (
-    <GestureDetector gesture={pan} touchAction="none" userSelect="none">
+    <GestureDetector gesture={gesture} touchAction="none" userSelect="none">
       <View accessibilityLabel={`piece ${slot + 1}`} style={{ opacity: hidden ? 0 : 1 }}>
         <PieceShape piece={piece} layout={layout} bounds={layout.bounds(piece.cells)} />
       </View>

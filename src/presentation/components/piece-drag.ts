@@ -3,9 +3,9 @@ import { HexCoord } from '@/domain/hex/hex-coord';
 import { HexLayout, Point } from './hex-layout';
 
 /**
- * Where a dragged piece is drawn and which board cell it lands on, from the same numbers, so what the player
- * sees over the board is where the piece falls. Every point is in one frame (the play area's): the finger,
- * the anchor and the board's origin. Pure geometry, no React.
+ * Where a dragged piece is drawn, which board cell it lands on and which cell a tap hits, from the same numbers,
+ * so what the player sees over the board is where the piece falls and what a tap touches. Every point is in one
+ * frame (the play area's): the finger, the anchor and the board's origin. Pure geometry, no React.
  */
 export class PieceDrag {
   /** `layout` is the board's, so the dragged piece has the board's cell size; `lift` is in pixels. */
@@ -27,7 +27,11 @@ export class PieceDrag {
 
   /** The board cell under the anchor. `boardOrigin` is where the centre of board cell (0, 0) is. */
   cellAt(finger: Point, cells: readonly HexCoord[], boardOrigin: Point): HexCoord {
-    const anchor = this.anchorAt(finger, cells);
-    return this.layout.fromPixel({ x: anchor.x - boardOrigin.x, y: anchor.y - boardOrigin.y });
+    return this.cellUnder(this.anchorAt(finger, cells), boardOrigin);
+  }
+
+  /** The board cell under `point` (a tap, or a dragged piece's anchor), with the board's origin as in cellAt. */
+  cellUnder(point: Point, boardOrigin: Point): HexCoord {
+    return this.layout.fromPixel({ x: point.x - boardOrigin.x, y: point.y - boardOrigin.y });
   }
 }
