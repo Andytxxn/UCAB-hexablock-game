@@ -122,3 +122,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > 2. expo-secure-store no existe en web: en el composition root, en web usa otra implementación del mismo puerto de almacenamiento de la sesión (por ejemplo sobre localStorage), elegida por plataforma en src/main, sin tocar SecureStoreAuthSession ni los casos de uso.
 > Comprueba que npm run web arranca y que el login guarda la sesión. Tests para lo nuevo, commits pequeños. Al terminar, /open-pr.
 > </pasted_content id="eb8b">
+
+## 2026-12-08 13:38:52 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <task-notification>
+> <task-id>blzlrpayn</task-id>
+> <tool-use-id>toolu_01Qcoc7WgWsdd4WJVviZ5CXj</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\1fce47116cd79678\c9cf19ea-b014-4b45-a934-b8f2dce98e8f\tasks\blzlrpayn.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Wire the platform choice into the composition root, typecheck and lint" completed (exit code 0)</summary>
+> </task-notification>
+
+## 2026-12-08 13:40:21 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <task-notification>
+> <task-id>bxhmx3aaj</task-id>
+> <tool-use-id>toolu_01DusXYgrpd7hGLis7XYWyhn</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\1fce47116cd79678\c9cf19ea-b014-4b45-a934-b8f2dce98e8f\tasks\bxhmx3aaj.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full test suite" completed (exit code 0)</summary>
+> </task-notification>
