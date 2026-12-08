@@ -2,7 +2,6 @@ import { ApplyMoveUseCase } from '@/application/use-cases/apply-move';
 import { RedoMoveUseCase } from '@/application/use-cases/redo-move';
 import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
-import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { GameId } from '@/domain/shared/game-id';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
@@ -24,6 +23,7 @@ import {
   SAVE_MERGE_PROGRESS,
   SAVE_SORT_PROGRESS,
 } from './save-progress';
+import { EVENT_BUS } from './event-bus';
 import { FIT_FACTORY, LINES_FACTORY, MERGE_FACTORY, SORT_FACTORY } from './variant-factories';
 
 /**
@@ -38,16 +38,13 @@ export class VariantRegistry {
   }
 }
 
-/** One bus for every match, so listeners (audio, analytics) subscribe once. */
-const bus = new GameEventBus();
-
 /**
  * Composition root of a playable game: the variant's factory, the generic use cases (saving included, from
  * save-progress.ts), and its presenter and gesture mapper. The compiler checks here that the four agree on the move, state and stats types.
  */
 const buildHexaMerge = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(MERGE_FACTORY, bus),
+    new StartGameUseCase(MERGE_FACTORY, EVENT_BUS),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
@@ -59,7 +56,7 @@ const buildHexaMerge = (): IVariantModule =>
 /** No undo (undoLimit 0), so the screen shows no undo or redo button. */
 const buildHexaLines = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(LINES_FACTORY, bus),
+    new StartGameUseCase(LINES_FACTORY, EVENT_BUS),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
@@ -71,7 +68,7 @@ const buildHexaLines = (): IVariantModule =>
 /** No undo (undoLimit 0). Played only on a level: the match screen passes the one chosen to `start`. */
 const buildHexaSort = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(SORT_FACTORY, bus),
+    new StartGameUseCase(SORT_FACTORY, EVENT_BUS),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
@@ -86,7 +83,7 @@ const buildHexaSort = (): IVariantModule =>
  */
 const buildHexaFit = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(FIT_FACTORY, bus),
+    new StartGameUseCase(FIT_FACTORY, EVENT_BUS),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
