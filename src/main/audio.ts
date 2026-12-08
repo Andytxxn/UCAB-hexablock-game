@@ -27,7 +27,6 @@ export const SOUND_PLAYER = new ExpoSoundPlayer(
 
 /**
  * Which effect each domain event plays. A new variant adds its events here; an event with no row is silent.
- * Hexa Fit publishes no event when a piece is placed, so only its victory sounds.
  */
 const SOUNDS = new Map<GameEventType, SoundEffect>([
   [PiecePlaced, SoundEffect.Move],

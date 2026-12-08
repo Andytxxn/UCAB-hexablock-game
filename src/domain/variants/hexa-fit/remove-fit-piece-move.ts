@@ -1,4 +1,5 @@
 import { PieceId } from './fit-piece';
+import { FitPieceRemoved } from './fit-piece-removed';
 import { IFitMove } from './fit-move';
 import { FitState } from './fit-state';
 
@@ -8,5 +9,9 @@ export class RemoveFitPieceMove implements IFitMove {
 
   playOn(state: FitState): FitState | undefined {
     return state.remove(this.pieceId);
+  }
+
+  event(): FitPieceRemoved {
+    return new FitPieceRemoved(this.pieceId);
   }
 }

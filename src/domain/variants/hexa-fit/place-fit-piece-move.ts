@@ -1,5 +1,6 @@
 import { HexCoord } from '../../hex/hex-coord';
 import { PieceId } from './fit-piece';
+import { FitPiecePlaced } from './fit-piece-placed';
 import { IFitMove } from './fit-move';
 import { FitState } from './fit-state';
 
@@ -12,5 +13,9 @@ export class PlaceFitPieceMove implements IFitMove {
 
   playOn(state: FitState): FitState | undefined {
     return state.place(this.pieceId, this.origin);
+  }
+
+  event(): FitPiecePlaced {
+    return new FitPiecePlaced(this.pieceId);
   }
 }

@@ -4,6 +4,9 @@ import { HexBoard } from '../../hex/hex-board';
 import { HexCoord } from '../../hex/hex-coord';
 import { Piece } from '../../hex/piece';
 import { FitPiece, PieceId } from './fit-piece';
+import { FitPiecePlaced } from './fit-piece-placed';
+import { FitPieceRemoved } from './fit-piece-removed';
+import { FitPieceRotated } from './fit-piece-rotated';
 import { FitRules } from './fit-rules';
 import { FitState } from './fit-state';
 import { PlaceFitPieceMove } from './place-fit-piece-move';
@@ -107,6 +110,36 @@ describe('FitRules', () => {
 
     // Assert
     expect(turn).toBeUndefined();
+  });
+
+  it.each([
+    {
+      name: 'placed',
+      before: [],
+      move: new PlaceFitPieceMove('a', at(0, 0)),
+      event: new FitPiecePlaced('a'),
+    },
+    {
+      name: 'removed',
+      before: [new PlaceFitPieceMove('a', at(0, 0))],
+      move: new RemoveFitPieceMove('a'),
+      event: new FitPieceRemoved('a'),
+    },
+    {
+      name: 'rotated',
+      before: [],
+      move: new RotateFitPieceMove('a'),
+      event: new FitPieceRotated('a'),
+    },
+  ])('should_announce_the_move_when_a_piece_is_$name', ({ before, move, event }) => {
+    // Arrange
+    const state = play(start(), ...before);
+
+    // Act
+    const { events } = rules.playTurn(state, move)!;
+
+    // Assert
+    expect(events).toContainEqual(event);
   });
 
   it('should_win_when_the_figure_is_covered', () => {
