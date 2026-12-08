@@ -438,3 +438,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Primero solo el plan; cuando lo apruebe, impleméntalo.
 > </pasted_content id="2f06">
+
+## 2026-12-08 14:33:34 UTC-04:00 · `feature/end-of-match` · session `88f4f8da`
+
+> Explícame en español, como para defenderlo ante mi profesor, qué hace cada commit de esta rama: por qué el ViewModel recibe SaveProgress por constructor y no un callback, qué principio SOLID y qué patrón se ven ahí, cómo se registra un error al guardar sin que el ViewModel sepa de logs (AOP), y qué comprueba cada uno de los 3 tests en Arrange, Act y Assert.
+
+## 2026-12-08 14:34:56 UTC-04:00 · `feature/end-of-match` · session `88f4f8da`
+
+> /open-pr
