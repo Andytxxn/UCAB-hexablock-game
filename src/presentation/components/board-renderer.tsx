@@ -1,10 +1,11 @@
 import { View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Svg, { G, Polygon, Text as SvgText } from 'react-native-svg';
+import Svg, { G, Text as SvgText } from 'react-native-svg';
 
 import type { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
 
+import { HexCell } from './hex-cell';
 import { HexLayout } from './hex-layout';
 
 type Props = {
@@ -43,13 +44,16 @@ export function BoardRenderer({ view, onGesture, cellSize = 36 }: Props) {
           {view.cells.map((cell) => {
             const pixel = layout.toPixel(cell.coord);
             const center = { x: pixel.x + origin.x, y: pixel.y + origin.y };
-            const points = layout
-              .corners(center)
-              .map((p) => `${p.x},${p.y}`)
-              .join(' ');
             return (
               <G key={cell.coord.key}>
-                <Polygon points={points} fill={cell.color} stroke={BORDER_COLOR} strokeWidth={2} />
+                <HexCell
+                  layout={layout}
+                  center={center}
+                  color={cell.color}
+                  layers={cell.layers}
+                  stroke={BORDER_COLOR}
+                  strokeWidth={2}
+                />
                 {cell.label !== '' && (
                   <SvgText
                     x={center.x}
