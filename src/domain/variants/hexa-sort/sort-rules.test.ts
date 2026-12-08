@@ -9,6 +9,7 @@ import { PlaceStackMove } from './place-stack-move';
 import { SortRules } from './sort-rules';
 import { SortState } from './sort-state';
 import { StackCleared } from './stack-cleared';
+import { StackPlaced } from './stack-placed';
 import { TokensTransferred } from './tokens-transferred';
 import { TransferCascade } from './transfer-cascade';
 
@@ -61,6 +62,17 @@ describe('SortRules', () => {
 
     // Assert
     expect(turn).toBeUndefined();
+  });
+
+  it('should_announce_the_stack_placed_when_it_goes_on_an_empty_cell', () => {
+    // Arrange
+    const state = stateWith(2, {}, ['red']);
+
+    // Act
+    const { events } = rules().playTurn(state, new PlaceStackMove(at(0, 0)))!;
+
+    // Assert
+    expect(events).toContainEqual(new StackPlaced(at(0, 0)));
   });
 
   it('should_announce_the_tokens_moved_when_the_placed_stack_starts_a_cascade', () => {
