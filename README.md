@@ -467,18 +467,19 @@ draws the plain `GameView` it returns.
 |---|---|---|
 | `HexLayout` | `presentation/components/hex-layout.ts` | Pure geometry, no React: `toPixel(coord)` for pointy-top cells (`x = size·√3·(q + r/2)`, `y = size·3/2·r`, Red Blob Games) and its inverse `fromPixel(point)` (cube rounding), the 6 `corners` of a cell, its `bands(center, count)` (the hexagon cut into horizontal bands of equal height, bottom first, by Sutherland–Hodgman clipping), the `bounds` of a board, and `fitting(coords, maxWidth, maxSize)`, the largest cell size at which a board fits a width |
 | `GameView`, `CellView`, `ScoreLine`, `PieceView` | `presentation/viewmodel/game-view.ts` | Plain data that knows no variant: every cell of the board (empty ones too) with its coordinate, text and colour, and optional `layers` (colours bottom to top, for a cell that holds a stack), the score lines as i18n key and value, and `pieces`, the pieces on offer, one per slot: its cells relative to its anchor (0, 0), its colour and optional `layers`, or `undefined` for a used slot. A game without pieces returns `[]` |
-| `Gesture`, `Swipe`, `DropPiece` | `presentation/viewmodel/gesture.ts` | What the player does. A `Swipe` (angle and distance) on the board, or a `DropPiece` (the slot and the board cell under the piece's anchor) when a piece is let go over the board. A tap on a cell will be another subclass |
+| `Gesture`, `Swipe`, `DropPiece`, `TapSlot`, `TapCell` | `presentation/viewmodel/gesture.ts` | What the player does. A `Swipe` (angle and distance) on the board, a `DropPiece` (the slot and the board cell under the piece's anchor) when a piece is let go over the board, a `TapSlot` (a tray slot touched and let go without moving) or a `TapCell` (the same on a board cell). No names of any game |
 | `IVariantModule` | `presentation/viewmodel/variant-module.ts` | What the screen sees: `start(level?)`, `play(gesture)`, `undo()`, `redo()`, `canUndo()`, `canRedo()`, `view()` and `outcome()` (`MatchOutcome`: playing, won, lost). No type parameters |
 | `GameViewModel<TMove, TState, TStats>` | `presentation/viewmodel/game-view-model.ts` | Implements `IVariantModule` once for every variant. Holds the `IMatch` from `StartGameUseCase` and plays it with `ApplyMoveUseCase`, `UndoMoveUseCase` and `RedoMoveUseCase`, received through `IUseCase` so aspects can wrap them. Learns the match is over from the `GameWon` or `GameLost` of the played turn, never by asking the variant |
-| `IStatePresenter<TState, TStats>`, `IGestureMapper<TMove>` | `presentation/viewmodel/` | **Strategy**: the only variant-specific parts of the view model. The presenter turns state and stats into a `GameView`; the mapper turns a `Gesture` into a move, or `undefined` for a gesture that is no move of that game |
+| `IStatePresenter<TState, TStats>`, `IGestureMapper<TMove, TState>` | `presentation/viewmodel/` | **Strategy**: the only variant-specific parts of the view model. The presenter turns state and stats into a `GameView`, and final stats into a `MatchSummary`; the mapper turns a `Gesture` and the current state into a move, or `undefined` for a gesture that is no move of that game. The state lets a gesture name what is on screen (the piece in a slot or on a cell) without piece ids in `GameView`; Lines, Sort and Merge ignore it |
 | `MergePresenter`, `MergeGestureMapper` | `presentation/variants/hexa-merge/` | Hexa Merge's pair: each tile's value with a colour per value from a table, and the score; a swipe to the nearest of the 6 directions |
 | `LinesPresenter`, `LinesGestureMapper` | `presentation/variants/hexa-lines/` | Hexa Lines' pair: each filled cell in its colour from a table (colour name → screen colour), the tray with used slots left empty, the score and the streak; a `DropPiece` to the `PlacePieceMove` of that slot and cell, any other gesture to no move. |
+| `FitPresenter`, `FitGestureMapper` | `presentation/variants/hexa-fit/` | Hexa Fit's pair: the level's figure as the board, each covered cell in its piece's colour (by the piece's place in the level), the tray with every piece in level order as it is turned now and a placed piece's slot left empty, so slot n is always the level's n-th piece; the moves while playing, score and stars in the summary. Read with the state: `DropPiece(n, cell)` → `PlaceFitPieceMove`, `TapSlot(n)` → `RotateFitPieceMove`, `TapCell` on a covered cell → `RemoveFitPieceMove` of its piece, on an empty cell → no move |
 | `SortPresenter`, `SortGestureMapper` | `presentation/variants/hexa-sort/` | Hexa Sort's pair: every stack as `layers`, its tokens' colours bottom to top from a table (colour name → screen colour), since only the top run is transferred; the one stack on offer as a one-cell piece in slot 0, also with its `layers`; the score and the goals met. A `DropPiece` to the `PlaceStackMove` of that cell, any other gesture to no move. The level's goal count is not in `SortState`, so the screen shows the goals met only |
 | `HexCell` | `presentation/components/hex-cell.tsx` | One hexagon for the board, the tray and the dragged piece: filled with its colour, or, with `layers`, one polygon per band and the border over them. Polygons, not an SVG clip path, so no id clashes between the several Svgs of one web page |
-| `BoardRenderer` | `presentation/components/board-renderer.tsx` | Draws any `GameView` with react-native-svg and `HexLayout`, each cell through `HexCell`, and reports swipes through gesture-handler 3 (`usePanGesture` with JS callbacks, `onDeactivate`). Works with a finger and with a mouse on the web |
-| `PieceTray`, `PieceShape` | `presentation/components/piece-tray.tsx` | Draws `GameView.pieces` in a row under the board at half the board's cell size. Every slot has the box of the largest piece, so a used slot keeps its place. Each piece has its own `usePanGesture` (test id `piece-<slot>`) and reports the drag in window pixels. While a piece is dragged its slot only hides it (opacity 0): unmounting it would end its gesture mid-drag. `onFinalize` clears the drag however the gesture ends |
-| `PieceDrag` | `presentation/components/piece-drag.ts` | Pure geometry: `anchorAt(finger, cells)`, where the anchor of a dragged piece goes, and `cellAt(finger, cells, boardOrigin)`, the board cell it lands on, from the same numbers |
-| `PlayArea` | `presentation/components/play-area.tsx` | The board, the tray and the dragged piece, for any game. Fits the cell size to its width (`HexLayout.fitting`, at most 36 px), draws the dragged piece at the board's size in an absolute layer, and emits `DropPiece` when it is let go over a board cell |
+| `BoardRenderer` | `presentation/components/board-renderer.tsx` | Draws any `GameView` with react-native-svg and `HexLayout`, each cell through `HexCell`, and reports swipes through gesture-handler 3 (`usePanGesture` with JS callbacks, `onDeactivate`). A `useTapGesture` competes with the swipe (`useCompetingGestures`); a tap is reported only as its window point, and `PlayArea` names the cell. Works with a finger and with a mouse on the web |
+| `PieceTray`, `PieceShape` | `presentation/components/piece-tray.tsx` | Draws `GameView.pieces` in a row under the board at half the board's cell size; a row too long for the width wraps into more rows, and the cell size shrinks only if the widest piece alone does not fit. Every slot has the box of the largest piece, so a used slot keeps its place. Each piece has its own `usePanGesture` (test id `piece-<slot>`), which reports the drag in window pixels, competing with a `useTapGesture` (test id `piece-tap-<slot>`): a touch let go without moving is a tap, never a drop. While a piece is dragged its slot only hides it (opacity 0): unmounting it would end its gesture mid-drag. `onFinalize` clears the drag however the gesture ends |
+| `PieceDrag` | `presentation/components/piece-drag.ts` | Pure geometry: `anchorAt(finger, cells)`, where the anchor of a dragged piece goes, `cellAt(finger, cells, boardOrigin)`, the board cell it lands on, and `cellUnder(point, boardOrigin)`, the cell under a point, which `cellAt` and a tap on the board both use |
+| `PlayArea` | `presentation/components/play-area.tsx` | The board, the tray and the dragged piece, for any game. Fits the cell size to its width (`HexLayout.fitting`, at most 36 px), draws the dragged piece at the board's size in an absolute layer, and emits `DropPiece` when it is let go over a board cell, `TapSlot` for a tapped tray slot and `TapCell` for a tapped board cell |
 | `useVariantModule` | `presentation/hooks/use-variant-module.ts` | Starts the match and makes React draw again after every action |
 | `VariantRegistry`, `VARIANTS` | `main/variant-registry.ts` | One builder per `gameId`. `app/games/[gameId]/play.tsx` asks it for a module; an id with no builder shows "Coming soon" |
 
@@ -514,12 +515,17 @@ of 60° and takes that index modulo 6 (negative angles and angles near 360° wra
 4. A cell off the board emits nothing. Otherwise `PlayArea` emits `DropPiece(slot, cell)`; if the rules reject
    the move (it does not fit, or in Hexa Sort the cell is taken) the state does not change. In both cases the piece is back in its slot, since
    the tray only hides it while it is dragged.
+5. A tap on the board takes the same path without the lift: its window point, minus `PlayArea`'s offset, minus
+   the board's cell (0, 0), through `PieceDrag.cellUnder`. One function and one frame, so in Hexa Fit a tap takes
+   back the piece the player sees under the finger.
 
 **A variant with pieces.** Its presenter fills `GameView.pieces` (one entry per slot, `undefined` once used)
 and its gesture mapper reads `DropPiece`. A variant without pieces returns `pieces: []` and the tray draws
-nothing, so the screen has no check on the game. Hexa Fit will put the way each piece faces now in its
-`cells`; turning a piece will be another `Gesture`. `GameViewModel` and `IVariantModule` did not change to
-add Hexa Lines or Hexa Sort: each is a presenter, a gesture mapper and one entry in `VARIANTS`. Hexa Sort offers its
+nothing, so the screen has no check on the game. Hexa Fit puts the way each piece faces now in its `cells`;
+turning a piece is a tap on its slot and taking it back a tap on the board, two generic gestures. To read them
+the mapper needs the state (which piece is in slot n, which piece covers a cell), so `IGestureMapper` gets it;
+that was the one change to `GameViewModel` Hexa Fit needed. `IVariantModule` did not change: each game is a
+presenter, a gesture mapper and one entry in `VARIANTS`. Hexa Sort offers its
 one stack as a one-cell piece, so it is dragged like a Lines piece.
 
 **A cell with several colours.** A Hexa Sort cell holds a stack and only its top run moves, so the player must
@@ -528,9 +534,10 @@ draws them as horizontal bands of the hexagon (`HexLayout.bands`). The name says
 game can use it; Lines and Merge leave it out and draw as before. Adding it was the one change to `GameView` and
 `BoardRenderer` Hexa Sort needed.
 
-The undo and redo buttons appear only while `canUndo()` or `canRedo()` is true. When the match ends the screen
-shows a simple "You won" or "You lost" notice with "Play again"; the real victory and defeat screens (FUN-07)
-and saving the high score (FUN-09) come later.
+The undo and redo buttons appear only while `canUndo()` or `canRedo()` is true (Hexa Fit: unlimited). When the
+match ends, `GameViewModel` saves it once through the variant's save use case and the screen shows the
+end-of-match panel (FUN-07): the title by the outcome, the score and stars of the saved `MatchSummary`, and Next
+level, Play again, Retry or New match depending on whether a level is played.
 
 **gesture-handler 3.** `GestureDetector` must be inside `GestureHandlerRootView` on Android and iOS (it throws
 in development otherwise), so `app/_layout.tsx` wraps the whole app in it. Jest loads
