@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
-import { openDatabaseSync } from 'expo-sqlite';
+import { openDatabaseAsync } from 'expo-sqlite';
 import { ProgressDatabase } from '@/infrastructure/persistence/progress-database';
 import migrations from '../../drizzle/migrations';
 
@@ -21,8 +21,9 @@ export function database(): Promise<ProgressDatabase> {
   return ready;
 }
 
+/** Opened asynchronously: on web SQLite runs in a worker, and `openDatabaseSync` throws until the worker has loaded. */
 async function open(): Promise<ProgressDatabase> {
-  const db = drizzle(openDatabaseSync(DATABASE_NAME));
+  const db = drizzle(await openDatabaseAsync(DATABASE_NAME));
   await migrate(db, migrations);
   return db;
 }
