@@ -43,7 +43,7 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
     private readonly redoMove: IUseCase<RedoMoveInput, void>,
     private readonly saveProgress: IUseCase<SaveProgressInput<TMove, TState, TStats>, TStats>,
     private readonly presenter: IStatePresenter<TState, TStats>,
-    private readonly mapper: IGestureMapper<TMove>,
+    private readonly mapper: IGestureMapper<TMove, TState>,
   ) {}
 
   async start(level?: LevelDefinition): Promise<void> {
@@ -53,8 +53,9 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
   }
 
   async play(gesture: Gesture): Promise<void> {
-    const move = this.mapper.toMove(gesture);
-    if (!this.match || !move) return;
+    if (!this.match) return;
+    const move = this.mapper.toMove(gesture, this.match.state);
+    if (!move) return;
     const turn = await this.applyMove.execute({ match: this.match, move });
     if (!turn || this.currentOutcome !== MatchOutcome.Playing) return;
     this.currentOutcome = this.outcomeAfter(turn.events);

@@ -27,7 +27,7 @@ export class FakePresenter implements IStatePresenter<FakeState, FakeStats> {
 }
 
 /** Turns every gesture into the same move. */
-export class FixedMoveMapper implements IGestureMapper<FakeMove> {
+export class FixedMoveMapper implements IGestureMapper<FakeMove, FakeState> {
   constructor(private readonly move: FakeMove) {}
 
   toMove(_gesture: Gesture): FakeMove {
@@ -36,7 +36,7 @@ export class FixedMoveMapper implements IGestureMapper<FakeMove> {
 }
 
 /** Turns the n-th gesture into the n-th move; past the end, into none. */
-export class ScriptedMoveMapper implements IGestureMapper<FakeMove> {
+export class ScriptedMoveMapper implements IGestureMapper<FakeMove, FakeState> {
   private next = 0;
 
   constructor(private readonly moves: readonly FakeMove[]) {}

@@ -446,3 +446,20 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 14:34:56 UTC-04:00 · `feature/end-of-match` · session `88f4f8da`
 
 > /open-pr
+
+## 2026-12-08 14:40:21 UTC-04:00 · `feature/hexa-fit-view` · session `88f4f8da`
+
+> <pasted_content id="2f06">
+> Lee CLAUDE.md, docs/SPEC.md (sección 2.2 Hexa Fit, FUN-05, FUN-06, FUN-08), src/domain/variants/hexa-fit/ (FitState, FitPiece y las tres jugadas: PlaceFitPieceMove, RotateFitPieceMove, RemoveFitPieceMove), src/presentation/viewmodel/, src/presentation/components/ y cómo están hechos los presenters y gesture mappers de src/presentation/variants/hexa-lines y hexa-sort.
+>
+> Quiero Hexa Fit jugable en la pantalla de partida, reusando todo lo genérico:
+> 1. El gesture mapper necesita el estado: para saber qué pieza hay en un hueco de la bandeja o en una casilla del tablero. Cambia IGestureMapper para que toMove reciba también el estado actual (genérico, TState). GameViewModel se lo pasa. Lines, Sort y Merge lo ignoran. No pongas ids de pieza en GameView.
+> 2. Dos gestos nuevos, genéricos (sin palabras de Fit), como subclases de Gesture: tocar un hueco de la bandeja y tocar una casilla del tablero. La bandeja distingue un toque de un arrastre: si no se movió, es un toque.
+> 3. FitGestureMapper: soltar la pieza del hueco n sobre una casilla → PlaceFitPieceMove; tocar el hueco n → RotateFitPieceMove; tocar una casilla con pieza → RemoveFitPieceMove de esa pieza; tocar una casilla vacía → undefined.
+> 4. FitPresenter: el tablero es la figura del nivel; cada pieza puesta tiene su propio color (por su posición en la lista de piezas del nivel). La bandeja muestra las piezas en el orden del nivel y una pieza puesta deja su hueco vacío, para que el hueco n siempre sea la misma pieza. summarize devuelve puntaje y estrellas. Si las piezas son grandes, que quepan en la bandeja.
+> 5. En variant-registry, buildHexaFit con FIT_FACTORY, el caso de uso de guardar SAVE_FIT_PROGRESS y deshacer/rehacer (undo ilimitado: los botones ya salen solos con canUndo/canRedo).
+>
+> Reglas: nada de if ni switch por variante; no tocar domain/, application/ ni infrastructure/; commits pequeños y nunca en rojo; ningún commit solo de tipos. Tests: solo 3. (a) El mapper convierte soltar, tocar el hueco y tocar una casilla con pieza en la jugada correcta, y tocar una casilla vacía en nada. (b) El presenter deja el hueco vacío de una pieza puesta y el resumen trae las estrellas. (c) En la bandeja, un toque sin moverse se manda como toque y no como soltar. Nombres should_..._when_....
+>
+> Primero solo el plan; cuando lo apruebe, impleméntalo.
+> </pasted_content id="2f06">

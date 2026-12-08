@@ -1,18 +1,28 @@
 import { View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import Svg, { G, Text as SvgText } from 'react-native-svg';
 
 import type { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
 
 import { HexCell } from './hex-cell';
-import { HexLayout } from './hex-layout';
+import { HexLayout, Point } from './hex-layout';
 
 type Props = {
   view: GameView;
   onGesture: (gesture: Gesture) => void;
   /** Centre-to-corner size of a cell, in pixels. */
   cellSize?: number;
+  /**
+   * The board was touched and let go without moving, at this window point. Only the point: which cell it is
+   * comes from the same geometry as a dropped piece (PlayArea and PieceDrag), never from a calculation here.
+   */
+  onTapAt?: (window: Point) => void;
 };
 
 const BORDER_COLOR = '#B9B1A5';
@@ -20,9 +30,10 @@ const TEXT_COLOR = '#3A332B';
 
 /**
  * Draws any GameView as hexagons and reports what the player does on it. It knows no variant: each cell
- * comes with its text and colour, and every swipe goes out as a Gesture for the variant's mapper to read.
+ * comes with its text and colour, every swipe goes out as a Gesture for the variant's mapper to read, and a tap
+ * goes out as its window point. The swipe and the tap compete: a touch that moves is a swipe.
  */
-export function BoardRenderer({ view, onGesture, cellSize = 36 }: Props) {
+export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props) {
   const layout = new HexLayout(cellSize);
   const { width, height, origin } = layout.bounds(view.cells.map((cell) => cell.coord));
 
@@ -36,9 +47,14 @@ export function BoardRenderer({ view, onGesture, cellSize = 36 }: Props) {
       onGesture(new Swipe(angle, Math.hypot(e.translationX, e.translationY)));
     },
   });
+  const tap = useTapGesture({
+    disableReanimated: true,
+    onActivate: (e) => onTapAt?.({ x: e.absoluteX, y: e.absoluteY }),
+  });
+  const gesture = useCompetingGestures(pan, tap);
 
   return (
-    <GestureDetector gesture={pan} touchAction="none" userSelect="none">
+    <GestureDetector gesture={gesture} touchAction="none" userSelect="none">
       <View accessibilityLabel="board">
         <Svg width={width} height={height}>
           {view.cells.map((cell) => {

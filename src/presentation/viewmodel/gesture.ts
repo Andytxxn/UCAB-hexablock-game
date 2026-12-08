@@ -28,3 +28,17 @@ export class DropPiece extends Gesture {
     super();
   }
 }
+
+/** A slot of the pieces on offer was touched and let go without moving. */
+export class TapSlot extends Gesture {
+  constructor(readonly slot: number) {
+    super();
+  }
+}
+
+/** A board cell was touched and let go without moving. */
+export class TapCell extends Gesture {
+  constructor(readonly coord: HexCoord) {
+    super();
+  }
+}

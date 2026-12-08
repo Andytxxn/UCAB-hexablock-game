@@ -22,7 +22,7 @@ import { Swipe } from './gesture';
 import { MatchOutcome } from './match-outcome';
 
 async function startedViewModel(
-  mapper: IGestureMapper<FakeMove>,
+  mapper: IGestureMapper<FakeMove, FakeState>,
   save = new RecordingSaveProgress<FakeMove, FakeState, FakeStats>(),
 ) {
   const viewModel = new GameViewModel(
