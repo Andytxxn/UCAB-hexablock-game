@@ -8,12 +8,16 @@ import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factor
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
 import { HexaMergeFactory } from '@/domain/variants/hexa-merge/hexa-merge-factory';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
+import { HexaSortFactory } from '@/domain/variants/hexa-sort/hexa-sort-factory';
+import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
 import { CounterBasedRandom } from '@/infrastructure/system/counter-based-random';
 import { MathRandomSeedSource } from '@/infrastructure/system/math-random-seed-source';
 import { LinesGestureMapper } from '@/presentation/variants/hexa-lines/lines-gesture-mapper';
 import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
 import { MergeGestureMapper } from '@/presentation/variants/hexa-merge/merge-gesture-mapper';
 import { MergePresenter } from '@/presentation/variants/hexa-merge/merge-presenter';
+import { SortGestureMapper } from '@/presentation/variants/hexa-sort/sort-gesture-mapper';
+import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
 import { IVariantModule } from '@/presentation/viewmodel/variant-module';
 
@@ -59,10 +63,22 @@ const buildHexaLines = (): IVariantModule =>
     new LinesGestureMapper(),
   );
 
+/** No undo (undoLimit 0). Played only on a level: the match screen passes the one chosen to `start`. */
+const buildHexaSort = (): IVariantModule =>
+  new GameViewModel(
+    new StartGameUseCase(new HexaSortFactory(random, seeds), bus),
+    new ApplyMoveUseCase(),
+    new UndoMoveUseCase(),
+    new RedoMoveUseCase(),
+    new SortPresenter(),
+    new SortGestureMapper(),
+  );
+
 /** A new playable game is one entry here. */
 export const VARIANTS = new VariantRegistry(
   new Map([
     [HEXA_LINES, buildHexaLines],
+    [HEXA_SORT, buildHexaSort],
     [HEXA_MERGE, buildHexaMerge],
   ]),
 );
