@@ -337,3 +337,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-07 22:31:34 UTC-04:00 · `feature/level-selection` · session `18dcde79`
 
 > Sí, empieza. Haz los tres commits del plan en feature/level-selection, cada uno con la suite en verde, y avísame cuando termines.
+
+## 2026-12-07 22:39:04 UTC-04:00 · `feature/level-selection` · session `18dcde79`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: cómo la pantalla de niveles muestra los niveles de cualquier juego sin saber cuál es (LevelCatalog y el puerto IUseCase), cómo se decide qué nivel está bloqueado, cómo la partida recibe el nivel elegido y cómo "Jugar de nuevo" lo repite, por qué el repositorio de progreso es provisional y cómo se cambiaría por el de SQLite, y qué prueba cada test.
+
+## 2026-12-07 22:40:21 UTC-04:00 · `feature/level-selection` · session `18dcde79`
+
+> /open-pr
