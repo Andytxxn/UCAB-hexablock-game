@@ -65,8 +65,8 @@ main, app ────┘
   Tests give a fixed one.
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
-`ILeaderboardGateway`, `IAuthGateway`, `IAuthSession` and `ILogger`. Every I/O operation returns a `Promise`;
-`ILogger` is synchronous. `IClock` is declared in the domain (`src/domain/shared/clock.ts`), because the
+`ILeaderboardGateway`, `IAuthGateway`, `IAuthSession`, `IPreferencesRepository`, `ISoundPlayer` and `ILogger`. Every I/O operation returns a `Promise`;
+`ILogger` and `ISoundPlayer` are synchronous (a sound that fails is simply not heard). `IClock` is declared in the domain (`src/domain/shared/clock.ts`), because the
 scoring policies measure a match's time with it; the logging aspect uses the same interface.
 
 ### Progress and sync
@@ -192,6 +192,8 @@ game's moves, stats and progress together without the use case knowing which gam
 | `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `ILevelUnlockPolicy` |
 | `GetLeaderboardUseCase` | none | `{ gameId, level?, limit }` → entries | `ILeaderboardGateway` |
 | `LoginUseCase`, `RegisterUseCase` | none | credentials → `AuthSession` | `IAuthGateway`, `IAuthSession` |
+| `GetPreferencesUseCase` | none | nothing → `Preferences` (the defaults when none are saved) | `IPreferencesRepository` |
+| `SavePreferencesUseCase` | none | `Preferences` → nothing; mutes or unmutes the sound at once | `IPreferencesRepository`, `ISoundPlayer` |
 
 - **The match screen's view model holds the match.** `StartGameUseCase` returns the `IMatch`, and
   `GameViewModel` passes it to the other match use cases. No use case keeps a match between calls.
@@ -608,6 +610,60 @@ encrypted** and any script on the page can read it; Android and iOS keep the enc
   (`main/save-progress.ts`): the generic `SaveProgressUseCase` of each game, typed by its variant.
 - `SESSION`: the device's session, to know whether someone is signed in.
 
+## Sound and settings
+
+**Sound (FUN-10) is an Observer of the domain events.** One `GameEventBus` (`main/event-bus.ts`) is injected into
+every match. `SoundEffectListener` (`application/listeners/sound-effect-listener.ts`) subscribes to it once, in
+`main/audio.ts`, and receives two things by constructor: a table from event class to effect and the `ISoundPlayer`
+port. The effects have generic names (`SoundEffect.Move`, `Clear`, `Win`, `Lose`) that belong to no variant. The
+listener looks the event's class up in the table and plays what it finds; an event with no row is silent. There is
+no `if` or `switch` on the event or on the variant: a new variant only adds rows to the table.
+
+```ts
+const SOUNDS = new Map<GameEventType, SoundEffect>([
+  [PiecePlaced, SoundEffect.Move],
+  [TokensTransferred, SoundEffect.Move],
+  [LinesCleared, SoundEffect.Clear],
+  [StackCleared, SoundEffect.Clear],
+  [TilesMerged, SoundEffect.Clear],
+  [GameWon, SoundEffect.Win],
+  [GameLost, SoundEffect.Lose],
+]);
+EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));
+```
+
+What sounds is what the rules publish. Hexa Fit publishes no event when a piece is placed, removed or rotated
+(only `GameWon`), so only its victory sounds. A Hexa Sort stack that transfers nothing and a Hexa Merge slide
+that merges nothing are silent too.
+
+`ExpoSoundPlayer` (`infrastructure/audio/`) is the **Adapter** of `ISoundPlayer` over expo-audio:
+
+- It keeps one player per effect and **one** music player for the app's whole life, looping, so starting the
+  music twice never plays two tracks.
+- It starts muted, so nothing sounds before the saved preferences are applied.
+- Audio is a nicety: every failure is swallowed and the game goes on silently. A browser blocks sound until the
+  first tap, so each effect also gives the music another chance to start.
+
+**Preferences.** The player's language and sound (`Preferences` in `application/ports/out/preferences-repository.ts`)
+are kept on the device by `KvPreferencesRepository`, over the key-value store that comes with expo-sqlite
+(`expo-sqlite/kv-store`), as JSON checked by zod. With nothing saved, or with data that cannot be read,
+`GetPreferencesUseCase` returns the defaults that `main/preferences.ts` gives it: the device language
+(`resolveLanguage`) and sound on. `SavePreferencesUseCase` saves the preferences and mutes or unmutes the player.
+Both are wrapped in the logging aspect.
+
+**Start of the app.** `app/_layout.tsx` calls `startApp()` (`main/preferences.ts`) and shows the app when it is
+done. `startApp()`:
+
+- reads the preferences;
+- starts i18n with the saved language;
+- applies the sound setting, then starts the music, so with sound off not one instant of music plays.
+
+It runs once and never fails: each step that fails falls back to the defaults, so the app is never left blank.
+
+**Settings screen.** `presentation/screens/settings-screen.tsx` (FUN-01, FUN-10, FUN-11) receives the two use cases
+through their input port, with no storage or audio import. It lists every `Language` with its own name and a sound
+switch. A new language shows at once on every screen (`i18n.changeLanguage`), and each change is saved.
+
 ## AOP
 
 Cross-cutting concerns live in **aspects**, kept out of business code: no use case logs, measures time or
@@ -631,6 +687,7 @@ Aspects are applied where the dependencies are wired (`main/aspects.ts`, used by
 | `Login`, `Register` | logging | they create the session |
 | `SyncProgress`, `GetLeaderboard` | logging → authorization | they need a signed-in user |
 | `SaveProgress` | logging | it must work offline and without an account |
+| `GetPreferences`, `SavePreferences` | logging | the settings screen and the start of the app (`main/preferences.ts`) |
 
 ```ts
 export const loggedAndAuthorized = <TIn, TOut>(useCase: IUseCase<TIn, TOut>, name: string, session: IAuthSession) =>
@@ -676,20 +733,24 @@ UCAB-hexablock-game/
 │   │       ├── hexa-sort/
 │   │       └── hexa-merge/
 │   ├── application/            # Use cases
-│   │   ├── use-cases/          #   generic use cases (start match, play move, undo, redo, save progress...)
+│   │   ├── use-cases/          #   generic use cases (start match, play move, undo, redo, save progress,
+│   │   │                       #   preferences...)
+│   │   ├── listeners/          #   observers of the domain event bus: SoundEffectListener
 │   │   ├── ports/
 │   │   │   ├── in/             #   driving ports
-│   │   │   └── out/            #   driven ports: repositories, level source, API gateways, clock, audio, logger
+│   │   │   └── out/            #   driven ports: repositories, level source, API gateways, preferences,
+│   │   │                       #   ISoundPlayer, logger
 │   │   └── aspects/            #   AOP: decorators over the use cases (logging, authorization)
 │   ├── infrastructure/         # Interface adapters — driven side
 │   │   ├── persistence/        #   Drizzle schema, SqliteProgressRepository, progress serializer and schemas,
-│   │   │   │                   #   SecureStoreAuthSession (expo-secure-store), WebStorageStore (web)
+│   │   │   │                   #   SecureStoreAuthSession (expo-secure-store), WebStorageStore (web),
+│   │   │   │                   #   KvPreferencesRepository (expo-sqlite/kv-store)
 │   │   │   └── variants/       #   each variant's stats schema (every field, read back into its class)
 │   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
 │   │   ├── api/                #   HttpClient for UCAB-hexablock-api, auth and leaderboard gateways,
 │   │   │   ├── progress/       #   HttpProgressGateway, progress mappers (Strategy) and codec interfaces
 │   │   │   └── variants/       #   each variant's stats codec
-│   │   ├── audio/              #   expo-audio adapter and the listener of the domain event bus
+│   │   ├── audio/              #   ExpoSoundPlayer (ISoundPlayer over expo-audio)
 │   │   └── system/             #   CounterBasedRandom (IRandom), MathRandomSeedSource (ISeedSource), SystemClock (IClock),
 │   │                           #   ConsoleLogger (ILogger)
 │   ├── presentation/           # Interface adapters — driving side
@@ -705,9 +766,11 @@ UCAB-hexablock-game/
 │   │   └── theme/
 │   └── main/                   # Frameworks & drivers — composition root: VariantRegistry (one builder per
 │                               # game), LevelCatalog, the database, progress repositories, save and backend
-│                               # use cases with their aspects, and games.ts (the home selector's list)
+│                               # use cases with their aspects, games.ts (the home selector's list), the
+│                               # event bus, the sound table (audio.ts) and preferences.ts (startApp)
 ├── assets/
-│   └── levels/                 # level configuration files: hexa-fit/ (15+), hexa-sort/ (10+)
+│   ├── levels/                 # level configuration files: hexa-fit/ (15+), hexa-sort/ (10+)
+│   └── sounds/                 # effects (move, clear, win, lose) and the background music, see "Audio credits"
 ├── drizzle/                    # SQL migrations generated by drizzle-kit
 ├── tests/
 │   ├── architecture/           # dependency-rule test
@@ -777,3 +840,12 @@ the same instance the match saves to, so a level completed in a match is shown c
 
 **Adding a level-based game:** one builder in `LEVELS` (`src/main/level-catalog.ts`) with its decoder and stats
 type. The screens and the routes do not change.
+
+## Audio credits
+
+The sounds in `assets/sounds/` are third-party works, credited here (TEAM-01). All are CC0 (public domain).
+
+| Work | Author | Source | License | Used for |
+|---|---|---|---|---|
+| "Interface Sounds" and "Music Jingles" | Kenney | https://kenney.nl | CC0 | the effects: `move.ogg`, `clear.ogg`, `win.ogg`, `lose.ogg` |
+| "Cozy Puzzle Title" | MintoDog | https://opengameart.org/content/cozy-puzzle-title | CC0 | the background music: `music.ogg` |
