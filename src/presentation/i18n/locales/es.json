@@ -5,7 +5,13 @@
     "chooseGame": "Elige un juego"
   },
   "settings": {
-    "title": "Ajustes"
+    "title": "Ajustes",
+    "language": "Idioma",
+    "sound": "Sonido",
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    }
   },
   "levels": {
     "title": "Niveles",
