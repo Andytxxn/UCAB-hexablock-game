@@ -20,7 +20,8 @@
       "locked": "Locked",
       "unlocked": "Unlocked",
       "completed": "Completed"
-    }
+    },
+    "notFound": "This level does not exist"
   },
   "match": {
     "title": "Match",

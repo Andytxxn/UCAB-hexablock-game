@@ -20,7 +20,8 @@
       "locked": "Bloqueado",
       "unlocked": "Desbloqueado",
       "completed": "Completado"
-    }
+    },
+    "notFound": "Este nivel no existe"
   },
   "match": {
     "title": "Partida",
