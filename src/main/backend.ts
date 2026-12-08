@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { AuthSession, LoginInput, RegisterInput } from '@/application/ports/out/auth-gateway';
 import { IAuthSession } from '@/application/ports/out/auth-session';
@@ -27,6 +28,7 @@ import { linesHighScoreCodec } from '@/infrastructure/api/variants/hexa-lines-co
 import { mergeHighScoreCodec } from '@/infrastructure/api/variants/hexa-merge-codec';
 import { sortLevelCodec } from '@/infrastructure/api/variants/hexa-sort-codec';
 import { SecureStoreAuthSession } from '@/infrastructure/persistence/secure-store-auth-session';
+import { WebStorageStore } from '@/infrastructure/persistence/web-storage-store';
 import { logged, loggedAndAuthorized } from './aspects';
 import {
   FIT_PROGRESS,
@@ -34,10 +36,20 @@ import {
   MERGE_PROGRESS,
   SORT_PROGRESS,
 } from './progress-repositories';
+import { sessionStore } from './session-store';
 import { UseCaseByGame } from './use-case-by-game';
 
-/** The signed-in user's session, encrypted on the device (expo-secure-store), shared by every use case and the HTTP client. */
-export const SESSION: IAuthSession = new SecureStoreAuthSession(SecureStore);
+/**
+ * The signed-in user's session, shared by every use case and the HTTP client: encrypted on the device
+ * (expo-secure-store) on Android and iOS, in the browser's `localStorage` on web, where expo-secure-store does not
+ * exist. `localStorage` is missing when a web page is rendered on the server.
+ */
+export const SESSION: IAuthSession = new SecureStoreAuthSession(
+  sessionStore(Platform.OS, {
+    device: SecureStore,
+    browser: new WebStorageStore(globalThis.localStorage),
+  }),
+);
 
 /** What the screens call to reach UCAB-hexablock-api, with no type parameters left. */
 export interface Backend {

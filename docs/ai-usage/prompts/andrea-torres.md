@@ -109,3 +109,50 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 12:02:28 UTC-04:00 · `feature/local-persistence` · session `8212ef85`
 
 > /open-pr
+
+## 2026-12-08 13:29:22 UTC-04:00 · `develop` · session `c9cf19ea`
+
+> /start-task fix web support for persistence
+
+## 2026-12-08 13:29:59 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <pasted_content id="eb8b">
+> La persistencia del PR #38 rompe la versión web (npm run web), que el equipo usa para probar. Arregla dos cosas, sin cambiar el comportamiento en Android ni en iOS:
+> 1. expo-sqlite en web: agrega wasm a config.resolver.assetExts en metro.config.js y los headers Cross-Origin-Embedder-Policy y Cross-Origin-Opener-Policy que pide la documentación de Expo para expo-sqlite en web.
+> 2. expo-secure-store no existe en web: en el composition root, en web usa otra implementación del mismo puerto de almacenamiento de la sesión (por ejemplo sobre localStorage), elegida por plataforma en src/main, sin tocar SecureStoreAuthSession ni los casos de uso.
+> Comprueba que npm run web arranca y que el login guarda la sesión. Tests para lo nuevo, commits pequeños. Al terminar, /open-pr.
+> </pasted_content id="eb8b">
+
+## 2026-12-08 13:38:52 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <task-notification>
+> <task-id>blzlrpayn</task-id>
+> <tool-use-id>toolu_01Qcoc7WgWsdd4WJVviZ5CXj</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\1fce47116cd79678\c9cf19ea-b014-4b45-a934-b8f2dce98e8f\tasks\blzlrpayn.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Wire the platform choice into the composition root, typecheck and lint" completed (exit code 0)</summary>
+> </task-notification>
+
+## 2026-12-08 13:40:21 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <task-notification>
+> <task-id>bxhmx3aaj</task-id>
+> <tool-use-id>toolu_01DusXYgrpd7hGLis7XYWyhn</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\1fce47116cd79678\c9cf19ea-b014-4b45-a934-b8f2dce98e8f\tasks\bxhmx3aaj.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full test suite" completed (exit code 0)</summary>
+> </task-notification>
+
+## 2026-12-08 13:41:34 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> vale, sigue
+
+## 2026-12-08 13:42:20 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <task-notification>
+> <task-id>b4h5cw8qq</task-id>
+> <tool-use-id>toolu_01Dd8B9acx6k1f2NDwvfKeVJ</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\1fce47116cd79678\c9cf19ea-b014-4b45-a934-b8f2dce98e8f\tasks\b4h5cw8qq.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Wait until the API and web servers answer" completed (exit code 0)</summary>
+> </task-notification>
