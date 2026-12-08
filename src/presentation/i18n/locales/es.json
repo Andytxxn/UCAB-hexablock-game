@@ -4,8 +4,24 @@
     "settings": "Ajustes",
     "chooseGame": "Elige un juego"
   },
-  "settings": { "title": "Ajustes" },
-  "levels": { "title": "Niveles" },
+  "settings": {
+    "title": "Ajustes"
+  },
+  "levels": {
+    "title": "Niveles",
+    "progress": "{{completed}}/{{total}} completados",
+    "number": "Nivel {{number}}",
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Media",
+      "hard": "Difícil"
+    },
+    "state": {
+      "locked": "Bloqueado",
+      "unlocked": "Desbloqueado",
+      "completed": "Completado"
+    }
+  },
   "match": {
     "title": "Partida",
     "score": "Puntaje",
