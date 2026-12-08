@@ -51,3 +51,61 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-04 23:21:39 UTC-04:00 · `feature/http-client` · session `0665f7db`
 
 > /open-pr
+
+## 2026-12-08 11:06:17 UTC-04:00 · `develop` · session `36b2ba1b`
+
+> claude doctor
+
+## 2026-12-08 11:08:05 UTC-04:00 · `develop` · session `36b2ba1b`
+
+> /start-task feature local persistence
+
+## 2026-12-08 11:09:23 UTC-04:00 · `develop` · session `36b2ba1b`
+
+> yes, discard it and create the branch
+
+## 2026-12-08 11:10:20 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> <pasted_content id="621f">
+> Implementa la persistencia local del juego y conecta el cliente HTTP. Antes de escribir código, muéstrame un plan con los archivos por capa y los IDs del SPEC, y espera mi aprobación.
+>
+> Alcance:
+> 1. Progreso en SQLite con expo-sqlite y Drizzle (están en el stack): un SqliteProgressRepository<TProgress> genérico (IProgressRepository) que reemplace a InMemoryProgressRepository en src/main. Localmente no se puede perder ningún campo de las stats (por ejemplo moves y seconds de FitStats). Propón cómo se serializa cada tipo de progreso sin duplicar lógica por variante.
+> 2. La sesión en el dispositivo: una implementación real de IAuthSession que sobreviva a cerrar la app.
+> 3. Los codecs del cliente HTTP que faltan: Hexa Fit (FitStats: stars y score van a la API; al volver, moves y seconds en 0) y Hexa Sort (SortStats: score; stars 0).
+> 4. Composition root en src/main: armar HttpClient, los gateways, los repositorios SQLite y los casos de uso (Login, Register, SyncProgress, GetLeaderboard, SaveProgress) con sus aspectos, y exponerlos para que las pantallas solo los llamen. No crees pantallas: eso es de Isabella. Si para conectarlos tienes que cambiar algo de presentation, dímelo antes.
+> - Para los tests, propón cómo probar los repositorios SQLite en Jest (expo-sqlite no corre en Node). Si eso requiere instalar algo que no está en el stack, pregúntame antes.
+> TDD y commits pequeños.
+> </pasted_content id="621f">
+
+## 2026-12-08 11:15:43 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> <pasted_content id="621f">
+> Apruebo el plan:
+> P1: (b) expo-secure-store, instalado con npx expo install. Registra la decisión en el Stack de CLAUDE.md y en el README (el token va cifrado por seguridad).
+> P2: (a) aceptarlo y documentarlo: después de sincronizar, moves y seconds de Hexa Fit quedan en 0; FUN-09 solo exige niveles, estrellas y puntuación.
+> P3: sí, tabla única con un JSON por juego.
+> Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
+> </pasted_content id="621f">
+
+## 2026-12-08 11:20:57 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> <task-notification>
+> <task-id>bb8m1ck5e</task-id>
+> <tool-use-id>toolu_01FyXokCq9XaNVEWkDeYoP2e</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\1fce47116cd79678\36b2ba1b-4fe6-4e62-81e9-387b952b4cc4\tasks\bb8m1ck5e.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Add Babel and Metro config for SQL migrations, then format and lint" completed (exit code 0)</summary>
+> </task-notification>
+
+## 2026-12-08 11:39:38 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> Sí: borra la sesión guardada cuando llegue un SessionExpiredError, en este mismo PR, con su test. Lo de guardar al terminar la partida lo coordino con Isabella y va en otro PR.
+
+## 2026-12-08 11:42:20 UTC-04:00 · `feature/local-persistence` · session `36b2ba1b`
+
+> Corre la suite completa, typecheck y lint antes del PR.
+
+## 2026-12-08 12:02:28 UTC-04:00 · `feature/local-persistence` · session `8212ef85`
+
+> /open-pr

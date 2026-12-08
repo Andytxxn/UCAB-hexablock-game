@@ -4,14 +4,9 @@ import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { GameId } from '@/domain/shared/game-id';
-import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
-import { HexaMergeFactory } from '@/domain/variants/hexa-merge/hexa-merge-factory';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
-import { HexaSortFactory } from '@/domain/variants/hexa-sort/hexa-sort-factory';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
-import { CounterBasedRandom } from '@/infrastructure/system/counter-based-random';
-import { MathRandomSeedSource } from '@/infrastructure/system/math-random-seed-source';
 import { LinesGestureMapper } from '@/presentation/variants/hexa-lines/lines-gesture-mapper';
 import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
 import { MergeGestureMapper } from '@/presentation/variants/hexa-merge/merge-gesture-mapper';
@@ -20,6 +15,7 @@ import { SortGestureMapper } from '@/presentation/variants/hexa-sort/sort-gestur
 import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
 import { IVariantModule } from '@/presentation/viewmodel/variant-module';
+import { LINES_FACTORY, MERGE_FACTORY, SORT_FACTORY } from './variant-factories';
 
 /**
  * The games that can be played, by id. It keeps a builder per game, not a module, so every visit to the match
@@ -35,8 +31,6 @@ export class VariantRegistry {
 
 /** One bus for every match, so listeners (audio, analytics) subscribe once. */
 const bus = new GameEventBus();
-const random = new CounterBasedRandom();
-const seeds = new MathRandomSeedSource();
 
 /**
  * Composition root of a playable game: the variant's factory, the generic use cases, and its presenter and
@@ -44,7 +38,7 @@ const seeds = new MathRandomSeedSource();
  */
 const buildHexaMerge = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(new HexaMergeFactory(random, seeds), bus),
+    new StartGameUseCase(MERGE_FACTORY, bus),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
@@ -55,7 +49,7 @@ const buildHexaMerge = (): IVariantModule =>
 /** No undo (undoLimit 0), so the screen shows no undo or redo button. */
 const buildHexaLines = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(new HexaLinesFactory(random, seeds), bus),
+    new StartGameUseCase(LINES_FACTORY, bus),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
@@ -66,7 +60,7 @@ const buildHexaLines = (): IVariantModule =>
 /** No undo (undoLimit 0). Played only on a level: the match screen passes the one chosen to `start`. */
 const buildHexaSort = (): IVariantModule =>
   new GameViewModel(
-    new StartGameUseCase(new HexaSortFactory(random, seeds), bus),
+    new StartGameUseCase(SORT_FACTORY, bus),
     new ApplyMoveUseCase(),
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),

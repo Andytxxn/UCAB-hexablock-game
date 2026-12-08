@@ -5,20 +5,16 @@ import {
   LevelWithState,
 } from '@/application/use-cases/get-levels';
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { LevelProgress } from '@/domain/progress/level-progress';
-import { LevelProgressModel } from '@/domain/progress/level-progress-model';
 import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-completed-unlock';
 import { GameId } from '@/domain/shared/game-id';
-import { FitStats } from '@/domain/variants/hexa-fit/fit-stats';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
-import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
 import { BUNDLED_LEVELS } from '@/infrastructure/levels/bundled-levels';
 import { ConfiguredLevelRepository } from '@/infrastructure/levels/configured-level-repository';
 import { FitLevelDecoder } from '@/infrastructure/levels/fit-level-decoder';
 import { SortLevelDecoder } from '@/infrastructure/levels/sort-level-decoder';
 
-import { InMemoryProgressRepository } from './in-memory-progress-repository';
+import { FIT_PROGRESS, SORT_PROGRESS } from './progress-repositories';
 
 /** What the level and match screens need of one level-based game, with no type parameters left. */
 export interface GameLevels {
@@ -45,26 +41,20 @@ const unlock = new PreviousLevelCompletedUnlock();
 
 /**
  * Composition root of a level-based game: the list and the lookup read the same typed repository, so the level a
- * match starts on is one of this game's levels. The progress repository is provisional (in memory) until SQLite.
+ * match starts on is one of this game's levels. The progress is the game's SQLite repository, shared with saving.
  */
 const buildHexaFit = (): GameLevels => {
   const levels = new ConfiguredLevelRepository(HEXA_FIT, BUNDLED_LEVELS, new FitLevelDecoder());
-  const progress = new InMemoryProgressRepository<LevelProgress<FitStats>>((gameId) =>
-    new LevelProgressModel<FitStats>().empty(gameId),
-  );
   return {
-    getLevels: new GetLevelsUseCase(levels, progress, unlock),
+    getLevels: new GetLevelsUseCase(levels, FIT_PROGRESS, unlock),
     findLevel: (number) => levels.findByNumber(HEXA_FIT, number),
   };
 };
 
 const buildHexaSort = (): GameLevels => {
   const levels = new ConfiguredLevelRepository(HEXA_SORT, BUNDLED_LEVELS, new SortLevelDecoder());
-  const progress = new InMemoryProgressRepository<LevelProgress<SortStats>>((gameId) =>
-    new LevelProgressModel<SortStats>().empty(gameId),
-  );
   return {
-    getLevels: new GetLevelsUseCase(levels, progress, unlock),
+    getLevels: new GetLevelsUseCase(levels, SORT_PROGRESS, unlock),
     findLevel: (number) => levels.findByNumber(HEXA_SORT, number),
   };
 };

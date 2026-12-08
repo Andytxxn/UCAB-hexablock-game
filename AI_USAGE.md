@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-game — HexaBlock Suite mobile client (generic engine + four variants)
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-08
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; level selection screen; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; level selection screen; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files; local persistence (SQLite progress, encrypted session) and the composition root |
 
 ## Usage Log
 
@@ -272,6 +272,23 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - The path from `ConfiguredLevelRepository.findByNumber` through `ZodLevelDecoder.decode` to each decoder's `build`, where the Builder is used.
   - Confirmation from SPEC §10, PRD-03 and the API's README (`GET /games/{gameId}/levels`, opaque `data` read by the game's Builder) that the AI had not checked; the change needed, recorded as pending in the README and this pull request.
 - **Team modifications:** The team chose JSON with one file per level, asking that changing the format must not break OCP, so the format lives only in an `ILevelSource`; Hexa Fit grows in figure size and pieces, with turned pieces from level 6; Hexa Sort grows in colours and goals. In review the team pointed out that, per SPEC §10 and PRD-03, the levels live in the API and the game must take them from there, not from `assets/`, which the AI had not checked; it asked to open the pull request with that change left pending.
+
+### Entry 013 — Local persistence and the composition root
+
+- **Dates:** 2026-12-08 → 2026-12-08 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/local-persistence`
+- **Task:** Keep each variant's progress in SQLite with one generic repository (FUN-09), keep the signed-in session on the device, add the Hexa Fit and Hexa Sort API codecs, and wire the HTTP client, gateways, repositories and backend use cases with their aspects in `src/main` (ARC-05, ARC-06, ARC-07, AOP-05, TST-08, TST-09).
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-12-08: start the branch.
+  - 2026-12-08: plan, before any code, a generic `SqliteProgressRepository<TProgress>` with expo-sqlite and Drizzle that loses no stats field, a real `IAuthSession` that survives restarts, the Fit and Sort codecs, and the composition root for Login, Register, SyncProgress, GetLeaderboard and SaveProgress; no screens; propose how to test SQLite in Jest and ask before installing anything.
+  - 2026-12-08: approve the plan (expo-secure-store, Fit moves and seconds at 0 after a sync, one table with one JSON per game) and carry out every commit.
+  - 2026-12-08: clear the stored session on `SessionExpiredError` in this pull request, with its test; run the full suite, typecheck and lint.
+- **Result obtained:**
+  - The branch `feature/local-persistence`, created from an up-to-date `develop`.
+  - A plan with the files per layer, the SPEC ids and the commits, three decisions asked, and Jest tests on Node's own `node:sqlite` through Drizzle's `sqlite-proxy` driver and the app's migrations, with nothing new to install.
+  - Green TDD commits: the Fit and Sort codecs; the `progress` table and its Drizzle migration; one JSON serializer for endless and level progress and a zod stats schema per variant; `SqliteProgressRepository` opened on its first query; `SecureStoreAuthSession` with expo-secure-store; the device clock and a console logger; in `src/main`, SQLite progress instead of memory, routing a use case to its game's instance, finished matches saved behind the logging aspect, and the backend use cases wired with their aspects; integration tests that save and restore each variant and keep the session across restarts; README sections; CLAUDE.md stack entry.
+  - The stored session cleared when the API answers with an expired session, test first; full suite (431 tests), typecheck and lint green.
+- **Team modifications:** Andrea had the AI plan before writing any code. She chose expo-secure-store for the encrypted session and had the decision recorded in CLAUDE.md and the README. She accepted that Hexa Fit's moves and seconds come back as 0 after a sync, since FUN-09 only asks for levels, stars and score. She chose one table with one JSON per game. She added clearing the stored session on `SessionExpiredError` to this pull request, and left saving at the end of a match for a separate pull request, to be agreed with Isabella.
 
 ## Critical Evaluation
 

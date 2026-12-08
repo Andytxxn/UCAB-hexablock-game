@@ -139,6 +139,38 @@ describe('HttpClient', () => {
     await expect(request).rejects.toBeInstanceOf(SessionExpiredError);
   });
 
+  it('should_forget_the_stored_session_when_the_api_answers_unauthorized', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(401, {
+      error: { code: 'UNAUTHORIZED', message: 'jwt expired' },
+    });
+    const session = await signedIn('old-jwt');
+
+    // Act
+    await clientWith(network, session)
+      .get('/ping', pong)
+      .catch(() => undefined);
+
+    // Assert
+    expect(await session.current()).toBeNull();
+  });
+
+  it('should_keep_the_stored_session_when_a_401_has_another_code', async () => {
+    // Arrange
+    const network = new FakeFetch().respondWith(401, {
+      error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+    });
+    const session = await signedIn('valid-jwt');
+
+    // Act
+    await clientWith(network, session)
+      .post('/auth/login', {}, pong)
+      .catch(() => undefined);
+
+    // Assert
+    expect(await session.current()).toEqual({ userId: 'u-1', username: 'ana', token: 'valid-jwt' });
+  });
+
   it('should_reject_with_api_error_when_a_401_has_another_code', async () => {
     // Arrange
     const network = new FakeFetch().respondWith(401, {

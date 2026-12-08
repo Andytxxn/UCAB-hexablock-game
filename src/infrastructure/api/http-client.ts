@@ -35,7 +35,8 @@ const defaultFetch: FetchFn = (url, init) => fetch(url, init);
 
 /**
  * The one way the app talks to UCAB-hexablock-api: JSON in and out, and the signed-in user's token as
- * `Authorization: Bearer`. Every response body is checked against a schema before it reaches a gateway.
+ * `Authorization: Bearer`. Every response body is checked against a schema before it reaches a gateway. A 401
+ * `UNAUTHORIZED` clears the stored session before rejecting with `SessionExpiredError`.
  */
 export class HttpClient {
   private readonly fetch: FetchFn;
@@ -75,7 +76,12 @@ export class HttpClient {
     });
     const json = parseJson(text);
     if (status < 200 || status >= 300) {
-      throw errorFrom(status, json);
+      const error = errorFrom(status, json);
+      if (error instanceof SessionExpiredError) {
+        // The token is no longer valid: forget it, so the app stops sending it and the player signs in again.
+        await this.session.clear();
+      }
+      throw error;
     }
     const parsed = schema.safeParse(json);
     if (!parsed.success) {
