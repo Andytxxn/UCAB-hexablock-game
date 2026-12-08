@@ -296,3 +296,52 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-04 22:26:59 UTC-04:00 · `feature/hexa-lines-view` · session `c652342b`
 
 > /open-pr
+
+## 2026-12-07 22:21:32 UTC-04:00 · `develop` · session `d4613a8b`
+
+> git switch develop && git pull
+
+## 2026-12-07 22:22:14 UTC-04:00 · `develop` · session `18dcde79`
+
+> /start-task feature level-selection
+
+## 2026-12-07 22:22:50 UTC-04:00 · `feature/level-selection` · session `18dcde79`
+
+> <pasted_content id="4858">
+> Quiero la pantalla de selección de niveles (FUN-02) para los juegos con niveles (Hexa Fit y Hexa Sort), y que desde ahí empiece la partida del nivel elegido. Solo el plan, sin código todavía.
+>
+> Lo que necesito:
+> 1. LevelsScreen (reemplaza el placeholder): la lista de niveles del juego con su número, su dificultad y su estado (bloqueado, desbloqueado, completado), más un indicador de progreso (por ejemplo "3/15 completados"). Un nivel bloqueado se ve pero no se puede tocar. Al tocar uno desbloqueado o completado, se abre la partida de ese nivel.
+> 2. Los niveles salen de GetLevelsUseCase, con ConfiguredLevelRepository, BundledLevelSource y el decoder de cada juego (ya existen en src/infrastructure/levels) y la regla de desbloqueo del dominio. La pantalla no sabe qué juego es: recibe algo no genérico que le da la lista, armado en src/main/, como el VariantRegistry. Nada de if ni switch por variante.
+> 3. La ruta de la partida recibe el número de nivel (por ejemplo /games/hexa-sort/play?level=3), busca ese nivel con el repositorio de niveles del juego y se lo pasa a start(level) del IVariantModule. Los juegos sin niveles siguen igual. "Jugar de nuevo" repite el mismo nivel.
+> 4. Progreso: GetLevels necesita un IProgressRepository y la persistencia local todavía no existe. Propón dónde poner uno provisional en memoria, que después se cambie por el de SQLite en src/main/ sin tocar nada más. src/infrastructure/persistence es de Andrea: no escribas ahí sin preguntarme. Con el progreso vacío solo queda abierto el nivel 1, y está bien así: guardar el progreso al ganar va en otra rama.
+> 5. Los textos con t(), en es y en (dificultades, estados y el indicador).
+>
+> Reglas:
+> - No toques src/domain ni src/application. Si falta algo ahí, dímelo en el plan.
+> - Sort y Fit todavía no tienen presenter, así que abrir su partida va a mostrar "próximamente". Está bien: vienen en las ramas siguientes.
+> - Tests: solo los esenciales, 3. La pantalla muestra un nivel bloqueado que no se puede tocar; tocar uno desbloqueado abre la partida de ese nivel; el indicador de progreso cuenta los completados. Con fakes escritos a mano, nombres should_... y Arrange/Act/Assert.
+> - Ningún commit con tests en rojo ni commits solo de tipos: cada commit lleva su test y su código. Los tests de arquitectura siguen pasando.
+> - Tiene que funcionar en web.
+> - README: actualiza la sección de navegación con la selección de niveles.
+>
+> En el plan dime:
+> - qué archivos creas o cambias y en qué capa;
+> - cómo le llega a la pantalla la lista de niveles sin saber qué juego es;
+> - cómo la ruta de la partida encuentra el nivel y se lo pasa a start(), y cómo "jugar de nuevo" repite el mismo nivel;
+> - dónde pondrías el repositorio de progreso provisional;
+> - qué prueba cada test, en una línea;
+> - si algo choca con el README, el SPEC o la configuración.
+> </pasted_content id="4858">
+
+## 2026-12-07 22:31:34 UTC-04:00 · `feature/level-selection` · session `18dcde79`
+
+> Sí, empieza. Haz los tres commits del plan en feature/level-selection, cada uno con la suite en verde, y avísame cuando termines.
+
+## 2026-12-07 22:39:04 UTC-04:00 · `feature/level-selection` · session `18dcde79`
+
+> Explícame en español, simple, como para defenderlo ante mi profesor: cómo la pantalla de niveles muestra los niveles de cualquier juego sin saber cuál es (LevelCatalog y el puerto IUseCase), cómo se decide qué nivel está bloqueado, cómo la partida recibe el nivel elegido y cómo "Jugar de nuevo" lo repite, por qué el repositorio de progreso es provisional y cómo se cambiaría por el de SQLite, y qué prueba cada test.
+
+## 2026-12-07 22:40:21 UTC-04:00 · `feature/level-selection` · session `18dcde79`
+
+> /open-pr

@@ -3,13 +3,18 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { GameId } from '@/domain/shared/game-id';
 import { PlayArea } from '@/presentation/components/play-area';
-import { useVariantModule } from '@/presentation/hooks/use-variant-module';
+import { FindLevel, useVariantModule } from '@/presentation/hooks/use-variant-module';
 import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
 import type { IVariantModule } from '@/presentation/viewmodel/variant-module';
 
 import { PlaceholderScreen } from './placeholder-screen';
 
-type Props = { gameId: GameId; variant?: IVariantModule };
+type Props = {
+  gameId: GameId;
+  variant?: IVariantModule;
+  /** The level to play, in a level-based game; absent in the endless games. */
+  findLevel?: FindLevel;
+};
 
 /** The i18n key of the notice over a finished match. */
 const OUTCOME_MESSAGE: Partial<Record<MatchOutcome, string>> = {
@@ -21,18 +26,23 @@ const OUTCOME_MESSAGE: Partial<Record<MatchOutcome, string>> = {
  * The match, the same screen for every game: score, board and pieces on offer, undo and redo, and a notice when the match ends.
  * It knows no variant: it gets an IVariantModule, or none for a game that cannot be played yet.
  */
-export function MatchScreen({ gameId, variant }: Props) {
+export function MatchScreen({ gameId, variant, findLevel }: Props) {
   const { t } = useTranslation();
   if (!variant) {
     return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('match.comingSoon')} />;
   }
-  return <Match gameId={gameId} variant={variant} />;
+  return <Match gameId={gameId} variant={variant} findLevel={findLevel} />;
 }
 
-function Match({ gameId, variant }: { gameId: GameId; variant: IVariantModule }) {
+function Match({ gameId, variant, findLevel }: Props & { variant: IVariantModule }) {
   const { t } = useTranslation();
-  const { view, outcome, canUndo, canRedo, play, undo, redo, restart } = useVariantModule(variant);
+  const { levelMissing, view, outcome, canUndo, canRedo, play, undo, redo, restart } =
+    useVariantModule(variant, findLevel);
   const message = OUTCOME_MESSAGE[outcome];
+
+  if (levelMissing) {
+    return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('levels.notFound')} />;
+  }
 
   return (
     <View style={styles.container}>

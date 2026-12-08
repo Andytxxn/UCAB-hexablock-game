@@ -4,8 +4,25 @@
     "settings": "Settings",
     "chooseGame": "Choose a game"
   },
-  "settings": { "title": "Settings" },
-  "levels": { "title": "Levels" },
+  "settings": {
+    "title": "Settings"
+  },
+  "levels": {
+    "title": "Levels",
+    "progress": "{{completed}}/{{total}} completed",
+    "number": "Level {{number}}",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "state": {
+      "locked": "Locked",
+      "unlocked": "Unlocked",
+      "completed": "Completed"
+    },
+    "notFound": "This level does not exist"
+  },
   "match": {
     "title": "Match",
     "score": "Score",

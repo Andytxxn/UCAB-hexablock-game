@@ -594,6 +594,7 @@ UCAB-hexablock-game/
 │   │   └── aspects/            #   AOP: decorators over the use cases (logging, authorization)
 │   ├── infrastructure/         # Interface adapters — driven side
 │   │   ├── persistence/        #   Drizzle schema, SQLite and in-memory repositories, state mappers
+│   │   │                       #   (until it exists, main/in-memory-progress-repository.ts stands in)
 │   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
 │   │   ├── api/                #   HttpClient for UCAB-hexablock-api, auth and leaderboard gateways,
 │   │   │   ├── progress/       #   HttpProgressGateway, progress mappers (Strategy) and codec interfaces
@@ -653,3 +654,33 @@ Every visible text comes from `t()`, the game names included (`games.<gameId>` i
 `src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
 is not derived from the `VariantRegistry` yet: only Hexa Merge is registered, and the other three games must
 stay on the home screen, where their match screen says "Coming soon".
+
+### Level selection
+
+The level selection screen (`presentation/screens/levels-screen.tsx`, FUN-02) is the same for Hexa Fit and
+Hexa Sort. It lists every level with its number, its difficulty and its state (locked, unlocked, completed), and a
+progress indicator ("3/15 completed"). A locked level is shown but disabled. Tapping an unlocked or completed level
+opens `/games/[gameId]/play?level=<number>`. The list is loaded again each time the screen comes back into focus
+(`useFocusEffect`), so a level won in the match shows up completed on return.
+
+The screen does not know which game it shows. It receives `getLevels`, the game's `GetLevelsUseCase` through its
+input port `IUseCase<GetLevelsInput, readonly LevelWithState[]>`, with no type parameters left. `main/level-catalog.ts`
+builds one entry per level-based game in `LEVELS` (a `LevelCatalog`, keyed by game id like the `VariantRegistry`):
+a `ConfiguredLevelRepository` over `BUNDLED_LEVELS` with the game's decoder, the progress repository and
+`PreviousLevelCompletedUnlock`. The route `app/games/[gameId]/levels.tsx` takes the use case from `LEVELS` and
+passes it to the screen.
+
+**Starting a level.** The route `app/games/[gameId]/play.tsx` reads `?level=n` and gives `MatchScreen` a
+`findLevel` that calls `LEVELS.findLevel(gameId, n)`. The list and the lookup read the same typed repository, so the
+level always belongs to that game. `useVariantModule` resolves the level once, starts the match with
+`variant.start(level)` and keeps it, so "Play again" starts the same level again. A number with no level shows
+"This level does not exist". The endless games open with no `level` and start as before. Until Hexa Fit and Hexa
+Sort have a presenter, their match screen says "Coming soon".
+
+**Provisional progress.** Local persistence does not exist yet, so `LEVELS` uses
+`main/in-memory-progress-repository.ts`: it forgets everything when the app closes, and with empty progress only
+level 1 is open. Only `level-catalog.ts` uses it. When the SQLite repository exists, replacing it is one `new` in
+`main/`, and then this file is deleted.
+
+**Adding a level-based game:** one builder in `LEVELS` (`src/main/level-catalog.ts`) with its decoder and stats
+type. The screens and the routes do not change.

@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-game — HexaBlock Suite mobile client (generic engine + four variants)
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-07
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; level selection screen; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files |
 
 ## Usage Log
 
@@ -175,18 +175,23 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 008 — Navigation, home screen and i18n
 
-- **Dates:** 2026-12-02 → 2026-12-02 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/home-and-game-selection`
-- **Task:** Build the app's navigation: the home screen with the game selector (FUN-01), the routes it leads to with placeholder screens, and Spanish/English support (FUN-11), with the essential UI and navigation tests (TST-10, TST-11).
+- **Dates:** 2026-12-02 → 2026-12-07 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/home-and-game-selection`, `feature/level-selection`
+- **Task:** Build the app's navigation: the home screen with the game selector (FUN-01), the routes it leads to with placeholder screens, and Spanish/English support (FUN-11), with the essential UI and navigation tests (TST-10, TST-11); then the level selection screen (FUN-02) and starting a match on the chosen level.
 - **Tool:** Claude Code — Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
   - 2026-12-02: plan the home screen with the game selector, the game list built in `main/` and passed to the screen, navigation by `hasLevels`, thin routes with placeholder screens, i18n with the device language and Spanish fallback, and 3–4 essential tests; report files and layers, how the list reaches the screen and any clash with the spec or the configuration.
   - 2026-12-02: change the plan so the language test also covers `'en'` and `'es'`, and `Language` is a string enum; then implement it.
   - 2026-12-02: explain in Spanish, simply, how the game list reaches the screen without breaking the dependency rule, why the route depends on `hasLevels`, how i18n works and what each test proves.
+  - 2026-12-07: plan the level selection screen for Hexa Fit and Hexa Sort (number, difficulty, state, progress indicator, locked levels), fed by `GetLevelsUseCase` assembled in `main/` with no variant check, the match route taking `?level=n` and "play again" repeating it, a temporary in-memory progress repository outside `persistence/`, 3 essential tests; then implement it in three green commits.
+  - 2026-12-07: explain in Spanish, simply, how the screen shows any game's levels, how a level is locked, how the match gets and replays the level, why the progress repository is temporary, and what each test proves.
 - **Result obtained:**
   - A plan with the files per layer, the list flowing app → main → presentation as a prop, four tests, and the notes on typed routes, jest-expo and TST-11.
   - Five commits: `Language` and `resolveLanguage` with an i18next instance and es/en locales; `GameOption` and `HomeScreen` with three `renderRouter` tests (using game ids that are not variants, so the route can only come from `hasLevels`); placeholder settings, levels and match screens; `main/games.ts` and the routes in `src/app/`; and the README "Navigation and the game selector" section. Typecheck also checked against the generated typed routes.
   - An explanation in Spanish of the dependency flow, the `hasLevels` decision, i18n and each test (not committed).
+  - A plan, then three commits: `LevelsScreen` with three `renderRouter` tests, es/en texts, the `LevelCatalog` (`LEVELS`) and the temporary `InMemoryProgressRepository` in `main/`; the match route reading `?level=n`, `useVariantModule` starting and replaying that level, with a fourth test; and the README "Level selection" section.
+  - An explanation in Spanish of `LevelCatalog` and the `IUseCase` port, the unlock rule, the level's path to `start()`, the temporary repository and each test (not committed).
 - **Team modifications:** The team fixed the scope before any code: one home screen with the game selector (FUN-01); the game list built in `main/` and passed to the screen, so presentation never imports main and a fifth game is one entry; navigation decided by `hasLevels`, never by the game id; thin routes with placeholder screens; i18n from the start with Spanish as the fallback; and 3–4 essential tests that find elements by text or role. Reviewing the plan, the team saw that the language test only covered unsupported languages, so a `resolveLanguage` that always returned Spanish would pass; it asked for the `'en'` and `'es'` cases, and for `Language` as a string enum, following the team convention. Before the PR, Isabella reviewed the code: the suite, typecheck, lint and an Android bundle pass, and the tests fail when the language rule, the `hasLevels` navigation or the received game list is broken.
+  On `feature/level-selection`: The team fixed the scope in the prompt: a level selection screen for the level-based games (FUN-02) with each level's number, difficulty and state, a progress indicator and locked levels that cannot be opened; the levels read with GetLevelsUseCase and the existing level repository, assembled in main/ so the screen knows no variant; the match route taking the chosen level and "play again" repeating it; no changes to domain or application; a temporary in-memory progress repository outside the persistence owner's folder; and 3 essential tests. Isabella reviewed the plan before approving it and asked for a fourth test proving that "play again" restarts the same level, so the commit that changes the match route holds a test, and for the list to reload whenever the screen regains focus, so a level unlocked by a won match shows open once saving progress exists. The team reviewed and accepted the AI's LevelCatalog registry in main/, giving the screen the non-generic IUseCase port so an aspect can wrap it later, finding the level and listing the levels from the same repository, the temporary repository in main/ noted in the README, and leaving a locked level reachable by URL since FUN-02 only asks the screen to lock it. Isabella tried it in the browser before opening the PR. Left out on purpose: saving progress when a level is won, the Hexa Sort and Hexa Fit presenters, and a test for reloading on focus.
 
 ### Entry 009 — Game variants
 
