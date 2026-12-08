@@ -11,6 +11,7 @@ import { NumberTile } from './number-tile';
 import { SlideMove } from './slide-move';
 import { TileDrop } from './tile-drop';
 import { TilesMerged } from './tiles-merged';
+import { TilesSlid } from './tiles-slid';
 
 /** Rules whose new tile is always a 2 on the first empty cell, reaching `target` wins. */
 function rules(target = 2048): MergeRules {
@@ -45,6 +46,17 @@ describe('MergeRules', () => {
     // Assert
     expect(valueAt(newState, 2, 0)).toBe(8);
     expect(valueAt(newState, 0, 0)).toBeUndefined();
+  });
+
+  it('should_announce_the_slide_when_it_changes_the_board_without_merging', () => {
+    // Arrange
+    const state = stateWith({ '0,0': 8 });
+
+    // Act
+    const { events } = rules().playTurn(state, new SlideMove(HexDirection.East))!;
+
+    // Assert
+    expect(events).toContainEqual(new TilesSlid(HexDirection.East));
   });
 
   it('should_merge_two_equal_tiles_into_their_double_when_they_collide', () => {

@@ -8,6 +8,7 @@ import { LineSlider } from './line-slider';
 import { SlideMove } from './slide-move';
 import { TileDrop } from './tile-drop';
 import { TilesMerged } from './tiles-merged';
+import { TilesSlid } from './tiles-slid';
 
 interface Slide {
   readonly board: HexBoard<NumberTile>;
@@ -33,8 +34,8 @@ export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState>
     if (!changed) return undefined;
     const cursor = this.drop.into(board, state.cursor);
     const newState = new MergeState(board, state.turn + 1, cursor);
-    const events: GameEvent[] =
-      merged.length > 0 ? [new TilesMerged(merged.map((t) => t.value))] : [];
+    const events: GameEvent[] = [new TilesSlid(move.direction)];
+    if (merged.length > 0) events.push(new TilesMerged(merged.map((t) => t.value)));
     if (this.won(newState)) events.push(new GameWon());
     else if (!this.canSlide(newState)) events.push(new GameLost());
     return { newState, events };
