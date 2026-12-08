@@ -5,7 +5,7 @@ import { SortLevelBuilder } from './sort-level-builder';
 
 /** A valid level. Each test changes one part. */
 const valid = () =>
-  new SortLevelBuilder().level('hexa-sort-01', 1, Difficulty.Easy).goals(2).colors(['red', 'blue']);
+  new SortLevelBuilder().level('hexa-sort-1', 1, Difficulty.Easy).goals(2).colors(['red', 'blue']);
 
 describe('SortLevelBuilder', () => {
   it('should_build_the_level_when_every_invariant_holds', () => {
@@ -14,7 +14,7 @@ describe('SortLevelBuilder', () => {
 
     // Assert
     expect(level).toEqual({
-      id: 'hexa-sort-01',
+      id: 'hexa-sort-1',
       gameId: HEXA_SORT,
       number: 1,
       difficulty: Difficulty.Easy,

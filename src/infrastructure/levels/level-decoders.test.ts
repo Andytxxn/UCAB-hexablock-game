@@ -7,7 +7,7 @@ import { FitLevelDecoder } from './fit-level-decoder';
 import { SortLevelDecoder } from './sort-level-decoder';
 
 const fitDocument = {
-  id: 'hexa-fit-01',
+  id: 'hexa-fit-1',
   number: 1,
   difficulty: 'easy',
   figure: [
@@ -27,7 +27,7 @@ const fitDocument = {
   parSeconds: 20,
 };
 const sortDocument = {
-  id: 'hexa-sort-01',
+  id: 'hexa-sort-1',
   number: 1,
   difficulty: 'easy',
   goals: 2,

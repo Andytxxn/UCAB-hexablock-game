@@ -44,6 +44,17 @@ describe('bundled levels', () => {
   it.each([
     { game: HEXA_FIT, levels: fitLevels },
     { game: HEXA_SORT, levels: sortLevels },
+  ])('should_use_the_api_id_when_a_level_is_bundled_for_$game', ({ game, levels }) => {
+    // Act
+    const ids = levels.map((l) => l.id);
+
+    // Assert: the API derives the id as `{gameId}-{number}`, with no zero padding (`hexa-fit-1`).
+    expect(ids).toEqual(levels.map((l) => `${game}-${l.number}`));
+  });
+
+  it.each([
+    { game: HEXA_FIT, levels: fitLevels },
+    { game: HEXA_SORT, levels: sortLevels },
   ])('should_never_get_easier_when_the_$game_level_number_grows', ({ levels }) => {
     // Act
     const progressive = neverEasier(levels);
