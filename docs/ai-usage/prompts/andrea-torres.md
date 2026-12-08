@@ -109,3 +109,16 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 12:02:28 UTC-04:00 · `feature/local-persistence` · session `8212ef85`
 
 > /open-pr
+
+## 2026-12-08 13:29:22 UTC-04:00 · `develop` · session `c9cf19ea`
+
+> /start-task fix web support for persistence
+
+## 2026-12-08 13:29:59 UTC-04:00 · `fix/web-persistence-support` · session `c9cf19ea`
+
+> <pasted_content id="eb8b">
+> La persistencia del PR #38 rompe la versión web (npm run web), que el equipo usa para probar. Arregla dos cosas, sin cambiar el comportamiento en Android ni en iOS:
+> 1. expo-sqlite en web: agrega wasm a config.resolver.assetExts en metro.config.js y los headers Cross-Origin-Embedder-Policy y Cross-Origin-Opener-Policy que pide la documentación de Expo para expo-sqlite en web.
+> 2. expo-secure-store no existe en web: en el composition root, en web usa otra implementación del mismo puerto de almacenamiento de la sesión (por ejemplo sobre localStorage), elegida por plataforma en src/main, sin tocar SecureStoreAuthSession ni los casos de uso.
+> Comprueba que npm run web arranca y que el login guarda la sesión. Tests para lo nuevo, commits pequeños. Al terminar, /open-pr.
+> </pasted_content id="eb8b">
