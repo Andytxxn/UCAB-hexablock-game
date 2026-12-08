@@ -33,6 +33,10 @@
     "won": "You won!",
     "lost": "You lost",
     "playAgain": "Play again",
+    "gameOver": "Game over",
+    "stars": "Stars",
+    "retry": "Retry",
+    "newMatch": "New match",
     "comingSoon": "Coming soon"
   },
   "games": {

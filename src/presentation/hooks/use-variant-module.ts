@@ -15,6 +15,7 @@ export type FindLevel = () => Promise<LevelDefinition | null>;
 export function useVariantModule(variant: IVariantModule, findLevel?: FindLevel) {
   const [, setVersion] = useState(0);
   const [levelMissing, setLevelMissing] = useState(false);
+  const [onLevel, setOnLevel] = useState(false);
   const level = useRef<LevelDefinition | undefined>(undefined);
 
   const run = useCallback(async (action: () => Promise<void>) => {
@@ -33,6 +34,7 @@ export function useVariantModule(variant: IVariantModule, findLevel?: FindLevel)
         return;
       }
       level.current = found;
+      setOnLevel(found !== undefined);
       await variant.start(found);
       if (active) setVersion((v) => v + 1);
     })();
@@ -43,8 +45,10 @@ export function useVariantModule(variant: IVariantModule, findLevel?: FindLevel)
 
   return {
     levelMissing,
+    onLevel,
     view: variant.view(),
     outcome: variant.outcome(),
+    summary: variant.summary(),
     canUndo: variant.canUndo(),
     canRedo: variant.canRedo(),
     play: (gesture: Gesture) => run(() => variant.play(gesture)),

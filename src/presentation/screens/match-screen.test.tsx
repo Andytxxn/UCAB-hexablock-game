@@ -12,7 +12,7 @@ import { MatchScreen } from './match-screen';
 describe('MatchScreen', () => {
   beforeAll(() => initI18n(Language.English));
 
-  it('should_start_new_match_when_play_again_is_pressed', async () => {
+  it('should_start_new_match_when_new_match_is_pressed', async () => {
     // Arrange
     const variant = new FakeVariantModule([MatchOutcome.Won, MatchOutcome.Playing]);
     await render(
@@ -23,28 +23,28 @@ describe('MatchScreen', () => {
     await screen.findByText('You won!');
 
     // Act
-    await fireEvent.press(screen.getByRole('button', { name: 'Play again' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'New match' }));
 
     // Assert
     expect(screen.queryByText('You won!')).not.toBeOnTheScreen();
   });
 
-  it('should_restart_the_same_level_when_play_again_is_pressed', async () => {
+  it('should_restart_the_same_level_when_retry_is_pressed_after_losing', async () => {
     // Arrange
-    const variant = new FakeVariantModule([MatchOutcome.Won, MatchOutcome.Playing]);
+    const variant = new FakeVariantModule([MatchOutcome.Lost, MatchOutcome.Playing]);
     const findLevel = async () => fakeLevel('fake-game', 3);
     await render(
       <GestureHandlerRootView>
         <MatchScreen gameId="fake-game" variant={variant} findLevel={findLevel} />
       </GestureHandlerRootView>,
     );
-    await screen.findByText('You won!');
+    await screen.findByText('You lost');
 
     // Act
-    await fireEvent.press(screen.getByRole('button', { name: 'Play again' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
 
     // Assert
-    expect(screen.queryByText('You won!')).not.toBeOnTheScreen();
+    expect(screen.queryByText('You lost')).not.toBeOnTheScreen();
     expect(screen.getByText(/fake-game-3/)).toBeOnTheScreen();
   });
 });

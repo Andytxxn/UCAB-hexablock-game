@@ -33,6 +33,10 @@
     "won": "¡Ganaste!",
     "lost": "Perdiste",
     "playAgain": "Jugar de nuevo",
+    "gameOver": "Fin de la partida",
+    "stars": "Estrellas",
+    "retry": "Reintentar",
+    "newMatch": "Nueva partida",
     "comingSoon": "Próximamente"
   },
   "games": {
