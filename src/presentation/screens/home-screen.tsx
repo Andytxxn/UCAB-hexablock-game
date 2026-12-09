@@ -1,15 +1,46 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AuthSession } from '@/application/ports/out/auth-gateway';
+import { IAuthSession } from '@/application/ports/out/auth-session';
+
 import type { GameOption } from './game-option';
 
-type Props = { games: readonly GameOption[] };
+type Props = {
+  games: readonly GameOption[];
+  /** The device's session: who is signed in, and signing out. */
+  session: IAuthSession;
+};
 
-/** Home (FUN-01): suite name, settings and the game selector. Knows no variant: it only gets data. */
-export function HomeScreen({ games }: Props) {
+/**
+ * Home (FUN-01): suite name, settings, the game selector and the account. Knows no variant: it only gets data.
+ * `?sync=failed` comes from the account screen when signing in could not sync every game.
+ */
+export function HomeScreen({ games, session }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { sync } = useLocalSearchParams<{ sync?: string }>();
+  const [user, setUser] = useState<AuthSession | null>(null);
+
+  const readSession = useCallback(() => {
+    let active = true;
+    void session.current().then((current) => {
+      if (active) setUser(current);
+    });
+    return () => {
+      active = false;
+    };
+  }, [session]);
+
+  // Read again every time home comes back into focus, so signing in or out elsewhere shows up.
+  useFocusEffect(readSession);
+
+  const signOut = async () => {
+    await session.clear();
+    setUser(null);
+  };
 
   const openGame = ({ gameId, hasLevels }: GameOption) =>
     router.push({
@@ -40,6 +71,23 @@ export function HomeScreen({ games }: Props) {
       >
         <Text>{t('home.settings')}</Text>
       </Pressable>
+      {user ? (
+        <View style={styles.account}>
+          <Text>{t('home.signedInAs', { username: user.username })}</Text>
+          <Pressable accessibilityRole="button" style={styles.link} onPress={() => void signOut()}>
+            <Text>{t('home.signOut')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          style={styles.link}
+          onPress={() => router.push('/account')}
+        >
+          <Text>{t('home.signIn')}</Text>
+        </Pressable>
+      )}
+      {sync === 'failed' && <Text style={styles.notice}>{t('home.syncFailed')}</Text>}
     </View>
   );
 }
@@ -58,4 +106,7 @@ const styles = StyleSheet.create({
   },
   gameName: { color: '#FFFFFF', fontSize: 18, fontWeight: '600' },
   settings: { marginTop: 16, padding: 8 },
+  account: { alignItems: 'center' },
+  link: { padding: 8 },
+  notice: { maxWidth: 320, textAlign: 'center', color: '#8A6D00' },
 });

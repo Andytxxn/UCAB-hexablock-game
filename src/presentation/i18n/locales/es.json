@@ -2,7 +2,11 @@
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Ajustes",
-    "chooseGame": "Elige un juego"
+    "chooseGame": "Elige un juego",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "signedInAs": "Sesión iniciada como {{username}}",
+    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida."
   },
   "settings": {
     "title": "Ajustes",
