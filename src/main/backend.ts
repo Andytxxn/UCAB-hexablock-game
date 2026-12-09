@@ -72,6 +72,17 @@ export function backend(): Backend {
   return instance;
 }
 
+/**
+ * The same use cases, each building the backend only when it runs. Importing it, or passing it to a screen or an
+ * aspect, never throws; without `EXPO_PUBLIC_API_URL` each call rejects instead.
+ */
+export const BACKEND: Backend = {
+  login: { execute: async (input) => backend().login.execute(input) },
+  register: { execute: async (input) => backend().register.execute(input) },
+  getLeaderboard: { execute: async (input) => backend().getLeaderboard.execute(input) },
+  syncProgress: { execute: async (input) => backend().syncProgress.execute(input) },
+};
+
 function buildBackend(): Backend {
   const http = new HttpClient(apiBaseUrl(), SESSION);
   const auth = new HttpAuthGateway(http);
