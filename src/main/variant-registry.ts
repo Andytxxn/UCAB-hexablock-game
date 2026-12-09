@@ -65,7 +65,10 @@ const buildHexaLines = (): IVariantModule =>
     new LinesGestureMapper(),
   );
 
-/** No undo (undoLimit 0). Played only on a level: the match screen passes the one chosen to `start`. */
+/**
+ * No undo (undoLimit 0). Played only on a level: the match screen passes the one chosen to `start`. The level
+ * type is closed here as SortLevel, inferred from SORT_FACTORY and SortPresenter, so the presenter reads its goals.
+ */
 const buildHexaSort = (): IVariantModule =>
   new GameViewModel(
     new StartGameUseCase(SORT_FACTORY, EVENT_BUS),

@@ -44,29 +44,24 @@ describe('HexLayout.fromPixel', () => {
   });
 });
 
-describe('HexLayout.bands', () => {
-  it('should_split_hexagon_into_bands_stacked_bottom_to_top', () => {
+describe('HexLayout.stack', () => {
+  it('should_raise_top_token_by_count_minus_one_thicknesses_capped_at_max_lift_when_stack_has_n_tokens', () => {
     // Arrange
-    // Size 10: the hexagon spans y from -10 (top vertex) to 10 (bottom vertex), so each of 4 bands is 5 px tall.
+    // Size 10: a token is 1.2 px thick (0.12 · size) and no stack rises more than 10 px (1 · size).
     const layout = new HexLayout(10);
+    const center = { x: 5, y: 50 };
 
     // Act
-    const bands = layout.bands({ x: 0, y: 0 }, 4);
+    const short = layout.stack(center, 4);
+    const tall = layout.stack(center, 20);
 
     // Assert
-    const ranges = bands.map((band) => {
-      const ys = band.map((p) => p.y);
-      return [Math.min(...ys), Math.max(...ys)];
-    });
-    expect(ranges).toHaveLength(4);
-    [
-      [5, 10],
-      [0, 5],
-      [-5, 0],
-      [-10, -5],
-    ].forEach(([min, max], i) => {
-      expect(ranges[i][0]).toBeCloseTo(min);
-      expect(ranges[i][1]).toBeCloseTo(max);
-    });
+    expect(short).toHaveLength(4);
+    expect(short[0]).toEqual(center);
+    expect(short[3].x).toBe(center.x);
+    expect(short[3].y).toBeCloseTo(center.y - 3 * 1.2);
+    expect(tall[0]).toEqual(center);
+    expect(center.y - tall[19].y).toBeLessThanOrEqual(10 + 1e-9);
+    expect(center.y - tall[19].y).toBeGreaterThan(3 * 1.2);
   });
 });

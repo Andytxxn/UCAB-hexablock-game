@@ -6,7 +6,7 @@ import type { GameView, PieceView } from '@/presentation/viewmodel/game-view';
 import { DropPiece, Gesture, TapCell, TapSlot } from '@/presentation/viewmodel/gesture';
 
 import { BoardRenderer } from './board-renderer';
-import { HexLayout, Point } from './hex-layout';
+import { boardBounds, HexLayout, Point } from './hex-layout';
 import { PieceDrag } from './piece-drag';
 import { PieceShape, PieceTray } from './piece-tray';
 
@@ -69,7 +69,7 @@ export function PlayArea({ view, onGesture }: Props) {
 
   /** Where the centre of board cell (0, 0) is, in this component's frame. */
   const boardOrigin = (): Point => {
-    const { origin } = layout.bounds(coords);
+    const { origin } = boardBounds(layout, view);
     return { x: boardPosition.current.x + origin.x, y: boardPosition.current.y + origin.y };
   };
   const onBoard = (cell: HexCoord) => coords.some((c) => c.equals(cell));
@@ -149,7 +149,7 @@ function DraggedPiece({
   piece: PieceView;
   layout: HexLayout;
 }) {
-  const bounds = layout.bounds(piece.cells);
+  const bounds = layout.bounds(piece.cells, piece.layers !== undefined);
   return (
     <View
       pointerEvents="none"
