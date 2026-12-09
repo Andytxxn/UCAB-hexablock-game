@@ -1,0 +1,134 @@
+import { GameEventBus } from '@/domain/engine/game-event-bus';
+import { HexaFitFactory } from '@/domain/variants/hexa-fit/hexa-fit-factory';
+import { PlaceFitPieceMove } from '@/domain/variants/hexa-fit/place-fit-piece-move';
+import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
+import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
+import { SortState } from '@/domain/variants/hexa-sort/sort-state';
+import { FitPresenter } from '@/presentation/variants/hexa-fit/fit-presenter';
+import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
+import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
+import { GameView } from '@/presentation/viewmodel/game-view';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
+import { FakeClock } from '@tests/fakes/fake-clock';
+import { FakeRandom } from '@tests/fakes/fake-random';
+
+import { Cell, coordOf } from '../cell';
+import { FitLevelMother } from '../mothers/fit-level-mother';
+import { MatchResultMother } from '../mothers/match-result-mother';
+import { Run, SortBoardMother } from '../mothers/sort-board-mother';
+import { SortLevelMother } from '../mothers/sort-level-mother';
+
+/** How the screen paints the tokens these tests use. */
+const TOKEN_ON_SCREEN: Record<'red' | 'blue', string> = { red: '#E5534B', blue: '#4A8FE7' };
+
+/** What a slot of the tray shows. */
+export type SlotShown = 'a piece' | 'empty';
+
+interface Shown {
+  readonly view: GameView;
+  readonly summary: MatchSummary;
+}
+
+/**
+ * Testing API of what the player sees (FUN-03, FUN-06): the board, the tray and the summary each game's
+ * presenter makes of a match. The Hexa Lines and Hexa Fit matches are real ones, played up to the moment the
+ * test describes; the Hexa Sort match is the position the test describes. The Hexa Fit match is level 1 of
+ * `FitLevelMother`: piece `a` in slot 0 fits on [0, 0], piece `b` in slot 1 on [0, 1].
+ */
+export class MatchViewTestAPI {
+  private sortBoard = SortBoardMother.empty();
+  private sortOffered = SortBoardMother.stack([[2, 'red']]);
+  private show: () => Shown = () => this.hexaSort();
+  private shown?: Shown;
+
+  givenAHexaLinesMatchWhereThePieceOfSlotWasPlaced(slot: number): this {
+    this.show = () => {
+      const factory = new HexaLinesFactory(new FakeRandom([0]), { next: () => 1 });
+      const match = factory.createMatch(new GameEventBus());
+      match.submitMove(new PlacePieceMove(slot, coordOf([0, 0])));
+      const presenter = new LinesPresenter();
+      return {
+        view: presenter.present(match.state, match.stats),
+        summary: presenter.summarize(match.finalStats()),
+      };
+    };
+    return this;
+  }
+
+  givenAHexaFitMatchWhereTheFirstPieceIsOnTheBoard(): this {
+    this.show = () => this.hexaFit(['a', [0, 0]]);
+    return this;
+  }
+
+  /** Completed in 2 moves and no time, within both pars. */
+  givenAHexaFitLevelJustCompleted(): this {
+    this.show = () => this.hexaFit(['a', [0, 0]], ['b', [0, 1]]);
+    return this;
+  }
+
+  givenAHexaSortMatchWithAStackOn(cell: Cell, ...runs: Run[]): this {
+    this.sortBoard = SortBoardMother.alsoWith(this.sortBoard, cell, runs);
+    return this;
+  }
+
+  givenAHexaSortMatchOffering(...runs: Run[]): this {
+    this.sortOffered = SortBoardMother.stack(runs);
+    return this;
+  }
+
+  whenTheMatchIsShown(): this {
+    this.shown = this.show();
+    return this;
+  }
+
+  /** The slots of the tray in order. */
+  thenTheTrayShows(...slots: SlotShown[]): this {
+    const tray = this.shown?.view.pieces.map((piece) => (piece ? 'a piece' : 'empty'));
+    expect(tray).toEqual(slots);
+    return this;
+  }
+
+  thenTheSummaryShowsStars(stars: number): this {
+    expect(this.shown?.summary.stars).toBe(stars);
+    return this;
+  }
+
+  /** The tokens drawn on the cell, from bottom to top. */
+  thenTheCellShowsTheTokens(cell: Cell, ...tokens: ('red' | 'blue')[]): this {
+    const shown = this.shown?.view.cells.find(({ coord }) => coord.equals(coordOf(cell)));
+    expect(shown?.layers).toEqual(tokens.map((token) => TOKEN_ON_SCREEN[token]));
+    return this;
+  }
+
+  /** The tray holds one piece, drawn as these tokens from bottom to top. */
+  thenTheTrayShowsOneStackOf(...tokens: ('red' | 'blue')[]): this {
+    const layers = this.shown?.view.pieces.map((piece) => piece?.layers);
+    expect(layers).toEqual([tokens.map((token) => TOKEN_ON_SCREEN[token])]);
+    return this;
+  }
+
+  private hexaFit(...placements: (readonly [piece: string, cell: Cell])[]): Shown {
+    const match = new HexaFitFactory(new FakeClock(0)).createMatch(
+      new GameEventBus(),
+      FitLevelMother.twoPiecesInAFigureOfFive(),
+    );
+    for (const [piece, cell] of placements) {
+      match.submitMove(new PlaceFitPieceMove(piece, coordOf(cell)));
+    }
+    const presenter = new FitPresenter();
+    return {
+      view: presenter.present(match.state, match.stats),
+      summary: presenter.summarize(match.finalStats()),
+    };
+  }
+
+  private hexaSort(): Shown {
+    const state = new SortState(this.sortBoard, 0, this.sortOffered, { seed: 1, draw: 0 }, 0);
+    const stats = MatchResultMother.sort({ completed: false, score: 0 });
+    const presenter = new SortPresenter();
+    return {
+      view: presenter.present(state, stats, SortLevelMother.withGoals()),
+      summary: presenter.summarize(stats),
+    };
+  }
+}
