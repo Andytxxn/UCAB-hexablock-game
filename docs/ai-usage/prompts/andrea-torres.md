@@ -182,3 +182,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > D. Pact fuera de esta tarea.
 > Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
 > </pasted_content id="539d">
+
+## 2026-12-08 21:16:39 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
+
+> Antes del PR, pruébalo contra la API real en local: levanta UCAB-hexablock-api (npm run build, npm run db:levels y npm run start:dev, con CORS_ORIGINS=http://localhost:8081), crea un usuario admin con npm run user:set-role, y agrega con PUT un nivel 11 de hexa-sort que no existe en assets. Luego corre el juego en web con EXPO_PUBLIC_API_URL=http://localhost:3000 y comprueba que la pantalla de niveles de Hexa Sort muestra 11 niveles. Después apaga la API y comprueba que vuelven a salir los 10 de assets. Cuéntame el resultado, borra el nivel 11 de prueba y apaga todo al terminar.
+
+## 2026-12-08 21:21:10 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
+
+> /open-pr
