@@ -1,4 +1,5 @@
 import { PieceId } from './fit-piece';
+import { FitPieceRotated } from './fit-piece-rotated';
 import { IFitMove } from './fit-move';
 import { FitState } from './fit-state';
 
@@ -8,5 +9,9 @@ export class RotateFitPieceMove implements IFitMove {
 
   playOn(state: FitState): FitState | undefined {
     return state.rotate(this.pieceId);
+  }
+
+  event(): FitPieceRotated {
+    return new FitPieceRotated(this.pieceId);
   }
 }

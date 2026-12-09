@@ -5,6 +5,7 @@ import { ColorStack } from './color-stack';
 import { PlaceStackMove } from './place-stack-move';
 import { SortState } from './sort-state';
 import { StackCleared } from './stack-cleared';
+import { StackPlaced } from './stack-placed';
 import { TokensTransferred } from './tokens-transferred';
 import { TransferCascade } from './transfer-cascade';
 
@@ -37,7 +38,7 @@ export class SortRules implements IGameRules<ColorStack, PlaceStackMove, SortSta
       state.goalsMet + cleared.length,
     );
 
-    const events: GameEvent[] = [];
+    const events: GameEvent[] = [new StackPlaced(move.cell)];
     if (transferred > 0) events.push(new TokensTransferred(transferred));
     events.push(...cleared.map((tokens) => new StackCleared(tokens)));
     if (this.won(newState)) events.push(new GameWon());

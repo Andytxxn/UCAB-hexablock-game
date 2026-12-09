@@ -18,7 +18,7 @@ const domino: Cells = [
 /** A valid level: a rhombus and two dominoes. Each test changes one part. */
 const valid = () =>
   new FitLevelBuilder()
-    .level('hexa-fit-01', 1, Difficulty.Easy)
+    .level('hexa-fit-1', 1, Difficulty.Easy)
     .figure(rhombus)
     .piece('a', domino)
     .piece('b', domino)
@@ -31,7 +31,7 @@ describe('FitLevelBuilder', () => {
 
     // Assert
     expect(level).toEqual({
-      id: 'hexa-fit-01',
+      id: 'hexa-fit-1',
       gameId: HEXA_FIT,
       number: 1,
       difficulty: Difficulty.Easy,

@@ -1,3 +1,4 @@
+import { GameEvent } from '../../engine/game-event';
 import { IMove } from '../../engine/move';
 import { FitState } from './fit-state';
 
@@ -8,4 +9,7 @@ import { FitState } from './fit-state';
 export interface IFitMove extends IMove {
   /** The state after the move, or `undefined` when it is not allowed there. */
   playOn(state: FitState): FitState | undefined;
+
+  /** The event that announces the move once it is played. */
+  event(): GameEvent;
 }
