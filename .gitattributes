@@ -7,3 +7,6 @@
 
 # Prompt logs are append-only: keep both sides instead of raising merge conflicts.
 docs/ai-usage/prompts/*.md merge=union
+
+# Pact writes the contract with LF endings: keep them, or every test run on Windows shows the file as modified.
+pacts/*.json text eol=lf
