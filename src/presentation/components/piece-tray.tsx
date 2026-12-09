@@ -37,7 +37,7 @@ type Props = DragHandlers & {
   draggedSlot?: number;
 };
 
-/** Draws one piece with its anchor cell centred at `bounds.origin`, inside a box of `bounds`. */
+/** Draws one piece with its anchor cell centred at `bounds.origin`, inside a box of `bounds`, back to front. */
 export function PieceShape({
   piece,
   layout,
@@ -49,21 +49,23 @@ export function PieceShape({
 }) {
   return (
     <Svg width={bounds.width} height={bounds.height}>
-      {piece.cells.map((cell) => {
-        const pixel = layout.toPixel(cell);
-        const center = { x: pixel.x + bounds.origin.x, y: pixel.y + bounds.origin.y };
-        return (
-          <HexCell
-            key={cell.key}
-            layout={layout}
-            center={center}
-            color={piece.color}
-            layers={piece.layers}
-            stroke={BORDER_COLOR}
-            strokeWidth={1}
-          />
-        );
-      })}
+      {[...piece.cells]
+        .sort((a, b) => layout.toPixel(a).y - layout.toPixel(b).y)
+        .map((cell) => {
+          const pixel = layout.toPixel(cell);
+          const center = { x: pixel.x + bounds.origin.x, y: pixel.y + bounds.origin.y };
+          return (
+            <HexCell
+              key={cell.key}
+              layout={layout}
+              center={center}
+              color={piece.color}
+              layers={piece.layers}
+              stroke={BORDER_COLOR}
+              strokeWidth={1}
+            />
+          );
+        })}
     </Svg>
   );
 }
@@ -78,7 +80,7 @@ export function PieceTray({ pieces, cellSize, draggedSlot, ...handlers }: Props)
   if (pieces.length === 0) return null;
   const layout = new HexLayout(cellSize);
   // Every slot gets the box of the largest piece, so a used slot keeps its width.
-  const boxes = pieces.flatMap((p) => (p ? [layout.bounds(p.cells)] : []));
+  const boxes = pieces.flatMap((p) => (p ? [layout.bounds(p.cells, p.layers !== undefined)] : []));
   const width = Math.max(0, ...boxes.map((b) => b.width));
   const height = Math.max(0, ...boxes.map((b) => b.height));
 
@@ -147,7 +149,11 @@ function TraySlot({
   return (
     <GestureDetector gesture={gesture} touchAction="none" userSelect="none">
       <View accessibilityLabel={`piece ${slot + 1}`} style={{ opacity: hidden ? 0 : 1 }}>
-        <PieceShape piece={piece} layout={layout} bounds={layout.bounds(piece.cells)} />
+        <PieceShape
+          piece={piece}
+          layout={layout}
+          bounds={layout.bounds(piece.cells, piece.layers !== undefined)}
+        />
       </View>
     </GestureDetector>
   );

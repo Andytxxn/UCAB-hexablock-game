@@ -14,22 +14,10 @@ export interface Bounds {
 
 const SQRT3 = Math.sqrt(3);
 
-/**
- * One step of Sutherland–Hodgman: keeps the part of the convex polygon `points` on the `inside` side of the
- * horizontal line y = `lineY`, adding the point where each edge crosses it.
- */
-function clipY(points: readonly Point[], inside: (p: Point) => boolean, lineY: number): Point[] {
-  const kept: Point[] = [];
-  points.forEach((current, i) => {
-    const previous = points[(i + points.length - 1) % points.length];
-    if (inside(current) !== inside(previous)) {
-      const t = (lineY - previous.y) / (current.y - previous.y);
-      kept.push({ x: previous.x + t * (current.x - previous.x), y: lineY });
-    }
-    if (inside(current)) kept.push(current);
-  });
-  return kept;
-}
+/** Preferred height of one token of a stack, as a fraction of `size`. */
+const TOKEN_THICKNESS = 0.12;
+/** The most a stack's top face rises above its cell, as a fraction of `size`: a fixed margin, so nothing moves. */
+const MAX_STACK_LIFT = 1;
 
 /**
  * Where each cell of a board goes on screen: pointy-top cells with r growing downwards, as HexDirection
@@ -86,33 +74,68 @@ export class HexLayout {
   }
 
   /**
-   * The cell centred at `center` cut into `count` horizontal bands of equal height, from the bottom vertex up:
-   * the first band is the lowest on screen. Each band is the hexagon clipped to its y range, as a polygon.
-   * Source: Sutherland–Hodgman polygon clipping, against the two lines y = low and y = high.
+   * The height of one token in a stack of `count`: TOKEN_THICKNESS of the size, thinner when the stack would
+   * otherwise rise more than MAX_STACK_LIFT, so no stack is ever taller than the margin kept for it.
    */
-  bands(center: Point, count: number): Point[][] {
-    const hexagon = this.corners(center);
-    const step = (2 * this.size) / count;
-    const bottom = center.y + this.size;
-    return Array.from({ length: count }, (_, i) => {
-      const high = bottom - i * step;
-      const low = high - step;
-      return clipY(
-        clipY(hexagon, (p) => p.y <= high, high),
-        (p) => p.y >= low,
-        low,
-      );
-    });
+  tokenThickness(count: number): number {
+    const preferred = TOKEN_THICKNESS * this.size;
+    return count <= 1 ? preferred : Math.min(preferred, (MAX_STACK_LIFT * this.size) / (count - 1));
   }
 
-  /** The size of the box that holds every cell of `coords`, and the shift that puts it at (0, 0). */
-  bounds(coords: Iterable<HexCoord>): Bounds {
+  /**
+   * The centre of each token's top face in a stack of `count` on the cell centred at `center`, bottom first:
+   * the bottom token is on the cell itself and each one above it is one tokenThickness higher.
+   */
+  stack(center: Point, count: number): Point[] {
+    const thickness = this.tokenThickness(count);
+    return Array.from({ length: count }, (_, i) => ({ x: center.x, y: center.y - i * thickness }));
+  }
+
+  /**
+   * The side band seen under a token's face centred at `center`: its three lower corners (30°, 90°, 150°) and
+   * the same three moved `thickness` down, which is what gives the token its volume.
+   */
+  side(center: Point, thickness: number): Point[] {
+    const [right, bottom, left] = this.corners(center);
+    const down = (p: Point): Point => ({ x: p.x, y: p.y + thickness });
+    return [right, bottom, left, down(left), down(bottom), down(right)];
+  }
+
+  /**
+   * The size of the box that holds every cell of `coords`, and the shift that puts it at (0, 0). With `stacked`,
+   * it also keeps room for stacks of tokens: the most a stack rises on top and one token's side at the bottom. The
+   * room is the same however tall the stacks are now, so a board or a piece never moves when a stack grows.
+   */
+  bounds(coords: Iterable<HexCoord>, stacked = false): Bounds {
     const halfWidth = (SQRT3 / 2) * this.size;
     const centers = [...coords].map((c) => this.toPixel(c));
     const minX = Math.min(...centers.map((p) => p.x)) - halfWidth;
     const maxX = Math.max(...centers.map((p) => p.x)) + halfWidth;
-    const minY = Math.min(...centers.map((p) => p.y)) - this.size;
-    const maxY = Math.max(...centers.map((p) => p.y)) + this.size;
+    const above = stacked ? MAX_STACK_LIFT * this.size : 0;
+    const below = stacked ? TOKEN_THICKNESS * this.size : 0;
+    const minY = Math.min(...centers.map((p) => p.y)) - this.size - above;
+    const maxY = Math.max(...centers.map((p) => p.y)) + this.size + below;
     return { width: maxX - minX, height: maxY - minY, origin: { x: -minX, y: -minY } };
   }
+}
+
+/** What `boardBounds` reads of a view: the cells and pieces, and whether any of them is drawn as a stack. */
+type StackedCells = {
+  readonly cells: readonly { readonly coord: HexCoord; readonly layers?: readonly string[] }[];
+  readonly pieces: readonly ({ readonly layers?: readonly string[] } | undefined)[];
+};
+
+/**
+ * The box of the board of a view. It keeps room for stacks when any cell or piece on offer has layers, so a game
+ * whose pieces are stacks has it from the first turn, before a stack is on the board. BoardRenderer draws with it
+ * and PlayArea finds the cell under a drop or a tap with it, so both use one origin.
+ */
+export function boardBounds(layout: HexLayout, view: StackedCells): Bounds {
+  const stacked =
+    view.cells.some((cell) => cell.layers !== undefined) ||
+    view.pieces.some((piece) => piece?.layers !== undefined);
+  return layout.bounds(
+    view.cells.map((cell) => cell.coord),
+    stacked,
+  );
 }
