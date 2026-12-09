@@ -5,12 +5,12 @@ import { SyncAfterSaveDecorator } from '@/application/aspects/sync-after-save-de
 import { IUseCase } from '@/application/ports/in/use-case';
 import { NetworkError } from '@/application/ports/out/network-error';
 import { LoginUseCase } from '@/application/use-cases/login';
-import { FakeAuthGateway } from '@tests/fakes/fake-auth-gateway';
-import { FakeClock } from '@tests/fakes/fake-clock';
-import { InMemoryAuthSession } from '@tests/fakes/in-memory-auth-session';
-import { RecordingLogger } from '@tests/fakes/recording-logger';
-import { RecordingSyncProgress } from '@tests/fakes/recording-sync-progress';
-import { StubUseCase } from '@tests/fakes/stub-use-case';
+import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
+import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
+import { RecordingLogger } from '@tests/support/doubles/recording-logger';
+import { RecordingSyncProgress } from '@tests/support/doubles/recording-sync-progress';
+import { StubUseCase } from '@tests/support/doubles/stub-use-case';
 
 import { SessionMother } from '../mothers/session-mother';
 

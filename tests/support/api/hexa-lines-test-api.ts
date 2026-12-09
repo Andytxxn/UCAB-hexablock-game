@@ -12,9 +12,9 @@ import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
 import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
 import { TrayPiece } from '@/domain/variants/hexa-lines/tray-piece';
-import { FakeRandom } from '@tests/fakes/fake-random';
-import { RecordingListener } from '@tests/fakes/recording-listener';
-import { SeededFakeRandom } from '@tests/fakes/seeded-fake-random';
+import { FakeRandom } from '@tests/support/doubles/fake-random';
+import { RecordingListener } from '@tests/support/doubles/recording-listener';
+import { SeededFakeRandom } from '@tests/support/doubles/seeded-fake-random';
 
 import { Cell, coordOf, sorted } from '../cell';
 import { Axis, LinesBoardMother } from '../mothers/lines-board-mother';

@@ -11,11 +11,11 @@ import {
 } from '@/infrastructure/persistence/secure-store-auth-session';
 import { sortStatsSchema } from '@/infrastructure/persistence/variants/sort-stats-schema';
 import { WebStorageStore } from '@/infrastructure/persistence/web-storage-store';
-import { FakeAuthGateway } from '@tests/fakes/fake-auth-gateway';
-import { FakeProgressGateway } from '@tests/fakes/fake-progress-gateway';
-import { InMemorySecureStore } from '@tests/fakes/in-memory-secure-store';
-import { InMemoryWebStorage } from '@tests/fakes/in-memory-web-storage';
-import { inMemoryDatabase } from '@tests/support/in-memory-database';
+import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
+import { FakeProgressGateway } from '@tests/support/doubles/fake-progress-gateway';
+import { InMemorySecureStore } from '@tests/support/doubles/in-memory-secure-store';
+import { InMemoryWebStorage } from '@tests/support/doubles/in-memory-web-storage';
+import { inMemoryDatabase } from '@tests/support/doubles/in-memory-database';
 import { SessionMother } from '@tests/support/mothers/session-mother';
 
 /*

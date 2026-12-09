@@ -5,8 +5,8 @@ import {
 import { AuthSession } from '@/application/ports/out/auth-gateway';
 import { LoginUseCase } from '@/application/use-cases/login';
 import { RegisterUseCase } from '@/application/use-cases/register';
-import { FakeAuthGateway } from '@tests/fakes/fake-auth-gateway';
-import { InMemoryAuthSession } from '@tests/fakes/in-memory-auth-session';
+import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
+import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
 
 /** An account as the player types it. */
 export interface Account {

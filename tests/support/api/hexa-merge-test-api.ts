@@ -9,9 +9,9 @@ import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { MergeStats } from '@/domain/variants/hexa-merge/merge-stats';
 import { NumberTile } from '@/domain/variants/hexa-merge/number-tile';
 import { SlideMove } from '@/domain/variants/hexa-merge/slide-move';
-import { FakeRandom } from '@tests/fakes/fake-random';
-import { RecordingListener } from '@tests/fakes/recording-listener';
-import { SeededFakeRandom } from '@tests/fakes/seeded-fake-random';
+import { FakeRandom } from '@tests/support/doubles/fake-random';
+import { RecordingListener } from '@tests/support/doubles/recording-listener';
+import { SeededFakeRandom } from '@tests/support/doubles/seeded-fake-random';
 
 import { Cell, coordOf } from '../cell';
 import { Direction, DIRECTIONS } from '../direction';

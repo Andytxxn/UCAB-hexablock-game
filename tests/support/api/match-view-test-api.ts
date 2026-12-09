@@ -9,8 +9,8 @@ import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-present
 import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
 import { GameView } from '@/presentation/viewmodel/game-view';
 import { MatchSummary } from '@/presentation/viewmodel/match-summary';
-import { FakeClock } from '@tests/fakes/fake-clock';
-import { FakeRandom } from '@tests/fakes/fake-random';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
+import { FakeRandom } from '@tests/support/doubles/fake-random';
 
 import { Cell, coordOf } from '../cell';
 import { FitLevelMother } from '../mothers/fit-level-mother';

@@ -31,10 +31,10 @@ import { fitStatsSchema } from '@/infrastructure/persistence/variants/fit-stats-
 import { linesStatsSchema } from '@/infrastructure/persistence/variants/lines-stats-schema';
 import { mergeStatsSchema } from '@/infrastructure/persistence/variants/merge-stats-schema';
 import { sortStatsSchema } from '@/infrastructure/persistence/variants/sort-stats-schema';
-import { FakeClock } from '@tests/fakes/fake-clock';
-import { FakeRandom } from '@tests/fakes/fake-random';
-import { InMemoryLevelRepository } from '@tests/fakes/in-memory-level-repository';
-import { inMemoryDatabase } from '@tests/support/in-memory-database';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
+import { FakeRandom } from '@tests/support/doubles/fake-random';
+import { InMemoryLevelRepository } from '@tests/support/doubles/in-memory-level-repository';
+import { inMemoryDatabase } from '@tests/support/doubles/in-memory-database';
 import { FitLevelMother } from '@tests/support/mothers/fit-level-mother';
 import { LevelMother } from '@tests/support/mothers/level-mother';
 import { SortLevelMother } from '@tests/support/mothers/sort-level-mother';

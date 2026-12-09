@@ -1,5 +1,5 @@
 import { EndlessProgress } from '@/domain/progress/endless-progress';
-import { FakeStats } from '@tests/fakes/fake-variant';
+import { FakeStats } from '@tests/support/doubles/fake-variant';
 
 /** Object Mother: the progress of the fake variant, which keeps the match with the most points. */
 export class FakeProgressMother {

@@ -11,8 +11,8 @@ import {
   FakeStats,
   FakeVariantFactory,
   PointsAdded,
-} from '@tests/fakes/fake-variant';
-import { RecordingListener } from '@tests/fakes/recording-listener';
+} from '@tests/support/doubles/fake-variant';
+import { RecordingListener } from '@tests/support/doubles/recording-listener';
 
 import { LevelMother } from '../mothers/level-mother';
 

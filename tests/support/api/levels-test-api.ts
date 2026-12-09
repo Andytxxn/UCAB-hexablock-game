@@ -6,8 +6,8 @@ import { ILevelUnlockPolicy } from '@/domain/progress/level-unlock-policy';
 import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-completed-unlock';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
 import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
-import { InMemoryLevelRepository } from '@tests/fakes/in-memory-level-repository';
-import { InMemoryProgressRepository } from '@tests/fakes/in-memory-progress-repository';
+import { InMemoryLevelRepository } from '@tests/support/doubles/in-memory-level-repository';
+import { InMemoryProgressRepository } from '@tests/support/doubles/in-memory-progress-repository';
 
 import { LevelMother } from '../mothers/level-mother';
 import { MatchResultMother, SortResult } from '../mothers/match-result-mother';

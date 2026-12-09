@@ -30,7 +30,7 @@ import { linesHighScoreCodec } from '@/infrastructure/api/variants/hexa-lines-co
 import { ConfiguredLevelRepository } from '@/infrastructure/levels/configured-level-repository';
 import { FitLevelDecoder } from '@/infrastructure/levels/fit-level-decoder';
 import { SortLevelDecoder } from '@/infrastructure/levels/sort-level-decoder';
-import { InMemoryAuthSession } from '@tests/fakes/in-memory-auth-session';
+import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
 import { SessionMother } from '@tests/support/mothers/session-mother';
 import { networkOverNodeHttp } from '@tests/support/network-over-node-http';
 

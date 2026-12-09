@@ -6,9 +6,14 @@ import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { HexCoord } from '@/domain/hex/hex-coord';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
 import { TapCell } from '@/presentation/viewmodel/gesture';
-import { FakeMove, FakeState, FakeStats, FakeVariantFactory } from '@tests/fakes/fake-variant';
-import { FakePresenter } from '@tests/fakes/fake-variant-view';
-import { RecordingSaveProgress } from '@tests/fakes/recording-save-progress';
+import {
+  FakeMove,
+  FakeState,
+  FakeStats,
+  FakeVariantFactory,
+} from '@tests/support/doubles/fake-variant';
+import { FakePresenter } from '@tests/support/doubles/fake-variant-view';
+import { RecordingSaveProgress } from '@tests/support/doubles/recording-save-progress';
 
 type FakeViewModel = GameViewModel<FakeMove, FakeState, FakeStats>;
 

@@ -2,7 +2,7 @@ import { GameEventType, SoundEffectListener } from '@/application/listeners/soun
 import { SoundEffect } from '@/application/ports/out/sound-player';
 import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
-import { RecordingSoundPlayer } from '@tests/fakes/recording-sound-player';
+import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
 
 /** Something a match announces. */
 export type Announcement = 'the victory' | 'the defeat';

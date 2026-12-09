@@ -13,8 +13,8 @@ import { HexaFitFactory } from '@/domain/variants/hexa-fit/hexa-fit-factory';
 import { PlaceFitPieceMove } from '@/domain/variants/hexa-fit/place-fit-piece-move';
 import { RemoveFitPieceMove } from '@/domain/variants/hexa-fit/remove-fit-piece-move';
 import { RotateFitPieceMove } from '@/domain/variants/hexa-fit/rotate-fit-piece-move';
-import { FakeClock } from '@tests/fakes/fake-clock';
-import { RecordingListener } from '@tests/fakes/recording-listener';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
+import { RecordingListener } from '@tests/support/doubles/recording-listener';
 
 import { Cell, coordOf, sorted } from '../cell';
 import { FitLevelMother } from '../mothers/fit-level-mother';

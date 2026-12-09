@@ -12,7 +12,7 @@ import { LinesGestureMapper } from '@/presentation/variants/hexa-lines/lines-ges
 import { MergeGestureMapper } from '@/presentation/variants/hexa-merge/merge-gesture-mapper';
 import { SortGestureMapper } from '@/presentation/variants/hexa-sort/sort-gesture-mapper';
 import { DropPiece, Gesture, Swipe, TapCell, TapSlot } from '@/presentation/viewmodel/gesture';
-import { FakeClock } from '@tests/fakes/fake-clock';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
 
 import { Cell, coordOf } from '../cell';
 import { Direction, DIRECTIONS } from '../direction';

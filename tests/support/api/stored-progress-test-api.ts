@@ -3,11 +3,11 @@ import { SaveProgressUseCase } from '@/application/use-cases/save-progress';
 import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { EndlessProgress } from '@/domain/progress/endless-progress';
-import { FakeClock } from '@tests/fakes/fake-clock';
-import { FakeProgressGateway } from '@tests/fakes/fake-progress-gateway';
-import { FakeMove, FakeStats, FakeVariantFactory } from '@tests/fakes/fake-variant';
-import { InMemoryProgressRepository } from '@tests/fakes/in-memory-progress-repository';
-import { UnavailableProgressGateway } from '@tests/fakes/unavailable-progress-gateway';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
+import { FakeProgressGateway } from '@tests/support/doubles/fake-progress-gateway';
+import { FakeMove, FakeStats, FakeVariantFactory } from '@tests/support/doubles/fake-variant';
+import { InMemoryProgressRepository } from '@tests/support/doubles/in-memory-progress-repository';
+import { UnavailableProgressGateway } from '@tests/support/doubles/unavailable-progress-gateway';
 
 import { FakeProgressMother } from '../mothers/fake-progress-mother';
 

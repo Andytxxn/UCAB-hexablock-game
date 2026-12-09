@@ -1,6 +1,9 @@
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
 import { GetLeaderboardUseCase } from '@/application/use-cases/get-leaderboard';
-import { FakeLeaderboardGateway, SeededRanking } from '@tests/fakes/fake-leaderboard-gateway';
+import {
+  FakeLeaderboardGateway,
+  SeededRanking,
+} from '@tests/support/doubles/fake-leaderboard-gateway';
 
 const GAME = 'fake-game';
 

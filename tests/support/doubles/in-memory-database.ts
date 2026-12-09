@@ -3,7 +3,7 @@ import { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import { drizzle, SqliteRemoteDatabase } from 'drizzle-orm/sqlite-proxy';
 import { migrate } from 'drizzle-orm/sqlite-proxy/migrator';
 
-const MIGRATIONS = resolve(__dirname, '../../drizzle');
+const MIGRATIONS = resolve(__dirname, '../../../drizzle');
 
 /**
  * The device's database for Jest, where expo-sqlite cannot run: Node's own SQLite (`node:sqlite`) in memory,

@@ -14,9 +14,9 @@ import { SortLevelBuilder } from '@/domain/variants/hexa-sort/sort-level-builder
 import { SortLevel } from '@/domain/variants/hexa-sort/sort-level';
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
 import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
-import { FakeRandom } from '@tests/fakes/fake-random';
-import { RecordingListener } from '@tests/fakes/recording-listener';
-import { SeededFakeRandom } from '@tests/fakes/seeded-fake-random';
+import { FakeRandom } from '@tests/support/doubles/fake-random';
+import { RecordingListener } from '@tests/support/doubles/recording-listener';
+import { SeededFakeRandom } from '@tests/support/doubles/seeded-fake-random';
 
 import { Cell, coordOf } from '../cell';
 import { MatchResultMother, SortResult } from '../mothers/match-result-mother';

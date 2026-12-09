@@ -6,8 +6,8 @@ import { ConfiguredLevelRepository } from '@/infrastructure/levels/configured-le
 import { FitLevelDecoder } from '@/infrastructure/levels/fit-level-decoder';
 import { SortLevelDecoder } from '@/infrastructure/levels/sort-level-decoder';
 import { LEVELS_TIMEOUT_MS, levelSource } from '@/main/level-source';
-import { FakeFetch } from '@tests/fakes/fake-fetch';
-import { InMemoryAuthSession } from '@tests/fakes/in-memory-auth-session';
+import { FakeFetch } from '@tests/support/doubles/fake-fetch';
+import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
 
 /*
  * The level source the app builds (the backend, kept in memory once downloaded, and the bundled files as

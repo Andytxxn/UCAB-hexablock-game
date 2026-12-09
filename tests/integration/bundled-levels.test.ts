@@ -14,9 +14,9 @@ import { ConfiguredLevelRepository } from '@/infrastructure/levels/configured-le
 import { FitLevelDecoder } from '@/infrastructure/levels/fit-level-decoder';
 import { ILevelDecoder } from '@/infrastructure/levels/level-decoder';
 import { SortLevelDecoder } from '@/infrastructure/levels/sort-level-decoder';
-import { FakeClock } from '@tests/fakes/fake-clock';
-import { FakeRandom } from '@tests/fakes/fake-random';
-import { FitSolver } from '@tests/support/fit-solver';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
+import { FakeRandom } from '@tests/support/doubles/fake-random';
+import { FitSolver } from '@tests/support/doubles/fit-solver';
 
 /*
  * The level files of assets/levels/, the ones the app falls back to, read as the app reads them: through

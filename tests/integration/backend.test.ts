@@ -30,9 +30,9 @@ import { fitLevelCodec } from '@/infrastructure/api/variants/hexa-fit-codec';
 import { linesHighScoreCodec } from '@/infrastructure/api/variants/hexa-lines-codec';
 import { mergeHighScoreCodec } from '@/infrastructure/api/variants/hexa-merge-codec';
 import { sortLevelCodec } from '@/infrastructure/api/variants/hexa-sort-codec';
-import { FakeFetch } from '@tests/fakes/fake-fetch';
-import { InMemoryAuthSession } from '@tests/fakes/in-memory-auth-session';
-import { InMemoryProgressRepository } from '@tests/fakes/in-memory-progress-repository';
+import { FakeFetch } from '@tests/support/doubles/fake-fetch';
+import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
+import { InMemoryProgressRepository } from '@tests/support/doubles/in-memory-progress-repository';
 import { SessionMother } from '@tests/support/mothers/session-mother';
 
 /*

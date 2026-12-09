@@ -1,15 +1,15 @@
 import { GameLost, GameWon } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { IMatch } from '@/domain/engine/match';
-import { FakeClock } from '@tests/fakes/fake-clock';
+import { FakeClock } from '@tests/support/doubles/fake-clock';
 import {
   FakeMove,
   FakeState,
   FakeStats,
   FakeVariantFactory,
   PointsAdded,
-} from '@tests/fakes/fake-variant';
-import { RecordingListener } from '@tests/fakes/recording-listener';
+} from '@tests/support/doubles/fake-variant';
+import { RecordingListener } from '@tests/support/doubles/recording-listener';
 
 /** The fake variant, whose match can start already over when the test says so. */
 class FakeVariantFrom extends FakeVariantFactory {

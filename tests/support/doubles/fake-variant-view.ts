@@ -1,5 +1,5 @@
 /**
- * The presentation side of the fake variant (tests/fakes/fake-variant.ts): what a real variant's presenter
+ * The presentation side of the fake variant (tests/support/doubles/fake-variant.ts): what a real variant's presenter
  * is, for the fake game, so the view model is tested with no concrete variant.
  */
 import { GameView } from '@/presentation/viewmodel/game-view';

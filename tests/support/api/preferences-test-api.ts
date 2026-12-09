@@ -1,8 +1,8 @@
 import { Preferences } from '@/application/ports/out/preferences-repository';
 import { GetPreferencesUseCase } from '@/application/use-cases/get-preferences';
 import { SavePreferencesUseCase } from '@/application/use-cases/save-preferences';
-import { InMemoryPreferencesRepository } from '@tests/fakes/in-memory-preferences-repository';
-import { RecordingSoundPlayer } from '@tests/fakes/recording-sound-player';
+import { InMemoryPreferencesRepository } from '@tests/support/doubles/in-memory-preferences-repository';
+import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
 
 /**
  * Testing API of the settings (FUN-10, FUN-11): the language and the sound the player chose, kept in
