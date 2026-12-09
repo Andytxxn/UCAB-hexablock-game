@@ -358,7 +358,7 @@ tile is a **2 with 75 %** chance and a **4 with 25 %**, and the best match is th
 | `MergeState` | `merge-state.ts` | The board plus the `SeededDrawCursor` of the new tiles, so undo rewinds the draws |
 | `TileDrop` | `tile-drop.ts` | Drops a new tile on a random empty cell: two draws in a row from `RandomPieceSource`s, the value from the config's catalogue and the cell from the empty ones, all equally likely. It never reads the cursor itself. Used for the starting tiles and after each slide |
 | `MergeRules` | `merge-rules.ts` | **Strategy** (`IGameRules`): slides every line of the direction with `LineSlider`, drops a tile, ends the match with `GameWon` at the target or `GameLost` when no slide changes the board. A slide that changes nothing is rejected |
-| `TilesMerged` | `tiles-merged.ts` | Domain event: the values the merges of one slide produced |
+| `TilesSlid`, `TilesMerged` | `tiles-slid.ts`, `tiles-merged.ts` | Domain events: every accepted slide (its direction), and the values the merges of one slide produced |
 | `MergeScoring`, `MergeStats` | `merge-scoring.ts`, `merge-stats.ts` | **Strategy** (`IScoringPolicy`): the score is the sum of the `TilesMerged` values (MRG-07). `MergeStats` implements `IComparable`, so `HighScoreProgressModel` keeps the best match |
 | `MergeConfig`, `DEFAULT_MERGE_CONFIG` | `merge-config.ts` | The radius, starting tiles, target and new-tile chances, with the team's values as the default. Another size or target is a new config, not a code change (ENG-09). It is plain data, not a generic of the factory: only the concrete factory reads it |
 | `HEXA_MERGE` | `hexa-merge-id.ts` | The game id, written once: the factory's `gameId` and the home list (`src/main/games.ts`) read it |
@@ -391,7 +391,7 @@ Team decisions (2026-12-04):
 | `TransferCascade` | `transfer-cascade.ts` | The resolution rule: runs the transfers from the cell just played and clears every top run of 10, leaving the tokens below in play. It ends because every transfer joins two runs into one and every clear removes one |
 | `PlaceStackMove`, `SortState` | `place-stack-move.ts`, `sort-state.ts` | The move (an empty cell) and the state: board, offered stack, cursor of the next one and goals met |
 | `SortRules` | `sort-rules.ts` | **Strategy** (`IGameRules`): places, runs the cascade, draws the next stack; `GameWon` at the level's goals, `GameLost` when the board is full |
-| `TokensTransferred`, `StackCleared` | `tokens-transferred.ts`, `stack-cleared.ts` | Domain events: the tokens a move's cascade moved and each run it cleared (one goal each) |
+| `StackPlaced`, `TokensTransferred`, `StackCleared` | `stack-placed.ts`, `tokens-transferred.ts`, `stack-cleared.ts` | Domain events: the cell every move filled, the tokens its cascade moved and each run it cleared (one goal each) |
 | `SortScoring`, `SortStats` | `sort-scoring.ts`, `sort-stats.ts` | **Strategy** (`IScoringPolicy`): the score above from the events; winning marks the level `Completed`. `SortStats` is the level's record (`LevelRecord`) and ranks itself (`IComparable`), so `LevelProgressModel` keeps the best |
 | `SortLevel` | `sort-level.ts` | The level: `LevelDefinition` plus `goals` and `colors`. The factory receives it typed through `TLevel` |
 | `SortConfig`, `DEFAULT_SORT_CONFIG` | `sort-config.ts` | What every level shares: radius 2, clear at 10, stack sizes and points. A change there is a new config (ENG-09) |
@@ -417,9 +417,10 @@ Team decisions (2026-12-04):
 | Piece | File | Role |
 |---|---|---|
 | `PieceId`, `FitPiece` | `fit-piece.ts` | The cell is the id of the piece on it. A `FitPiece` is a level's piece: its id and its `Piece`, turned the way the player left it |
-| `IFitMove`, `PlaceFitPieceMove`, `RemoveFitPieceMove`, `RotateFitPieceMove` | `fit-move.ts`, `place-fit-piece-move.ts`, `remove-fit-piece-move.ts`, `rotate-fit-piece-move.ts` | **Command**-like moves: each plays itself on the state (`playOn`), so the rules never ask which kind of move they got (no `instanceof`) |
+| `IFitMove`, `PlaceFitPieceMove`, `RemoveFitPieceMove`, `RotateFitPieceMove` | `fit-move.ts`, `place-fit-piece-move.ts`, `remove-fit-piece-move.ts`, `rotate-fit-piece-move.ts` | **Command**-like moves: each plays itself on the state (`playOn`) and names its own event (`event()`), so the rules never ask which kind of move they got (no `instanceof`) |
 | `FitState` | `fit-state.ts` | The figure as the board and every piece of the level. `offered()`, `isCovered`, and `place`, `remove` and `rotate`, each returning the next state or `undefined` when not allowed |
-| `FitRules` | `fit-rules.ts` | **Strategy** (`IGameRules`): plays the move and announces `GameWon` once the figure is covered (FIT-04). There is no defeat (FIT-05) |
+| `FitRules` | `fit-rules.ts` | **Strategy** (`IGameRules`): plays the move, publishes its event, and announces `GameWon` once the figure is covered (FIT-04). There is no defeat (FIT-05) |
+| `FitPiecePlaced`, `FitPieceRemoved`, `FitPieceRotated` | `fit-piece-placed.ts`, `fit-piece-removed.ts`, `fit-piece-rotated.ts` | Domain events: the piece each move placed, took off or turned |
 | `FitScoring`, `FitStats`, `FitPar` | `fit-scoring.ts`, `fit-stats.ts` | **Strategy** (`IScoringPolicy`): every accepted turn is a move, and undo takes it back with the stats; the time comes from `IClock`, read once when the match's scoring is made and again on the win. `FitStats` is the level's record and ranks by score alone |
 | `FitLevel` | `fit-level.ts` | The level: `LevelDefinition` plus the figure, the pieces with their ids, `parMoves` and `parSeconds`, as plain data. The factory receives it typed through `TLevel` |
 | `HEXA_FIT` | `hexa-fit-id.ts` | The game id, written once: the factory's `gameId` and the home list read it |
@@ -632,9 +633,9 @@ const SOUNDS = new Map<GameEventType, SoundEffect>([
 EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));
 ```
 
-What sounds is what the rules publish. Hexa Fit publishes no event when a piece is placed, removed or rotated
-(only `GameWon`), so only its victory sounds. A Hexa Sort stack that transfers nothing and a Hexa Merge slide
-that merges nothing are silent too.
+What sounds is what the rules publish. Every accepted move publishes its own event (`PiecePlaced`,
+`FitPiecePlaced`, `FitPieceRemoved`, `FitPieceRotated`, `StackPlaced`, `TilesSlid`), but the table has no row
+yet for the Hexa Fit moves, `StackPlaced` or `TilesSlid`, so those moves are still silent.
 
 `ExpoSoundPlayer` (`infrastructure/audio/`) is the **Adapter** of `ISoundPlayer` over expo-audio:
 
