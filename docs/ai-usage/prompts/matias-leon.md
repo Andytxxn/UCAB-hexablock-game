@@ -518,3 +518,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 19:50:40 UTC-04:00 · `feature/level-files` · session `317fe06d`
 
 > Muy bien. Hay que corregir un detalle en los IDs de los levels en game, ya que la API utiliza cuando el juego solo tiene un dígito, o sea, es el nivel 1 o el 2, etc. No coloca 01 o 02, sino directamente 1 o 2. Entonces hay que acomodar eso. Lo otro que hay que acomodar es que Exafit debe emitir eventos de dominio, no nada más el game one, sino al colocar una pieza, al rotarla, bueno, no sé si al rotarla, al colocarla, al devolverla y al rotarla. Sí, que creo que son los movimientos que ahorita implementa. O sea, los movimientos que ahorita implementa deben generar sus eventos de dominio. Y eso es también en todas las variantes, porque eso después en la capa de aplicación e infraestructura se va a usar para el tema del audio.
+
+## 2026-12-08 20:13:43 UTC-04:00 · `fix/level-ids-and-move-events` · session `317fe06d`
+
+> /open-pr
