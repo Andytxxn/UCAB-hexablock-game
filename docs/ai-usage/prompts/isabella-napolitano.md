@@ -501,6 +501,48 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 
 > /open-pr
 
+## 2026-12-08 22:12:40 UTC-04:00 · `develop` · session `cf613d1d`
+
+> /start-task feature login and progress sync
+
+## 2026-12-08 22:13:08 UTC-04:00 · `feature/login-and-progress-sync` · session `cf613d1d`
+
+> <pasted_content id="67b9">
+> Lee CLAUDE.md, las secciones "Progress and sync", "HTTP client", "Local persistence" y "AOP" del README, src/main/backend.ts, src/main/games.ts, src/main/save-progress.ts, src/main/aspects.ts, los casos de uso login, register, sync-progress y save-progress, src/application/aspects, los puertos auth-gateway, auth-errors y auth-session, y las pantallas home-screen y levels-screen con sus rutas en src/app (para seguir cómo una ruta le pasa los casos de uso a su pantalla).
+>
+> Objetivo: entrar, registrarse y tener el progreso de los cuatro juegos sincronizado con la API (§10 de docs/SPEC.md: registro y login con JWT, sincronización de progreso por gameId).
+>
+> Planea:
+> 1. AccountScreen en src/presentation/screens y su ruta en src/app: modo "entrar" (email y contraseña) y modo "registrarse" (usuario, email y contraseña). Recibe sus casos de uso como puertos desde la ruta, como LevelsScreen; ninguna pantalla importa de src/main. Un mensaje distinto para InvalidCredentialsError, AccountAlreadyExistsError, InvalidAccountDataError, sin conexión y API no configurada: backend() lanza cuando falta EXPO_PUBLIC_API_URL, y la pantalla no se puede romper por eso. Textos en es y en.
+> 2. En el inicio: botón "Iniciar sesión" si no hay sesión; si la hay, el nombre de usuario y "Cerrar sesión" (IAuthSession.clear()). Se vuelve a leer la sesión al volver a la pantalla.
+> 3. Al entrar o registrarse: SyncProgress para cada juego de GAMES (un recorrido, sin if por variante); después vuelve al inicio. Si una sincronización falla, la sesión queda igual y se avisa sin bloquear.
+> 4. Después de guardar una partida: un decorador sobre el SaveProgress de cada juego, en la línea de LoggingDecorator y AuthorizationDecorator. Primero guarda en el dispositivo como hoy; si hay sesión, sincroniza ese juego en segundo plano, sin hacer esperar al jugador, y un error de red nunca llega a la partida (funciona offline). Se arma en src/main/save-progress.ts. GameViewModel no cambia.
+> 5. Sin pantalla de ranking en este PR.
+>
+> Reglas: no toques src/domain ni src/infrastructure; nada de if o switch por variante; ningún commit con tests en rojo ni commits solo de tipos. Tests solo los esenciales, 4 como máximo, should_..._when_... y AAA: el mensaje de credenciales inválidas cuando login rechaza con InvalidCredentialsError; entrar bien sincroniza todos los juegos y vuelve al inicio; el inicio muestra el usuario y "Cerrar sesión" cuando hay sesión; el decorador sincroniza después de guardar cuando hay sesión y no lanza cuando la sincronización falla. Actualiza el README y AI_USAGE.md como en los PR anteriores.
+>
+> Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="67b9">
+
+## 2026-12-08 23:03:28 UTC-04:00 · `feature/login-and-progress-sync` · session `cf613d1d`
+
+> <pasted_content id="67b9">
+> Lo probé en el navegador con la API corriendo en local:
+> - Sin EXPO_PUBLIC_API_URL (antes de crear el .env), la pantalla de cuenta mostró el mensaje de cuentas no disponibles, sin romperse.
+> - Me registré y el inicio mostró "Logged in as" con mi usuario.
+> - Al ganar un nivel de Hexa Fit, en la pestaña Network se vio el PUT a /games/{gameId}/progress con 200, después de su preflight de CORS con 204.
+> - Con la API apagada gané otro nivel: se guardó y ofreció el siguiente nivel; el PUT falló en Network y el aspecto de logging lo registró (en desarrollo Expo lo muestra como un aviso rojo), sin afectar la partida.
+> - Al cerrar sesión y entrar con una contraseña mala salió el mensaje de credenciales incorrectas, y después entré bien.
+>
+> Para "Team modifications" de la entrada nueva de AI_USAGE.md:
+> - The team tried the result by hand in the browser with the API running locally: the not-configured message without EXPO_PUBLIC_API_URL, registering and seeing the user on the home screen, a finished match reaching PUT /games/{gameId}/progress with 200 after its CORS preflight, a match saved without errors with the API stopped (the failed sync is only logged), and the invalid credentials message.
+> - The team asked for syncing after each save to be a decorator over the generic SaveProgress use case, like the existing logging and authorization aspects, so that neither SaveProgressUseCase nor GameViewModel changed, and for the screens to receive their use cases from the route without importing src/main.
+> - The team decided not to add a per-game queue for the race between a sync in flight and a new save: the new save triggers its own sync, the API keeps the best result when merging, and a queue would make the player wait when saving. It asked for this to be documented as a known limitation.
+> - Reviewing the plan, the team replaced npm run format with npm run format:check, so that no formatting changes reach files this branch did not touch.
+> - The rest of the plan (BackendNotConfiguredError, the account screen, the session on the home screen, the four tests) was accepted after review.
+>
+> Sí, ejecuta /open-pr.
+> </pasted_content id="67b9">
 ## 2026-12-08 21:43:26 UTC-04:00 · `develop` · session `a49a77ee`
 
 > /start-task feature hexa sort 3d stacks and goal progress

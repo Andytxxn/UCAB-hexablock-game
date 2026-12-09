@@ -112,8 +112,15 @@ game works without network. `SyncProgressUseCase` sends that progress to the bac
 `PUT /games/{gameId}/progress`); the backend merges it with what it has, with the conflict rule it alone
 owns (every field takes the maximum, so progress never goes back), and returns the result, which replaces
 the local progress. The rule is written once, in the backend, so the two sides cannot drift apart; a failed
-request leaves the local progress untouched. Sync runs when no match is being saved (when the app starts,
-after a finished match is stored), because the answer replaces the local progress.
+request leaves the local progress untouched. Sync runs at two moments: right after signing in or registering,
+for every game in `GAMES` (the account screen), and in the background after each finished match is stored on
+the device, for that game only (`SyncAfterSaveDecorator`, see "AOP"). Without a session or a network, nothing
+is sent and the match is saved as before.
+
+**Known limitation** (accepted by the team, 2026-12-08): a background sync still in flight can overwrite on
+the device the record of a match saved meanwhile, because its answer replaces the local progress. Saving that
+match starts its own sync, which uploads the record; the backend keeps the best when it merges, and the next
+sync brings it back to the device. A queue would avoid it, but would make the player wait on every save.
 
 The unlock rule is a Strategy in the domain, `ILevelUnlockPolicy.stateOf(progress, level)`
 (`src/domain/progress/level-unlock-policy.ts`), not a use case. It only takes a `LevelProgress`, so it cannot be
@@ -633,12 +640,16 @@ encrypted** and any script on the page can read it; Android and iOS keep the enc
 **Composition root.** The screens call, with no type parameters:
 
 - `backend()` (`main/backend.ts`): `login`, `register`, `getLeaderboard` and `syncProgress`, built on first use
-  so a missing `EXPO_PUBLIC_API_URL` does not stop the games from opening. One `HttpClient` with `SESSION`,
+  so a missing `EXPO_PUBLIC_API_URL` does not stop the games from opening; it then throws
+  `BackendNotConfiguredError` (`application/ports/out`), which the account screen shows as its own message.
+  `BACKEND` holds the same use cases, each calling `backend()` only when it runs, so the routes and the save
+  aspect can take them without ever throwing. One `HttpClient` with `SESSION`,
   the gateways, and one `SyncProgressUseCase` per game joined by `UseCaseByGame`, a registry lookup by
   `gameId` (not a branch on the variant), wrapped once by the aspects.
 - `SAVE_LINES_PROGRESS`, `SAVE_MERGE_PROGRESS`, `SAVE_FIT_PROGRESS`, `SAVE_SORT_PROGRESS`
-  (`main/save-progress.ts`): the generic `SaveProgressUseCase` of each game, typed by its variant.
-- `SESSION`: the device's session, to know whether someone is signed in.
+  (`main/save-progress.ts`): the generic `SaveProgressUseCase` of each game, typed by its variant, wrapped by
+  logging and then by the sync aspect.
+- `SESSION`: the device's session, to know whether someone is signed in (the home screen reads and clears it).
 
 ## Sound and settings
 
@@ -708,15 +719,17 @@ implements `IUseCase` and holds the `inner` use case it wraps. Each aspect exten
 |---|---|---|
 | Logging and traceability | `src/application/aspects/logging-decorator.ts` | Logs the use case name, the duration (measured with `IClock`) and whether it succeeded or failed through `ILogger`, then rethrows the error. It never logs input, output or error messages, only the error's class name, so passwords and tokens cannot reach the log. |
 | Security and authorisation | `src/application/aspects/authorization-decorator.ts` | Throws `NotAuthenticatedError` and does not run the wrapped use case when `IAuthSession.current()` returns no session. |
+| Sync after save (fallback when offline) | `src/application/aspects/sync-after-save-decorator.ts` | After the wrapped save resolves, and only with a session, starts that game's `SyncProgress` without waiting for it. Its errors never reach the match: the progress is already on the device and the next save syncs again. It does not log; the sync it gets is already wrapped by logging. |
 
 Aspects are applied where the dependencies are wired (`main/aspects.ts`, used by `main/backend.ts` and
-`main/save-progress.ts`), with logging outermost so denied calls are logged too:
+`main/save-progress.ts`), with logging outermost so denied calls are logged too. The sync aspect is the
+exception: it goes outside logging, so the logged duration of a save is the save alone:
 
 | Use case | Aspects | Why |
 |---|---|---|
 | `Login`, `Register` | logging | they create the session |
 | `SyncProgress`, `GetLeaderboard` | logging → authorization | they need a signed-in user |
-| `SaveProgress` | logging | it must work offline and without an account |
+| `SaveProgress` | logging → sync after save | it must work offline and without an account; a signed-in player's progress reaches the backend without waiting |
 | `GetPreferences`, `SavePreferences` | logging | the settings screen and the start of the app (`main/preferences.ts`) |
 
 ```ts
@@ -837,6 +850,15 @@ dependencies point inward (app → main → presentation) and `presentation/` ne
 Tapping a game opens `/games/[gameId]/levels` when `hasLevels` is true and `/games/[gameId]/play`
 otherwise: the route comes from the data, never from the id, so the screen has no conditional on the variant.
 Every visible text comes from `t()`, the game names included (`games.<gameId>` in each locale).
+
+**Account.** Below the games, home shows "Sign in" with no session, or the username and "Sign out"
+(`IAuthSession.clear()`) with one; it reads the session again every time it comes back into focus. "Sign in"
+opens `/account` (`presentation/screens/account-screen.tsx`): sign in with email and password, or register
+with username, email and password. The route `app/account.tsx` passes `BACKEND.login`, `register`,
+`syncProgress` and `GAMES` as ports, so the screen imports nothing from `main/`. Each port error has its
+own message (wrong credentials, account taken, invalid data, no connection, backend not configured). Once
+signed in, it syncs every game in one pass over `games` and goes back home; if any sync fails, the session
+stays and home shows a notice (`?sync=failed`).
 
 **Adding a game to the selector:** one entry in `GAMES` (`src/main/games.ts`) and its name under `games` in
 `src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`

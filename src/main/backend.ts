@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { AuthSession, LoginInput, RegisterInput } from '@/application/ports/out/auth-gateway';
+import { BackendNotConfiguredError } from '@/application/ports/out/backend-not-configured-error';
 import { IAuthSession } from '@/application/ports/out/auth-session';
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
 import {
@@ -64,16 +65,36 @@ export interface Backend {
 let instance: Backend | undefined;
 
 /**
- * The backend's use cases, built on first use: `apiBaseUrl()` throws when `EXPO_PUBLIC_API_URL` is not set, and
- * the games must still open and save offline without it.
+ * The backend's use cases, built on first use: it throws `BackendNotConfiguredError` when `EXPO_PUBLIC_API_URL` is
+ * not set, and the games must still open and save offline without it.
  */
 export function backend(): Backend {
   instance ??= buildBackend();
   return instance;
 }
 
+/**
+ * The same use cases, each building the backend only when it runs. Importing it, or passing it to a screen or an
+ * aspect, never throws; without `EXPO_PUBLIC_API_URL` each call rejects instead.
+ */
+export const BACKEND: Backend = {
+  login: { execute: async (input) => backend().login.execute(input) },
+  register: { execute: async (input) => backend().register.execute(input) },
+  getLeaderboard: { execute: async (input) => backend().getLeaderboard.execute(input) },
+  syncProgress: { execute: async (input) => backend().syncProgress.execute(input) },
+};
+
+/** `apiBaseUrl()` throws when `EXPO_PUBLIC_API_URL` is not set; the screens get it as a port error. */
+function configuredBaseUrl(): string {
+  try {
+    return apiBaseUrl();
+  } catch {
+    throw new BackendNotConfiguredError();
+  }
+}
+
 function buildBackend(): Backend {
-  const http = new HttpClient(apiBaseUrl(), SESSION);
+  const http = new HttpClient(configuredBaseUrl(), SESSION);
   const auth = new HttpAuthGateway(http);
   const sync = new UseCaseByGame<SyncProgressInput, void>(
     new Map<GameId, IUseCase<SyncProgressInput, void>>([

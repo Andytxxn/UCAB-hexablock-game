@@ -2,7 +2,11 @@
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Ajustes",
-    "chooseGame": "Elige un juego"
+    "chooseGame": "Elige un juego",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "signedInAs": "Sesión iniciada como {{username}}",
+    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida."
   },
   "settings": {
     "title": "Ajustes",
@@ -11,6 +15,25 @@
     "languages": {
       "es": "Español",
       "en": "English"
+    }
+  },
+  "account": {
+    "signInTitle": "Iniciar sesión",
+    "registerTitle": "Crear una cuenta",
+    "username": "Usuario",
+    "email": "Correo",
+    "password": "Contraseña",
+    "signIn": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "toRegister": "No tengo cuenta",
+    "toSignIn": "Ya tengo una cuenta",
+    "errors": {
+      "invalidCredentials": "Correo o contraseña incorrectos",
+      "accountExists": "Ese correo o usuario ya está en uso",
+      "invalidData": "Revisa el usuario, el correo y la contraseña",
+      "offline": "Sin conexión. Inténtalo más tarde",
+      "notConfigured": "Las cuentas no están disponibles en esta versión",
+      "unexpected": "Algo salió mal. Inténtalo de nuevo"
     }
   },
   "levels": {

@@ -2,7 +2,11 @@
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Settings",
-    "chooseGame": "Choose a game"
+    "chooseGame": "Choose a game",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{username}}",
+    "syncFailed": "Your progress could not be synced. It will sync after your next match."
   },
   "settings": {
     "title": "Settings",
@@ -11,6 +15,25 @@
     "languages": {
       "es": "Español",
       "en": "English"
+    }
+  },
+  "account": {
+    "signInTitle": "Sign in",
+    "registerTitle": "Create an account",
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "toRegister": "I don't have an account",
+    "toSignIn": "I already have an account",
+    "errors": {
+      "invalidCredentials": "Wrong email or password",
+      "accountExists": "That email or username is already taken",
+      "invalidData": "Check the username, email and password",
+      "offline": "No connection. Try again later",
+      "notConfigured": "Accounts are not available in this build",
+      "unexpected": "Something went wrong. Try again"
     }
   },
   "levels": {
