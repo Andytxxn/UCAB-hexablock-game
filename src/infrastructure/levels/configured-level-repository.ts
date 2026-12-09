@@ -22,8 +22,7 @@ export class ConfiguredLevelRepository<
 
   async findAll(gameId: GameId): Promise<readonly TLevel[]> {
     if (gameId !== this.gameId) return [];
-    const levels = this.source
-      .documents(gameId)
+    const levels = (await this.source.documents(gameId))
       .map((document) => this.decoder.decode(document))
       .sort((a, b) => a.number - b.number);
     levels.forEach((level, i) => {

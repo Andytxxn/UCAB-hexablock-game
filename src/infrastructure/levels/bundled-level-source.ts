@@ -6,7 +6,7 @@ import { ILevelSource } from './level-source';
 export class BundledLevelSource implements ILevelSource {
   constructor(private readonly byGame: ReadonlyMap<GameId, readonly unknown[]>) {}
 
-  documents(gameId: GameId): readonly unknown[] {
+  async documents(gameId: GameId): Promise<readonly unknown[]> {
     return this.byGame.get(gameId) ?? [];
   }
 }

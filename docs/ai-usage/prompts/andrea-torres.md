@@ -156,3 +156,37 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > <status>completed</status>
 > <summary>Background command "Wait until the API and web servers answer" completed (exit code 0)</summary>
 > </task-notification>
+
+## 2026-12-08 21:01:24 UTC-04:00 · `develop` · session `5fe56e9e`
+
+> /start-task feature levels from api
+
+## 2026-12-08 21:03:16 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
+
+> <pasted_content id="539d">
+> Haz que el juego lea los niveles de Hexa Fit y Hexa Sort desde la API (GET /games/{gameId}/levels, ver UCAB-hexablock-api origin/develop), como pide el SPEC (API-04/05: añadir niveles sin actualizar la app). Antes de escribir código, muéstrame un plan y espera mi aprobación.
+> - ILevelSource.documents() pasa a ser asíncrono; ajusta ConfiguredLevelRepository y BundledLevelSource (código de Matias: cambia lo mínimo y sin cambiar comportamiento).
+> - Un HttpLevelSource sobre el HttpClient existente: traduce cada nivel de la API ({ id, gameId, number, difficulty, data }) al documento que ya esperan los decoders ({ id, number, difficulty, ...data }), sin tocar los decoders.
+> - Si no hay red o la API falla, usa los niveles empaquetados en assets (propón el patrón: decorator, composite o similar) para que el juego siga funcionando sin conexión.
+> - Conéctalo en src/main (level-catalog).
+> - TDD con el fetch falso, commits pequeños.
+> </pasted_content id="539d">
+
+## 2026-12-08 21:08:39 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
+
+> <pasted_content id="539d">
+> Apruebo el plan con tus recomendaciones:
+> A. Decorator (FallbackLevelSource).
+> B. Errores de red, 5xx, cuerpo inválido y lista vacía usan el fallback. Un nivel que el decoder rechaza no pasa por el fallback: déjalo sobre ILevelSource y documéntalo.
+> C. Sí: CachedLevelSource en memoria durante la sesión y timeout de 4 s solo para los niveles.
+> D. Pact fuera de esta tarea.
+> Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
+> </pasted_content id="539d">
+
+## 2026-12-08 21:16:39 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
+
+> Antes del PR, pruébalo contra la API real en local: levanta UCAB-hexablock-api (npm run build, npm run db:levels y npm run start:dev, con CORS_ORIGINS=http://localhost:8081), crea un usuario admin con npm run user:set-role, y agrega con PUT un nivel 11 de hexa-sort que no existe en assets. Luego corre el juego en web con EXPO_PUBLIC_API_URL=http://localhost:3000 y comprueba que la pantalla de niveles de Hexa Sort muestra 11 niveles. Después apaga la API y comprueba que vuelven a salir los 10 de assets. Cuéntame el resultado, borra el nivel 11 de prueba y apaga todo al terminar.
+
+## 2026-12-08 21:21:10 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
+
+> /open-pr

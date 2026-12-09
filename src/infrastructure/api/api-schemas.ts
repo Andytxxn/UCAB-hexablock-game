@@ -29,3 +29,16 @@ export const progressSchema = z.object({
     }),
   ),
 });
+
+/**
+ * `LevelDto[]`: the body of GET /games/{gameId}/levels. `data` is the section of the gameId, checked by the
+ * game's level decoder, not here. `gameId` is not read.
+ */
+export const levelsSchema = z.array(
+  z.object({
+    id: z.string(),
+    number: z.number(),
+    difficulty: z.string(),
+    data: z.record(z.string(), z.unknown()),
+  }),
+);

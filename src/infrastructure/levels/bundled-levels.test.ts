@@ -6,15 +6,15 @@ import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
 import { SortLevel } from '@/domain/variants/hexa-sort/sort-level';
 
 import { FitSolver } from '../../../tests/support/fit-solver';
-import { BUNDLED_LEVELS } from './bundled-levels';
+import { BUNDLED_LEVEL_FILES } from './bundled-levels';
 import { FitLevelDecoder } from './fit-level-decoder';
 import { SortLevelDecoder } from './sort-level-decoder';
 
 // Every bundled file goes through the same decoders the app uses, so a broken file fails here.
-const fitLevels: FitLevel[] = BUNDLED_LEVELS.documents(HEXA_FIT)
+const fitLevels: FitLevel[] = (BUNDLED_LEVEL_FILES.get(HEXA_FIT) ?? [])
   .map((d) => new FitLevelDecoder().decode(d))
   .sort((a, b) => a.number - b.number);
-const sortLevels: SortLevel[] = BUNDLED_LEVELS.documents(HEXA_SORT)
+const sortLevels: SortLevel[] = (BUNDLED_LEVEL_FILES.get(HEXA_SORT) ?? [])
   .map((d) => new SortLevelDecoder().decode(d))
   .sort((a, b) => a.number - b.number);
 
