@@ -523,3 +523,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
 > </pasted_content id="67b9">
+
+## 2026-12-08 23:03:28 UTC-04:00 · `feature/login-and-progress-sync` · session `cf613d1d`
+
+> <pasted_content id="67b9">
+> Lo probé en el navegador con la API corriendo en local:
+> - Sin EXPO_PUBLIC_API_URL (antes de crear el .env), la pantalla de cuenta mostró el mensaje de cuentas no disponibles, sin romperse.
+> - Me registré y el inicio mostró "Logged in as" con mi usuario.
+> - Al ganar un nivel de Hexa Fit, en la pestaña Network se vio el PUT a /games/{gameId}/progress con 200, después de su preflight de CORS con 204.
+> - Con la API apagada gané otro nivel: se guardó y ofreció el siguiente nivel; el PUT falló en Network y el aspecto de logging lo registró (en desarrollo Expo lo muestra como un aviso rojo), sin afectar la partida.
+> - Al cerrar sesión y entrar con una contraseña mala salió el mensaje de credenciales incorrectas, y después entré bien.
+>
+> Para "Team modifications" de la entrada nueva de AI_USAGE.md:
+> - The team tried the result by hand in the browser with the API running locally: the not-configured message without EXPO_PUBLIC_API_URL, registering and seeing the user on the home screen, a finished match reaching PUT /games/{gameId}/progress with 200 after its CORS preflight, a match saved without errors with the API stopped (the failed sync is only logged), and the invalid credentials message.
+> - The team asked for syncing after each save to be a decorator over the generic SaveProgress use case, like the existing logging and authorization aspects, so that neither SaveProgressUseCase nor GameViewModel changed, and for the screens to receive their use cases from the route without importing src/main.
+> - The team decided not to add a per-game queue for the race between a sync in flight and a new save: the new save triggers its own sync, the API keeps the best result when merging, and a queue would make the player wait when saving. It asked for this to be documented as a known limitation.
+> - Reviewing the plan, the team replaced npm run format with npm run format:check, so that no formatting changes reach files this branch did not touch.
+> - The rest of the plan (BackendNotConfiguredError, the account screen, the session on the home screen, the four tests) was accepted after review.
+>
+> Sí, ejecuta /open-pr.
+> </pasted_content id="67b9">
