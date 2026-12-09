@@ -33,28 +33,32 @@ import { BundledLevelSource } from './bundled-level-source';
  * a new level is its JSON file in assets/levels/<game>/ plus one line here. Reading another format would be
  * another ILevelSource, not a change to this list's users.
  */
-export const BUNDLED_LEVELS = new BundledLevelSource(
-  new Map<string, readonly unknown[]>([
+export const BUNDLED_LEVEL_FILES: ReadonlyMap<string, readonly unknown[]> = new Map<
+  string,
+  readonly unknown[]
+>([
+  [
+    HEXA_FIT,
     [
-      HEXA_FIT,
-      [
-        fit01,
-        fit02,
-        fit03,
-        fit04,
-        fit05,
-        fit06,
-        fit07,
-        fit08,
-        fit09,
-        fit10,
-        fit11,
-        fit12,
-        fit13,
-        fit14,
-        fit15,
-      ],
+      fit01,
+      fit02,
+      fit03,
+      fit04,
+      fit05,
+      fit06,
+      fit07,
+      fit08,
+      fit09,
+      fit10,
+      fit11,
+      fit12,
+      fit13,
+      fit14,
+      fit15,
     ],
-    [HEXA_SORT, [sort01, sort02, sort03, sort04, sort05, sort06, sort07, sort08, sort09, sort10]],
-  ]),
-);
+  ],
+  [HEXA_SORT, [sort01, sort02, sort03, sort04, sort05, sort06, sort07, sort08, sort09, sort10]],
+]);
+
+/** The bundled files as a level source: what the app reads when the API cannot give the levels. */
+export const BUNDLED_LEVELS = new BundledLevelSource(BUNDLED_LEVEL_FILES);
