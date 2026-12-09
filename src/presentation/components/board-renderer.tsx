@@ -11,7 +11,7 @@ import type { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
 
 import { HexCell } from './hex-cell';
-import { HexLayout, Point } from './hex-layout';
+import { boardBounds, HexLayout, Point } from './hex-layout';
 
 type Props = {
   view: GameView;
@@ -35,7 +35,11 @@ const TEXT_COLOR = '#3A332B';
  */
 export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props) {
   const layout = new HexLayout(cellSize);
-  const { width, height, origin } = layout.bounds(view.cells.map((cell) => cell.coord));
+  const { width, height, origin } = boardBounds(layout, view);
+  // Back to front (top of the screen first), so a tall stack never covers the cell in front of it.
+  const cells = [...view.cells].sort(
+    (a, b) => layout.toPixel(a.coord).y - layout.toPixel(b.coord).y,
+  );
 
   // gesture-handler 3 (hook API). JS callbacks, not worklets: the view model lives on the JS thread.
   const pan = usePanGesture({
@@ -57,9 +61,11 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
     <GestureDetector gesture={gesture} touchAction="none" userSelect="none">
       <View accessibilityLabel="board">
         <Svg width={width} height={height}>
-          {view.cells.map((cell) => {
+          {cells.map((cell) => {
             const pixel = layout.toPixel(cell.coord);
             const center = { x: pixel.x + origin.x, y: pixel.y + origin.y };
+            // The label goes on the top face: the cell itself when it is no stack.
+            const top = layout.stack(center, cell.layers?.length || 1).at(-1) ?? center;
             return (
               <G key={cell.coord.key}>
                 <HexCell
@@ -72,8 +78,8 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
                 />
                 {cell.label !== '' && (
                   <SvgText
-                    x={center.x}
-                    y={center.y}
+                    x={top.x}
+                    y={top.y}
                     fill={TEXT_COLOR}
                     fontSize={cellSize * 0.5}
                     fontWeight="bold"

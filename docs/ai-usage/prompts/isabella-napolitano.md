@@ -500,3 +500,39 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 15:50:05 UTC-04:00 · `feature/settings-and-sound` · session `149eac8e`
 
 > /open-pr
+
+## 2026-12-08 21:43:26 UTC-04:00 · `develop` · session `a49a77ee`
+
+> /start-task feature hexa sort 3d stacks and goal progress
+
+## 2026-12-08 21:44:02 UTC-04:00 · `feature/hexa-sort-3d-stacks-and-goal-progress` · session `a49a77ee`
+
+> <pasted_content id="4672">
+> Lee CLAUDE.md, la sección "Board rendering and the match screen" del README y estos archivos: src/presentation/components/hex-cell.tsx, hex-layout.ts, board-renderer.tsx, piece-tray.tsx, piece-drag.ts, play-area.tsx, src/presentation/viewmodel/game-view.ts, game-view-model.ts, state-presenter.ts, src/presentation/screens/match-screen.tsx, src/presentation/variants/hexa-sort/sort-presenter.ts, src/application/use-cases/start-game.ts, src/domain/variants/hexa-sort/sort-level.ts y src/main/variant-registry.ts.
+>
+> Objetivo: que en Hexa Sort se entienda el juego viendo las pilas en 3D, y mostrar una barra de progreso de los objetivos del nivel (SRT-04, SRT-05). Es solo un efecto visual: el tablero, las posiciones de las celdas y el cálculo de toques y de dónde cae una pieza (fromPixel, PieceDrag) no cambian, y Lines, Merge y Fit se tienen que ver exactamente igual que hoy.
+>
+> A) Pilas en 3D (genérico, guiado por el campo `layers` que ya existe):
+> 1. En HexCell, una celda con `layers` se dibuja como una pila de fichas: cada ficha es un hexágono desplazado hacia arriba un grosor fijo (proporcional a layout.size) respecto de la anterior, con una franja lateral más oscura que le da volumen. La ficha de abajo queda exactamente en la posición de la celda. Las celdas sin `layers` se dibujan igual que hoy.
+> 2. La geometría (dónde va cada ficha y dónde queda la cara de arriba) va en HexLayout como funciones puras, igual que `bands`. Si `bands` deja de usarse, bórrala.
+> 3. BoardRenderer dibuja las celdas de atrás hacia adelante (por su y en pantalla) para que una pila alta no tape a la de adelante. El margen extra arriba, para que no se corte la fila superior, se agrega solo cuando hay celdas con `layers`.
+> 4. La etiqueta se dibuja sobre la cara de arriba de la pila. SortPresenter pone como etiqueta el número de fichas de la racha de arriba (ColorStack.topRun).
+> 5. Lo mismo se ve en la bandeja y en la pila arrastrada, porque comparten HexCell.
+>
+> B) Barra de objetivos (genérica). SortState no tiene el total de objetivos; está en el nivel (SortLevel.goals), y no se toca src/domain:
+> 1. IStatePresenter recibe también el nivel de la partida, tipado con un parámetro TLevel extends LevelDefinition (por defecto LevelDefinition), igual que StartGameUseCase y la fábrica. GameViewModel guarda el nivel que recibe en start() y se lo pasa al presenter en view(). Sin casts nuevos: el tipo SortLevel se cierra en variant-registry.ts, donde ya se cierran los demás tipos de Sort. Los otros presenters no cambian su comportamiento.
+> 2. Campo opcional `progress?: { label: string; current: number; target: number }` en GameView (label es una clave i18n). MatchScreen dibuja una barra con "current/target" solo cuando viene.
+> 3. SortPresenter llena progress con state.goalsMet y level.goals, y quita la línea "match.goals" del puntaje para no repetirla. Traducciones en es y en.
+>
+> Reglas: no toques src/domain, src/application ni src/infrastructure; nada de if o switch por variante; IVariantModule no cambia. Ningún commit con tests en rojo ni commits solo de tipos. Tests solo los esenciales, 3 como máximo, con nombres should_..._when_... y AAA: la geometría de una pila de n fichas (la de abajo en la posición de la celda, la de arriba subida n grosores); SortPresenter devuelve la racha de arriba como etiqueta y el progreso con goalsMet y los goals del nivel; MatchScreen muestra la barra con "3/5" cuando hay progress y no la muestra cuando no hay. Actualiza la sección del README y AI_USAGE.md como en los PR anteriores.
+>
+> Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="4672">
+
+## 2026-12-08 22:04:32 UTC-04:00 · `feature/hexa-sort-3d-stacks-and-goal-progress` · session `a49a77ee`
+
+> Lo probé en el navegador: en Sort el tablero y la bandeja no se mueven al poner pilas, cada pila cae en la casilla de su base, la fila de arriba no se corta, el número de la racha se ve sobre la pila y la barra sube al eliminar una pila. Lines, Fit y Merge se ven y se juegan igual que antes. Agrégalo a la entrada 010 de AI_USAGE.md, y anota también que aceptamos que el número de la racha no se vea en la bandeja ni en la pila arrastrada porque PieceView no tiene etiqueta y no quisimos cambiar lo compartido antes del congelamiento. Haz el commit.
+
+## 2026-12-08 22:05:00 UTC-04:00 · `feature/hexa-sort-3d-stacks-and-goal-progress` · session `a49a77ee`
+
+> /open-pr

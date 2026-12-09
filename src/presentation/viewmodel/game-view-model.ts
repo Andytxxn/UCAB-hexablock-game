@@ -20,7 +20,7 @@ import { IVariantModule } from './variant-module';
 
 /**
  * The match screen's view model, written once for every variant. It holds the match StartGameUseCase
- * returns and plays it through the generic use cases. The variant's presenter and gesture mapper are its
+ * returns, and the level it started on, and plays it through the generic use cases. The variant's presenter and gesture mapper are its
  * only variant-specific parts, and its type parameters stay inside: outside it is an IVariantModule.
  *
  * It learns the match is over from the GameWon or GameLost of the played turn, never by asking the variant,
@@ -28,13 +28,19 @@ import { IVariantModule } from './variant-module';
  * fails (no storage, e.g. SQLite on web) still ends the match, only with no summary: the logging aspect around
  * the save records the error. The use cases come in through their port, so an aspect (logging) can wrap them.
  */
-export class GameViewModel<TMove extends IMove, TState, TStats> implements IVariantModule {
+export class GameViewModel<
+  TMove extends IMove,
+  TState,
+  TStats,
+  TLevel extends LevelDefinition = LevelDefinition,
+> implements IVariantModule {
   private match?: IMatch<TMove, TState, TStats>;
+  private level?: TLevel;
   private currentOutcome = MatchOutcome.Playing;
   private finalStats?: TStats;
 
   constructor(
-    private readonly startGame: IUseCase<StartGameInput, IMatch<TMove, TState, TStats>>,
+    private readonly startGame: IUseCase<StartGameInput<TLevel>, IMatch<TMove, TState, TStats>>,
     private readonly applyMove: IUseCase<
       ApplyMoveInput<TMove, TState, TStats>,
       Turn<TState> | undefined
@@ -42,12 +48,17 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
     private readonly undoMove: IUseCase<UndoMoveInput, void>,
     private readonly redoMove: IUseCase<RedoMoveInput, void>,
     private readonly saveProgress: IUseCase<SaveProgressInput<TMove, TState, TStats>, TStats>,
-    private readonly presenter: IStatePresenter<TState, TStats>,
+    private readonly presenter: IStatePresenter<TState, TStats, TLevel>,
     private readonly mapper: IGestureMapper<TMove, TState>,
   ) {}
 
-  async start(level?: LevelDefinition): Promise<void> {
+  /**
+   * Typed with the variant's level: IVariantModule's `start(level?: LevelDefinition)` accepts it as a method
+   * (parameter bivariance), and the registry closes TLevel with the variant's own level type.
+   */
+  async start(level?: TLevel): Promise<void> {
     this.match = await this.startGame.execute({ level });
+    this.level = level;
     this.currentOutcome = MatchOutcome.Playing;
     this.finalStats = undefined;
   }
@@ -79,7 +90,7 @@ export class GameViewModel<TMove extends IMove, TState, TStats> implements IVari
   }
 
   view(): GameView | undefined {
-    return this.match && this.presenter.present(this.match.state, this.match.stats);
+    return this.match && this.presenter.present(this.match.state, this.match.stats, this.level);
   }
 
   outcome(): MatchOutcome {

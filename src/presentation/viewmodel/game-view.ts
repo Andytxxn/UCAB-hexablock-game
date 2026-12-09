@@ -8,7 +8,7 @@ export interface CellView {
   readonly color: string;
   /**
    * Colours from the bottom of the cell to its top, for a cell that holds several things (a stack of tokens):
-   * drawn as horizontal bands, one per entry, instead of `color`. Absent for a cell of one colour.
+   * drawn as a stack of tokens, one per entry, instead of `color`. Absent for a cell of one colour.
    */
   readonly layers?: readonly string[];
 }
@@ -20,13 +20,23 @@ export interface ScoreLine {
 }
 
 /**
+ * How far the player is towards the level's target, as the match screen's bar shows it: an i18n key and two
+ * counts, the bar reading `current/target`.
+ */
+export interface ProgressView {
+  readonly label: string;
+  readonly current: number;
+  readonly target: number;
+}
+
+/**
  * A piece on offer, as the tray draws it: its cells relative to its anchor, which is (0, 0), and its fill
  * colour. A game where pieces turn shows the way each one faces now.
  */
 export interface PieceView {
   readonly cells: readonly HexCoord[];
   readonly color: string;
-  /** As in CellView: every cell of the piece drawn as these bands, bottom to top, instead of `color`. */
+  /** As in CellView: every cell of the piece drawn as a stack of these tokens, bottom to top, instead of `color`. */
   readonly layers?: readonly string[];
 }
 
@@ -43,4 +53,6 @@ export interface GameView {
    * Empty for a game without pieces.
    */
   readonly pieces: readonly (PieceView | undefined)[];
+  /** A bar towards the level's target; absent in a game or match that has none. */
+  readonly progress?: ProgressView;
 }
