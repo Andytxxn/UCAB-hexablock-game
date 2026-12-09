@@ -149,8 +149,9 @@ its builder validates the level file.
   (401 `INVALID_CREDENTIALS`). The rest stay in the adapter: `ApiError` (any other `{ error: { code, message } }`)
   and `UnexpectedResponseError` (a body that is not JSON or breaks the contract).
 - `HttpAuthGateway` (`IAuthGateway`), `HttpLeaderboardGateway` (`ILeaderboardGateway`,
-  `GET /games/{gameId}/leaderboard?level=&limit=`) and `HttpProgressGateway<TProgress>` (`IProgressGateway`,
-  `PUT /games/{gameId}/progress`).
+  `GET /games/{gameId}/leaderboard?level=&limit=`), `HttpProgressGateway<TProgress>` (`IProgressGateway`,
+  `PUT /games/{gameId}/progress`) and `HttpLevelSource` (`ILevelSource`, `GET /games/{gameId}/levels`, with a
+  4-second timeout; see "Level files").
 
 **Progress mappers (Strategy).** The API keeps one progress JSON for every game:
 `{ highScore, records: [{ number, stars, bestScore, completed }] }`. `HttpProgressGateway<TProgress>` is
@@ -431,10 +432,27 @@ Team decisions (2026-12-04):
 The levels of Hexa Fit and Hexa Sort are loaded from configuration files, not written in code (FUN-05, FIT-07,
 SRT-07).
 
-> **Pending (SPEC §10, PRD-03):** the levels must come from the API (`GET /games/{gameId}/levels`, generic schema
-> with `data` per game, API-04 and API-05), so a level can be added without updating the app. Today they are
-> bundled in `assets/levels/`. The change is another `ILevelSource` over the HTTP client (made asynchronous),
-> decoders that read the API's envelope and pass `data` to the Builder, and these levels loaded into the API.
+**From the API, with the bundled files as fallback (SPEC §10; API-04 and API-05 of UCAB-hexablock-api).** The app
+reads the levels from `GET /games/{gameId}/levels`, so a level can be added without updating the app. The API
+sends one generic schema, `{ id, gameId, number, difficulty, data }`, with the section of each game in `data`.
+`HttpLevelSource` turns each level into the document a bundled file holds, `{ ...data, id, number, difficulty }`
+(the common fields win), so the same decoders read both sources. Team decisions (2026-12-08):
+
+- **Fallback (Decorator)**: `FallbackLevelSource` gives the files bundled in `assets/levels/` when the API fails
+  (no network, a 5xx, a body off the contract), does not answer within 4 seconds, or has no levels for the game.
+  Without `EXPO_PUBLIC_API_URL` the app reads only the bundled files. The games always open offline.
+- **A level the decoder rejects does not fall back**: the decorator sees documents, not levels. A downloaded
+  level that breaks a rule rejects the whole list, as a broken bundled file does, and the level screen shows its
+  error.
+- **Cache (Decorator)**: `CachedLevelSource` downloads each game's levels once per session, so the level screen
+  and the match it opens make one request. It keeps only downloads: a game opened offline tries the API again
+  next time.
+- **Timeout**: 4 seconds for the levels (`LEVELS_TIMEOUT_MS`), against 10 for the other requests, so a network
+  that does not answer delays the level screen by 4 seconds at most.
+
+The composition is `levelSource()` in `src/main/level-source.ts`:
+`FallbackLevelSource(CachedLevelSource(HttpLevelSource), BUNDLED_LEVELS)`, used by `src/main/level-catalog.ts`.
+`tests/integration/levels-from-api.test.ts` runs it with `FakeFetch` and the real decoders.
 
 Team decisions (2026-12-05):
 
@@ -451,7 +469,9 @@ Reading a file goes through three steps, each replaceable on its own:
 
 | Piece | File | Role |
 |---|---|---|
-| `ILevelSource`, `BundledLevelSource` | `infrastructure/levels/level-source.ts`, `bundled-level-source.ts`, `bundled-levels.ts` | Where the documents come from, already read from their format. `bundled-levels.ts` imports the JSON files, which Metro parses when it bundles the app; a new level is its file plus one import line. YAML or a download would be another `ILevelSource` |
+| `ILevelSource`, `BundledLevelSource` | `infrastructure/levels/level-source.ts`, `bundled-level-source.ts`, `bundled-levels.ts` | Where the documents come from, already read from their format; asynchronous, so a source may use the network. `bundled-levels.ts` imports the JSON files, which Metro parses when it bundles the app; a new bundled level is its file plus one import line. YAML would be another `ILevelSource` |
+| `HttpLevelSource` | `infrastructure/api/http-level-source.ts` | An `ILevelSource` over `HttpClient`: `GET /games/{gameId}/levels`, checked with `levelsSchema`, each level as a level file's document |
+| `FallbackLevelSource`, `CachedLevelSource` | `infrastructure/levels/fallback-level-source.ts`, `cached-level-source.ts` | **Decorator**: same interface as the source they wrap. One gives the fallback's documents when the primary fails or is empty; the other keeps each game's documents in memory for the session |
 | `ILevelDecoder`, `ZodLevelDecoder`, `FitLevelDecoder`, `SortLevelDecoder` | `level-decoder.ts`, `fit-level-decoder.ts`, `sort-level-decoder.ts` | **Template Method**: the variant's zod schema checks the document's shape where it enters, then the variant's Builder checks the level. A bad file throws `InvalidLevelError` naming the level and the rule |
 | `ConfiguredLevelRepository<TLevel>` | `configured-level-repository.ts` | Implements the `ILevelRepository<TLevel>` port for one game: decodes every document, sorts by number, and rejects the list if a file is bad or two share a number |
 | `LevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`, `InvalidLevelError` | `domain/levels/level-builder.ts`, `hexa-fit/fit-level-builder.ts`, `hexa-sort/sort-level-builder.ts`, `domain/levels/invalid-level-error.ts` | **Builder** in the domain: a level is assembled step by step and `build()` checks its invariants. Fit: the figure and each piece are one connected group of distinct cells, the piece ids are distinct, the pieces' area equals the figure's (FIT-01), and the par allows one move per piece and some time. Sort: 1 goal or more and a palette with no repeated colour |
@@ -747,8 +767,9 @@ UCAB-hexablock-game/
 │   │   │   │                   #   SecureStoreAuthSession (expo-secure-store), WebStorageStore (web),
 │   │   │   │                   #   KvPreferencesRepository (expo-sqlite/kv-store)
 │   │   │   └── variants/       #   each variant's stats schema (every field, read back into its class)
-│   │   ├── levels/             #   loads level files from assets/levels, validates them with zod, level parsers
-│   │   ├── api/                #   HttpClient for UCAB-hexablock-api, auth and leaderboard gateways,
+│   │   ├── levels/             #   level sources (bundled files, fallback and cache decorators), zod decoders,
+│   │   │                       #   ConfiguredLevelRepository
+│   │   ├── api/                #   HttpClient for UCAB-hexablock-api, auth and leaderboard gateways, HttpLevelSource,
 │   │   │   ├── progress/       #   HttpProgressGateway, progress mappers (Strategy) and codec interfaces
 │   │   │   └── variants/       #   each variant's stats codec
 │   │   ├── audio/              #   ExpoSoundPlayer (ISoundPlayer over expo-audio)
