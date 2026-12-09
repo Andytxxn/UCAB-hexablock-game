@@ -9,11 +9,14 @@ import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-c
 import { GameId } from '@/domain/shared/game-id';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
+import { apiBaseUrl } from '@/infrastructure/api/api-config';
 import { BUNDLED_LEVELS } from '@/infrastructure/levels/bundled-levels';
 import { ConfiguredLevelRepository } from '@/infrastructure/levels/configured-level-repository';
 import { FitLevelDecoder } from '@/infrastructure/levels/fit-level-decoder';
 import { SortLevelDecoder } from '@/infrastructure/levels/sort-level-decoder';
 
+import { SESSION } from './backend';
+import { LevelApi, levelSource } from './level-source';
 import { FIT_PROGRESS, SORT_PROGRESS } from './progress-repositories';
 
 /** What the level and match screens need of one level-based game, with no type parameters left. */
@@ -39,12 +42,24 @@ export class LevelCatalog {
 
 const unlock = new PreviousLevelCompletedUnlock();
 
+/** The API, when `EXPO_PUBLIC_API_URL` is set; `apiBaseUrl()` throws otherwise, and the games still need levels. */
+function configuredApi(): LevelApi | undefined {
+  try {
+    return { baseUrl: apiBaseUrl(), session: SESSION };
+  } catch {
+    return undefined;
+  }
+}
+
+/** The levels of both games: downloaded from the API, or the bundled files when it cannot give them. */
+const LEVEL_SOURCE = levelSource(BUNDLED_LEVELS, configuredApi());
+
 /**
  * Composition root of a level-based game: the list and the lookup read the same typed repository, so the level a
  * match starts on is one of this game's levels. The progress is the game's SQLite repository, shared with saving.
  */
 const buildHexaFit = (): GameLevels => {
-  const levels = new ConfiguredLevelRepository(HEXA_FIT, BUNDLED_LEVELS, new FitLevelDecoder());
+  const levels = new ConfiguredLevelRepository(HEXA_FIT, LEVEL_SOURCE, new FitLevelDecoder());
   return {
     getLevels: new GetLevelsUseCase(levels, FIT_PROGRESS, unlock),
     findLevel: (number) => levels.findByNumber(HEXA_FIT, number),
@@ -52,7 +67,7 @@ const buildHexaFit = (): GameLevels => {
 };
 
 const buildHexaSort = (): GameLevels => {
-  const levels = new ConfiguredLevelRepository(HEXA_SORT, BUNDLED_LEVELS, new SortLevelDecoder());
+  const levels = new ConfiguredLevelRepository(HEXA_SORT, LEVEL_SOURCE, new SortLevelDecoder());
   return {
     getLevels: new GetLevelsUseCase(levels, SORT_PROGRESS, unlock),
     findLevel: (number) => levels.findByNumber(HEXA_SORT, number),
