@@ -14,6 +14,32 @@ import { MatchScreen } from './match-screen';
 describe('MatchScreen', () => {
   beforeAll(() => initI18n(Language.English));
 
+  it('should_show_progress_bar_only_when_view_has_progress', async () => {
+    // Arrange
+    const progress = { label: 'match.goals', current: 3, target: 5 };
+    const withProgress = new FakeVariantModule([MatchOutcome.Playing], 0, progress);
+    const withoutProgress = new FakeVariantModule([MatchOutcome.Playing]);
+
+    // Act
+    const shown = await render(
+      <GestureHandlerRootView>
+        <MatchScreen gameId="fake-game" variant={withProgress} />
+      </GestureHandlerRootView>,
+    );
+    const barText = await screen.findByText('Goals: 3/5');
+    await shown.unmount();
+    await render(
+      <GestureHandlerRootView>
+        <MatchScreen gameId="fake-game" variant={withoutProgress} />
+      </GestureHandlerRootView>,
+    );
+    await screen.findByText('Score: 0');
+
+    // Assert
+    expect(barText).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).not.toBeOnTheScreen();
+  });
+
   it('should_start_new_match_when_new_match_is_pressed', async () => {
     // Arrange
     const variant = new FakeVariantModule([MatchOutcome.Won, MatchOutcome.Playing]);

@@ -21,7 +21,7 @@ type Props = {
 };
 
 /**
- * The match, the same screen for every game: score, board and pieces on offer, undo and redo, and the end-of-match panel.
+ * The match, the same screen for every game: score, the progress bar when the view has one, board and pieces on offer, undo and redo, and the end-of-match panel.
  * It knows no variant: it gets an IVariantModule, or none for a game that cannot be played yet.
  */
 export function MatchScreen({ gameId, variant, level, findLevel }: Props) {
@@ -68,6 +68,25 @@ function Match({ gameId, variant, level, findLevel }: Props & { variant: IVarian
           {t(line.label)}: {line.value}
         </Text>
       ))}
+      {view?.progress && (
+        <View
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: view.progress.target, now: view.progress.current }}
+          style={styles.progress}
+        >
+          <Text style={styles.progressText}>
+            {t(view.progress.label)}: {view.progress.current}/{view.progress.target}
+          </Text>
+          <View style={styles.track}>
+            <View
+              style={[
+                styles.fill,
+                { width: `${progressPercent(view.progress.current, view.progress.target)}%` },
+              ]}
+            />
+          </View>
+        </View>
+      )}
       {view && <PlayArea view={view} onGesture={(g) => void play(g)} />}
       <View style={styles.actions}>
         {canUndo && (
@@ -94,10 +113,24 @@ function Match({ gameId, variant, level, findLevel }: Props & { variant: IVarian
   );
 }
 
+/** How full the progress bar is, 0 to 100: never past full, and empty for a target of 0. */
+const progressPercent = (current: number, target: number): number =>
+  target > 0 ? Math.min(100, (current / target) * 100) : 0;
+
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   title: { fontSize: 28, fontWeight: 'bold' },
   score: { fontSize: 20, fontWeight: '600' },
+  progress: { alignSelf: 'stretch', alignItems: 'center', gap: 6 },
+  progressText: { fontSize: 16, fontWeight: '600' },
+  track: {
+    alignSelf: 'stretch',
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#E5E0D8',
+    overflow: 'hidden',
+  },
+  fill: { height: '100%', borderRadius: 5, backgroundColor: '#57AB5A' },
   actions: { flexDirection: 'row', gap: 12, minHeight: 48 },
   button: {
     paddingVertical: 12,
