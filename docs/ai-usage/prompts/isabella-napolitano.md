@@ -528,3 +528,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
 > </pasted_content id="4672">
+
+## 2026-12-08 22:04:32 UTC-04:00 · `feature/hexa-sort-3d-stacks-and-goal-progress` · session `a49a77ee`
+
+> Lo probé en el navegador: en Sort el tablero y la bandeja no se mueven al poner pilas, cada pila cae en la casilla de su base, la fila de arriba no se corta, el número de la racha se ve sobre la pila y la barra sube al eliminar una pila. Lines, Fit y Merge se ven y se juegan igual que antes. Agrégalo a la entrada 010 de AI_USAGE.md, y anota también que aceptamos que el número de la racha no se vea en la bandeja ni en la pila arrastrada porque PieceView no tiene etiqueta y no quisimos cambiar lo compartido antes del congelamiento. Haz el commit.
