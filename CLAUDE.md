@@ -61,6 +61,36 @@ The backend lives in the sibling repository `UCAB-hexablock-api`.
   cache decorator must not hit the repository twice). A refactor that keeps behaviour must not break tests.
 - **Test doubles only at the boundaries** (ports: repositories, network, clock, random generator with a fixed
   seed). Prefer hand-written fakes over mocking libraries; never mock the unit under test or value objects.
+- **Three levels** (`docs/TESTING.md`, read it before writing a test; `docs/TEST_PLAN.md` lists every suite
+  and test, tick them there):
+  - the **test** imports only its Testing API (`@tests/support/api/…`): no `expect`, no `new` of production
+    code, no fake, no `beforeEach`; one `when…`, expected values as literals, words of the game;
+  - the **Testing API** (`tests/support/api/`, one per business area) has the `given…` / `when…` / `then…`
+    methods, wires the real system once through the entry point the app uses (`createMatch`, `execute`) and
+    holds the fakes; `expect` appears only in `then…`;
+  - the **Object Mother** (`tests/support/mothers/`) returns valid domain objects in named states, built with
+    the real constructors, and is used only by Testing APIs.
+- **One suite per aggregate or use case, one file per suite**, named after the business area
+  (`hexa-lines.test.ts`), never after a class. Value objects and helpers get no suite of their own.
+- **Where tests live.** Everything about testing is under `tests/`: unit suites in
+  `tests/unit/{domain,application,presentation}/`, integration suites in `tests/integration/`, the contract
+  in `tests/contract/`, and the support code in `tests/support/{api,mothers,doubles}/`. `src/` holds no test
+  file and none may be added there: Jest looks only in `tests/`. The UI suites (`tests/ui/`, TST-10 and
+  TST-11) are not written yet.
+- **Integration suites** call the real adapters directly (they import production code and use `expect`), with
+  fakes only for what is outside the app (`FakeFetch`, SQLite in memory, in-memory stores). Names, AAA, one
+  suite per business area and literal expected values apply to them too.
+- **Contract** (`tests/contract/api.pact.test.ts`, Pact): one interaction per call the app makes, made with
+  the app's real gateway against Pact's mock. A new or changed call to the backend changes its interaction in
+  the same commit, and the regenerated `pacts/hexablock-game-hexablock-api.json` is committed with it.
+  Examples must be valid for the backend (username `[A-Za-z0-9_]`, password of 8 characters or more).
+- **`tests/architecture/test-separation.test.ts` enforces the above**: it fails on a test file under `src/`,
+  on production code that imports `tests/`, and on a unit or UI test that imports anything but its Testing
+  API or uses `expect`, `jest.fn` or `jest.mock`.
+- **Asynchronous tests** (use cases): only `when…` is awaited. `given…` records facts and `then…` reads what
+  the `when…` kept, so both stay synchronous and chainable.
+- In an `it.each` title, `$variable` is only replaced when nothing but the end of the title follows it: use
+  `%s` with a flat list, or a `name` column and the title `'$name'`.
 - Tests are deterministic and independent: no real network, no shared mutable state, no order dependence.
 - All suites run in CI on every pull request; a red suite blocks the merge.
 

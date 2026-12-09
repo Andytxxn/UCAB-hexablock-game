@@ -144,7 +144,7 @@ its builder validates the level file.
 
 - `HttpClient` (`http-client.ts`) sends and receives JSON and adds `Authorization: Bearer <token>` when
   `IAuthSession` has a session. It takes `fetch` in its constructor, so tests pass `FakeFetch`
-  (`tests/fakes/fake-fetch.ts`) and no test touches the network (TST-04). The base URL comes from
+  (`tests/support/doubles/fake-fetch.ts`) and no test touches the network (TST-04). The base URL comes from
   `EXPO_PUBLIC_API_URL` (`api-config.ts`, see `.env.example`).
 - Every response body is checked with zod against the API's DTOs (`api-schemas.ts`) before a gateway reads
   it. A request times out after 10 seconds (`AbortController`); the timeout can be set per client.
@@ -181,7 +181,9 @@ to read its stats and how to build them back. `HighScoreCodec<TStats>` has `scor
 brings back have both at 0, and since the merged progress replaces the local one, the device loses them too.
 FUN-09 asks only for completed levels, stars and scores, which survive. A new variant only adds a codec. The gateway and the mappers do not change (OCP).
 
-The contract tests (Pact, TST-12) are planned for the `test/api-contract` branch.
+The contract with the backend (Pact, TST-12) is `tests/contract/api.pact.test.ts`: one interaction per call
+the app makes, each made with the app's own gateway against Pact's mock of the backend. Running it writes
+`pacts/hexablock-game-hexablock-api.json`, the file `UCAB-hexablock-api` is to verify (see "Testing").
 
 ### Use cases
 
@@ -235,7 +237,7 @@ types and plugs in its rules, scoring and factory.
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 | `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack comes from its own source with the same interface, `RandomStackSource`. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
 | `Tray<TPiece>`, `TraySlot<TPiece>` | `tray.ts`, `tray-slot.ts` | The pieces a variant offers to choose from (Hexa Lines today). Kept in the engine, not in a variant, because it knows nothing of any variant's pieces. A used slot keeps its place, so the others do not move; `slots()` gives every slot with `isUsed`, so the screen reads the tray size from the tray, not from the config. `use(slot)` puts a piece on the board. It has no way to take a piece back: nothing needs it yet, and a variant that does (Hexa Fit) will add it where it is used, so no variant carries a method it never calls (ISP). `TPiece` is unbounded: the tray only holds pieces |
-| `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/fakes/fake-random.ts`, which returns fixed values by draw |
+| `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/support/doubles/fake-random.ts`, which returns fixed values by draw |
 
 A move returns the `Turn` it played (the new state and its events, which the screen can animate) or
 `undefined` when it was rejected, because the move is not allowed or the match is over (team decision
@@ -307,9 +309,10 @@ configured, not a feature some matches lack; the cost is two methods that always
 `snapshot()` and `restore()` are on every engine, but they work the same in all variants and only the
 decorator depends on `IRestorable`.
 
-**Testing with the engine.** `tests/fakes/fake-variant.ts` is a complete fake variant (rules, scoring,
+**Testing with the engine.** `tests/support/doubles/fake-variant.ts` is a complete fake variant (rules, scoring,
 progress model and `FakeVariantFactory`) with a one-cell board and a running total. The engine is tested
-with it, which proves it depends on no concrete variant, and the use cases can use it too.
+with it (`tests/unit/domain/engine.test.ts`, through `EngineTestAPI`), which proves it depends on no
+concrete variant, and the use cases can use it too.
 
 ### Hexagonal board
 
@@ -459,7 +462,7 @@ sends one generic schema, `{ id, gameId, number, difficulty, data }`, with the s
 
 The composition is `levelSource()` in `src/main/level-source.ts`:
 `FallbackLevelSource(CachedLevelSource(HttpLevelSource), BUNDLED_LEVELS)`, used by `src/main/level-catalog.ts`.
-`tests/integration/levels-from-api.test.ts` runs it with `FakeFetch` and the real decoders.
+`tests/integration/levels-from-the-backend.test.ts` runs it with `FakeFetch` and the real decoders.
 
 Team decisions (2026-12-05):
 
@@ -483,9 +486,10 @@ Reading a file goes through three steps, each replaceable on its own:
 | `ConfiguredLevelRepository<TLevel>` | `configured-level-repository.ts` | Implements the `ILevelRepository<TLevel>` port for one game: decodes every document, sorts by number, and rejects the list if a file is bad or two share a number |
 | `LevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`, `InvalidLevelError` | `domain/levels/level-builder.ts`, `hexa-fit/fit-level-builder.ts`, `hexa-sort/sort-level-builder.ts`, `domain/levels/invalid-level-error.ts` | **Builder** in the domain: a level is assembled step by step and `build()` checks its invariants. Fit: the figure and each piece are one connected group of distinct cells, the piece ids are distinct, the pieces' area equals the figure's (FIT-01), and the par allows one move per piece and some time. Sort: 1 goal or more and a palette with no repeated colour |
 
-`bundled-levels.test.ts` loads every bundled file through the same decoders and checks that there are at least
-15 and 10 levels, numbered from 1 without gaps, never easier as the number grows, and that every Hexa Fit level
-can be solved (`tests/support/fit-solver.ts`, an exact-cover search over every orientation of the pieces).
+`tests/integration/bundled-levels.test.ts` loads every bundled file through the level repository and the same
+decoders and checks that there are at least 15 and 10 levels, numbered from 1 without gaps, growing in size as
+the number grows, that a match starts on each one, and that every Hexa Fit level can be solved
+(`tests/support/doubles/fit-solver.ts`, an exact-cover search over every orientation of the pieces).
 
 ## Board rendering and the match screen
 
@@ -619,10 +623,10 @@ same headers from its host.
 admits expo-sqlite's driver (synchronous) on the device and the proxy driver (asynchronous) in tests; the
 repository always `await`s, which works with both.
 
-**Tests without a device.** expo-sqlite does not run in Node. `tests/support/in-memory-database.ts` uses Node's
+**Tests without a device.** expo-sqlite does not run in Node. `tests/support/doubles/in-memory-database.ts` uses Node's
 own SQLite (`node:sqlite`, built into Node 24, no extra dependency) in memory, reached through Drizzle's
 `sqlite-proxy` driver and built by the same `drizzle/` migrations. The repository runs the same Drizzle queries
-as on the device; only the driver differs. `tests/integration/progress-persistence.test.ts` saves a match of each
+as on the device; only the driver differs. `tests/integration/progress-on-the-device.test.ts` saves a match of each
 variant with the generic `SaveProgressUseCase` and reads it back with a new repository (TST-08, TST-09).
 
 **The session.** `SecureStoreAuthSession` (`IAuthSession`) keeps the signed-in session with **expo-secure-store**
@@ -751,6 +755,120 @@ Why this is SOLID:
 Because the decorators are generic over `IUseCase<TIn, TOut>` and the use cases are generic over the variant,
 one aspect applies to the four games without changes.
 
+## Testing
+
+How tests are written is in `docs/TESTING.md`; every suite and test, with a checkbox, is in
+`docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
+written this way, and the contract and architecture suites are in place. The UI suites (screens and
+navigation, TST-10 and TST-11) are not written yet: the old screen and component tests were removed, so
+today no test renders a screen.
+
+A test is the specification of one business rule, in the words of the game, and it has three levels:
+
+| Level | Where | What it knows |
+| --- | --- | --- |
+| Test | `tests/unit/**/*.test.ts` | **What** happens. Its only import is its Testing API; it has no `expect`, no `new` of production code, no test double |
+| Testing API | `tests/support/api/` | **The scenario**: `given…` records a fact, `when…` plays one action on the real system, `then…` asserts on an outcome. It wires the system once, through the entry point the app uses (`createMatch` of the variant factory, `execute` of a use case) |
+| Object Mother | `tests/support/mothers/` | **The data**: valid boards, trays, levels and results in named states, built with the real constructors and builders |
+
+```ts
+import { HexaLinesTestAPI } from '@tests/support/api/hexa-lines-test-api';
+
+it('should_clear_three_lines_when_piece_completes_all_axes', () => {
+  // Arrange
+  const game = new HexaLinesTestAPI().givenThreeLinesMissOnlyTheCentre();
+
+  // Act
+  game.whenThePlayerPlacesPiece(0, [0, 0]);
+
+  // Assert: 1 cell + 10 per line x 3 lines x 3 lines x streak 1
+  game.thenLinesClearedAre(3).thenTheBoardIsEmpty().thenTheScoreIs(91);
+});
+```
+
+- **Suites belong to aggregates and business areas, not to classes** (TST-01, team decision 2026-12-08): the
+  generic engine, each variant and progress have one suite each; the use cases are grouped by what the app
+  does (playing a match, saving progress, the account…), so undo and redo are two tests, not two files. `HexCoord`, `HexBoard`, `Piece`, `Tray`, `ColorStack`,
+  `LineSlider` or `TransferCascade` have none: the rules that use them cover them, so renaming or splitting
+  a class changes no test.
+- **Every variant is tested through a real match** (TST-02): rules, scoring and engine together. Its Testing
+  API extends the production factory and overrides only `createInitialState`, to start from the position
+  the test describes.
+- **The engine is tested with the fake variant** (TST-03), `tests/support/doubles/fake-variant.ts`.
+- **The use cases are tested with the fake variant too**, so none is tested per game, and each one is the
+  `when…` of at least one test. A use case is asynchronous: the test awaits its `when…`.
+- **Fakes only at the ports** (TST-04): the random generator (`FakeRandom`, `SeededFakeRandom`), the seed and
+  the clock (`FakeClock`) in the domain; the repositories, the gateways, the session, the logger and the
+  sound player in the application (`tests/support/doubles/`). No mocking library, no `jest.fn`. They assert on what
+  the repository holds, not on calls, unless the call is the behaviour (a sound was played, a line was
+  logged, the game was synced).
+- Names are `should_[expected_result]_when_[condition]`, with `// Arrange`, `// Act`, `// Assert` and one
+  `when…` per test (TST-05, TST-06).
+
+| Domain suite | Testing API | Tests |
+| --- | --- | --- |
+| `engine.test.ts` | `EngineTestAPI` | 20 |
+| `hexa-lines.test.ts` | `HexaLinesTestAPI` | 20 |
+| `hexa-fit.test.ts` | `HexaFitTestAPI` | 20 |
+| `hexa-sort.test.ts` | `HexaSortTestAPI` | 25 |
+| `hexa-merge.test.ts` | `HexaMergeTestAPI` | 22 |
+| `progress.test.ts` | `ProgressTestAPI` | 13 |
+
+| Application suite | Testing API | Use cases and aspects | Tests |
+| --- | --- | --- | --- |
+| `playing-a-match.test.ts` | `MatchTestAPI` | `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove` | 8 |
+| `saving-progress.test.ts` | `StoredProgressTestAPI` | `SaveProgress` | 4 |
+| `syncing-progress.test.ts` | `StoredProgressTestAPI` | `SyncProgress` | 3 |
+| `level-selection.test.ts` | `LevelsTestAPI` | `GetLevels` | 3 |
+| `account.test.ts` | `AccountTestAPI` | `Register`, `Login` | 4 |
+| `leaderboard.test.ts` | `LeaderboardTestAPI` | `GetLeaderboard` | 3 |
+| `preferences.test.ts` | `PreferencesTestAPI` | `GetPreferences`, `SavePreferences` | 3 |
+| `aspects.test.ts` | `AspectsTestAPI` | `AuthorizationDecorator`, `LoggingDecorator`, `SyncAfterSaveDecorator` | 8 |
+| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener` | 2 |
+
+| Presentation suite | Testing API | What it drives | Tests |
+| --- | --- | --- | --- |
+| `match-view-model.test.ts` | `MatchViewModelTestAPI` | `GameViewModel` over the real use cases, with the fake variant | 6 |
+| `gestures.test.ts` | `GesturesTestAPI` | The gesture mapper of each variant | 8 |
+| `match-view.test.ts` | `MatchViewTestAPI` | The presenter of each variant, on a real match | 5 |
+
+**Integration** (TST-08, TST-09). The suites of `tests/integration/` run the real adapters and call them
+directly, so they import production code and use `expect`; the rest of the rules above still holds. The fakes
+are only what is outside the app: the network (`FakeFetch`), SQLite in memory built by the app's migrations
+(`tests/support/doubles/in-memory-database.ts`), and in-memory stores for the session.
+
+| Integration suite | What it runs | Tests |
+| --- | --- | --- |
+| `progress-on-the-device.test.ts` | `SaveProgressUseCase` and `GetLevelsUseCase` on the SQLite repositories: a match of each variant saved and restored | 9 |
+| `session-on-the-device.test.ts` | The session in the secure store and in the browser's storage | 8 |
+| `backend.test.ts` | `HttpClient`, the gateways, the progress mappers and codecs over a fake network | 19 |
+| `bundled-levels.test.ts` | The level files of `assets/levels/` through the repository and the decoders | 14 |
+| `levels-from-the-backend.test.ts` | The level source the app builds: backend, cache, bundled fallback | 8 |
+| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match | 6 |
+| `seeded-random.test.ts` | `CounterBasedRandom` | 3 |
+
+**Contract** (TST-12). `tests/contract/api.pact.test.ts` is the consumer side of the contract with
+`UCAB-hexablock-api`, written with [Pact](https://docs.pact.io/) (`@pact-foundation/pact`, specification 4).
+It has 14 interactions, one per call the app makes: register (created, a field breaks its rules, email
+taken), log in (right, rejected), sync progress (an endless game, a level game, no session), leaderboard (of
+a game, of a level) and levels (Hexa Fit, Hexa Sort, a game with none yet, an unknown game). Each test
+describes the request and the answer the app relies on, makes the call with the app's real gateway against
+Pact's mock server, and checks what the app gets out of it, so the contract cannot drift from the code. The
+generated `pacts/hexablock-game-hexablock-api.json` is committed. The provider side is still to write: the
+backend verifying that file, with a handler per provider state (`the player is signed in`, `hexa-fit has
+levels`…).
+
+**Architecture.** Three suites scan the source files, so the structure cannot erode unnoticed:
+
+| Architecture suite | What it enforces | Tests |
+| --- | --- | --- |
+| `dependency-rule.test.ts` | Imports point inward; the two inner rings import no framework | 6 |
+| `single-entry-point.test.ts` | A match is built only through `createMatch` | 5 |
+| `test-separation.test.ts` | No test under `src/`, production code imports nothing of `tests/`, and a unit test imports only its Testing API and has no `expect`, `jest.fn` or `jest.mock` | 9 |
+
+`npm test` runs everything; `npx jest tests/unit`, `tests/integration`, `tests/contract` or
+`tests/architecture` runs one kind alone.
+
 ## Project structure
 
 ```
@@ -817,15 +935,25 @@ UCAB-hexablock-game/
 │   └── sounds/                 # effects (move, clear, win, lose) and the background music, see "Audio credits"
 ├── drizzle/                    # SQL migrations generated by drizzle-kit
 ├── tests/
-│   ├── architecture/           # dependency-rule test
-│   ├── integration/            # use cases with real repositories on in-memory storage
-│   ├── support/                #   in-memory SQLite (node:sqlite) for the persistence tests
-│   └── contract/               # Pact consumer tests
+│   ├── unit/
+│   │   ├── domain/             # one suite per aggregate: the engine, the four variants, progress
+│   │   ├── application/        # one suite per business area: the use cases, the aspects, the sound listener
+│   │   └── presentation/       # the match view model, the gestures and what the player sees of each game
+│   ├── architecture/           # dependency rule, single entry point, test separation
+│   ├── integration/            # real adapters: SQLite in memory, the backend over a fake network, the level files,
+│   │                           # the composition root
+│   ├── contract/               # Pact consumer tests
+│   ├── support/                # not tests
+│   │   ├── api/                #   Testing APIs: the given… / when… / then… words of each area
+│   │   ├── mothers/            #   Object Mothers: valid domain objects in named states
+│   │   └── doubles/            #   hand-written fakes of the ports, the fake variant, in-memory SQLite
+│   │                           #   (node:sqlite), the Hexa Fit solver
 ├── pacts/                      # generated contract, verified by UCAB-hexablock-api
 └── docs/
 ```
 
-Unit tests live next to the code they test (`*.test.ts`).
+Every test is under `tests/` (see "Testing"): `src/` holds no test file, Jest looks only in `tests/`, and an
+architecture test fails if a test is added next to the code.
 
 `VariantRegistry` lives in `main/` because each game's builder joins pieces from both sides of the adapters
 ring: the presenter and gesture mapper from `presentation/`, the random generator and seed source (and later
