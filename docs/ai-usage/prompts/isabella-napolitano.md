@@ -613,3 +613,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 15:14:39 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
 
 > /open-pr
+
+## 2026-12-10 15:18:46 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> En AI_USAGE.md, entrada 014: cambia "converted the sounds to mp3 itself" por "had Claude (chat) convert the sounds to mp3 with ffmpeg", y borra la última frase sobre la prueba en el iPhone. Agrega: "The iPhone test with the silent switch is still pending." Commit docs(ai-usage) y push a la misma rama.
