@@ -609,3 +609,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > Lo probé a mano: en el navegador, login con "ana" muestra el mensaje y no sale ningún pedido en Network; "ana@ejemplo.com " con espacio y contraseña mala llega a la API y muestra el error de credenciales; el formulario en español e inglés. En un iPhone con Expo Go y el interruptor en silencio suenan colocar, quitar y rotar en Hexa Fit, deslizar en Merge, poner en Sort y la música. Agrégalo a AI_USAGE.md.
 >
 > Después explícame en español, como para defenderlo ante el profesor: por qué faltaban sonidos si los eventos ya existían, por qué la tabla está en main/ y no en application/, qué patrón es el SoundEffectListener, por qué el sonido no se probaba en iOS con los .ogg, por qué validar el correo en la pantalla y no en la API, y qué comprueba cada parte (Arrange, Act, Assert) de los dos tests.
+
+## 2026-12-10 15:14:39 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> /open-pr
