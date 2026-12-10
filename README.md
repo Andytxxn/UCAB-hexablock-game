@@ -1065,5 +1065,5 @@ The sounds in `assets/sounds/` are third-party works, credited here (TEAM-01). A
 
 | Work | Author | Source | License | Used for |
 |---|---|---|---|---|
-| "Interface Sounds" and "Music Jingles" | Kenney | https://kenney.nl | CC0 | the effects: `move.ogg`, `clear.ogg`, `win.ogg`, `lose.ogg` |
-| "Cozy Puzzle Title" | MintoDog | https://opengameart.org/content/cozy-puzzle-title | CC0 | the background music: `music.ogg` |
+| "Interface Sounds" and "Music Jingles" | Kenney | https://kenney.nl | CC0 | the effects: `move.mp3`, `clear.mp3`, `win.mp3`, `lose.mp3` |
+| "Cozy Puzzle Title" | MintoDog | https://opengameart.org/content/cozy-puzzle-title | CC0 | the background music: `music.mp3` |

@@ -11,11 +11,6 @@ if (!config.resolver.assetExts.includes('wasm')) {
   config.resolver.assetExts.push('wasm');
 }
 
-// The sounds in assets/sounds/ are .ogg, which Metro does not bundle as an asset by default.
-if (!config.resolver.assetExts.includes('ogg')) {
-  config.resolver.assetExts.push('ogg');
-}
-
 const enhanceMiddleware = config.server.enhanceMiddleware;
 config.server.enhanceMiddleware = (middleware, metroServer) => {
   const enhanced = enhanceMiddleware ? enhanceMiddleware(middleware, metroServer) : middleware;
