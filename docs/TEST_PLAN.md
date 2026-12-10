@@ -16,13 +16,13 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
 | 1. Unit, domain | 6 | 120 | TST-01, TST-02, TST-03 |
-| 2. Unit, application | 9 | 38 | TST-01, TST-04 |
+| 2. Unit, application | 9 | 39 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 19 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
 | 5. UI | 6 | 21 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **35** | **299** | |
+| **Total** | **35** | **300** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -374,6 +374,9 @@ The last three were added while implementing: `SyncAfterSaveDecorator` came afte
 
 - [x] `should_play_the_effect_of_the_event_when_the_event_has_one`
 - [x] `should_play_nothing_when_the_event_has_no_effect`
+- [x] **each** `should_play_the_sound_of_a_move_when_the_match_announces_%s` — with the app's own table; cases: a
+      piece placed in Hexa Lines, a piece placed, removed and rotated in Hexa Fit, a stack placed in Hexa Sort, a
+      slide in Hexa Merge
 
 ---
 

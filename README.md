@@ -693,21 +693,30 @@ listener looks the event's class up in the table and plays what it finds; an eve
 no `if` or `switch` on the event or on the variant: a new variant only adds rows to the table.
 
 ```ts
-const SOUNDS = new Map<GameEventType, SoundEffect>([
+// main/sound-table.ts
+export const SOUNDS: ReadonlyMap<GameEventType, SoundEffect> = new Map<GameEventType, SoundEffect>([
   [PiecePlaced, SoundEffect.Move],
+  [FitPiecePlaced, SoundEffect.Move],
+  [FitPieceRemoved, SoundEffect.Move],
+  [FitPieceRotated, SoundEffect.Move],
+  [StackPlaced, SoundEffect.Move],
   [TokensTransferred, SoundEffect.Move],
+  [TilesSlid, SoundEffect.Move],
   [LinesCleared, SoundEffect.Clear],
   [StackCleared, SoundEffect.Clear],
   [TilesMerged, SoundEffect.Clear],
   [GameWon, SoundEffect.Win],
   [GameLost, SoundEffect.Lose],
 ]);
+
+// main/audio.ts
 EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));
 ```
 
 What sounds is what the rules publish. Every accepted move publishes its own event (`PiecePlaced`,
-`FitPiecePlaced`, `FitPieceRemoved`, `FitPieceRotated`, `StackPlaced`, `TilesSlid`), but the table has no row
-yet for the Hexa Fit moves, `StackPlaced` or `TilesSlid`, so those moves are still silent.
+`FitPiecePlaced`, `FitPieceRemoved`, `FitPieceRotated`, `StackPlaced`, `TilesSlid`) and each has a row, so every
+move of the four games sounds. A move that also clears or merges plays both effects. The table is apart from
+`audio.ts` so that a test can read it without loading expo-audio.
 
 `ExpoSoundPlayer` (`infrastructure/audio/`) is the **Adapter** of `ISoundPlayer` over expo-audio:
 
@@ -852,7 +861,7 @@ it('should_clear_three_lines_when_piece_completes_all_axes', () => {
 | `leaderboard.test.ts` | `LeaderboardTestAPI` | `GetLeaderboard` | 3 |
 | `preferences.test.ts` | `PreferencesTestAPI` | `GetPreferences`, `SavePreferences` | 3 |
 | `aspects.test.ts` | `AspectsTestAPI` | `AuthorizationDecorator`, `LoggingDecorator`, `SyncAfterSaveDecorator` | 8 |
-| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener` | 2 |
+| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener`, the app's sound table | 3 |
 
 | Presentation suite | Testing API | What it drives | Tests |
 | --- | --- | --- | --- |
@@ -957,7 +966,7 @@ UCAB-hexablock-game/
 │   └── main/                   # Frameworks & drivers — composition root: VariantRegistry (one builder per
 │                               # game), LevelCatalog, the database, progress repositories, save and backend
 │                               # use cases with their aspects, games.ts (the home selector's list), the
-│                               # event bus, the sound table (audio.ts) and preferences.ts (startApp)
+│                               # event bus, the sounds (audio.ts, sound-table.ts) and preferences.ts (startApp)
 ├── assets/
 │   ├── levels/                 # level configuration files: hexa-fit/ (15+), hexa-sort/ (10+)
 │   └── sounds/                 # effects (move, clear, win, lose) and the background music, see "Audio credits"
