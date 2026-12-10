@@ -9,7 +9,7 @@ import { KvPreferencesRepository } from '@/infrastructure/persistence/kv-prefere
 import { initI18n } from '@/presentation/i18n/i18n';
 import { resolveLanguage } from '@/presentation/i18n/language';
 import { logged } from './aspects';
-import { SOUND_PLAYER } from './audio';
+import { playInSilentMode, SOUND_PLAYER } from './audio';
 
 /** With nothing saved: the device language (Spanish if the app does not support it) and sound on. */
 const DEFAULTS: Preferences = {
@@ -50,6 +50,7 @@ async function start(): Promise<void> {
       // The screens still render, showing their keys.
     }
   }
+  playInSilentMode();
   try {
     // Muted first: with sound off, not one instant of music plays.
     SOUND_PLAYER.setMuted(!preferences.soundOn);

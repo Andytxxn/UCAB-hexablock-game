@@ -16,20 +16,20 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
 | 1. Unit, domain | 6 | 120 | TST-01, TST-02, TST-03 |
-| 2. Unit, application | 9 | 38 | TST-01, TST-04 |
+| 2. Unit, application | 9 | 39 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 19 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
-| 5. UI | 6 | 21 | TST-10, TST-11 |
+| 5. UI | 7 | 22 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **35** | **299** | |
+| **Total** | **36** | **301** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
 the 8 of the view model, the gesture mappers and the presenters, the 34 under `src/infrastructure/` and
-`src/main/`, and the 4 old integration tests. Section 5 is still to do. The 9 old screen and component tests
+`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7. The 9 old screen and component tests
 that were under `src/presentation/` were removed without waiting for it (team decision, 2026-12-09), so
-`src/` holds no test file and, until section 5 is written, no test renders a screen.
+`src/` holds no test file and, until section 5 is written, only the account screen is rendered in a test.
 
 ---
 
@@ -374,6 +374,9 @@ The last three were added while implementing: `SyncAfterSaveDecorator` came afte
 
 - [x] `should_play_the_effect_of_the_event_when_the_event_has_one`
 - [x] `should_play_nothing_when_the_event_has_no_effect`
+- [x] **each** `should_play_the_sound_of_a_move_when_the_match_announces_%s` — with the app's own table; cases: a
+      piece placed in Hexa Lines, a piece placed, removed and rotated in Hexa Fit, a stack placed in Hexa Sort, a
+      slide in Hexa Merge
 
 ---
 
@@ -615,6 +618,12 @@ variant, so no screen is tested per game.
 - [ ] `should_reach_the_victory_screen_when_the_player_goes_from_home_through_level_selection_and_wins`
 - [ ] `should_reach_the_defeat_screen_when_the_player_goes_from_home_into_an_endless_match_and_loses`
 - [ ] `should_be_back_on_home_when_the_player_leaves_the_match`
+
+### 5.7 Account
+
+`tests/ui/account.test.tsx` · `AppTestAPI` (TST-10, SPEC §10)
+
+- [x] `should_ask_for_the_email_without_calling_the_backend_when_a_username_is_typed_instead`
 
 ---
 

@@ -35,6 +35,9 @@ const ERROR_MESSAGES: readonly [new (...args: never[]) => Error, string][] = [
   [BackendNotConfiguredError, 'account.errors.notConfigured'],
 ];
 
+/** The backend's own rule for an email: one "@", no spaces and a dot in the domain. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** The i18n key of the message for a failed sign-in or registration. */
 export function accountErrorKey(error: unknown): string {
   return ERROR_MESSAGES.find(([type]) => error instanceof type)?.[1] ?? 'account.errors.unexpected';
@@ -54,16 +57,20 @@ export function AccountScreen({ login, register, syncProgress, games }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const authenticate = () =>
-    mode === 'signIn'
-      ? login.execute({ email, password })
-      : register.execute({ username, email, password });
+  const authenticate = (account: LoginInput) =>
+    mode === 'signIn' ? login.execute(account) : register.execute({ username, ...account });
 
   const submit = async () => {
+    // Keyboards often leave a space after a completed email.
+    const typedEmail = email.trim();
+    if (!EMAIL.test(typedEmail)) {
+      setError('account.errors.notAnEmail');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      await authenticate();
+      await authenticate({ email: typedEmail, password });
     } catch (failure) {
       setError(accountErrorKey(failure));
       setBusy(false);
@@ -87,35 +94,44 @@ export function AccountScreen({ login, register, syncProgress, games }: Props) {
         {t(mode === 'signIn' ? 'account.signInTitle' : 'account.registerTitle')}
       </Text>
       {mode === 'register' && (
-        <TextInput
-          accessibilityLabel={t('account.username')}
-          placeholder={t('account.username')}
-          autoCapitalize="none"
-          autoComplete="username"
-          style={styles.input}
-          value={username}
-          onChangeText={setUsername}
-        />
+        <View style={styles.field}>
+          <Text style={styles.label}>{t('account.username')}</Text>
+          <TextInput
+            accessibilityLabel={t('account.username')}
+            autoCapitalize="none"
+            autoComplete="username"
+            style={styles.input}
+            value={username}
+            onChangeText={setUsername}
+          />
+          <Text style={styles.help}>{t('account.usernameHelp')}</Text>
+        </View>
       )}
-      <TextInput
-        accessibilityLabel={t('account.email')}
-        placeholder={t('account.email')}
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-        style={styles.input}
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        accessibilityLabel={t('account.password')}
-        placeholder={t('account.password')}
-        autoCapitalize="none"
-        secureTextEntry
-        style={styles.input}
-        value={password}
-        onChangeText={setPassword}
-      />
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('account.email')}</Text>
+        <TextInput
+          accessibilityLabel={t('account.email')}
+          placeholder={t('account.emailExample')}
+          placeholderTextColor="#6B7680"
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          style={styles.input}
+          value={email}
+          onChangeText={setEmail}
+        />
+      </View>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('account.password')}</Text>
+        <TextInput
+          accessibilityLabel={t('account.password')}
+          autoCapitalize="none"
+          secureTextEntry
+          style={styles.input}
+          value={password}
+          onChangeText={setPassword}
+        />
+      </View>
       <Text style={styles.error} accessibilityLiveRegion="polite">
         {error ? t(error) : ''}
       </Text>
@@ -140,9 +156,10 @@ export function AccountScreen({ login, register, syncProgress, games }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   title: { fontSize: 28, fontWeight: 'bold', marginBottom: 8 },
+  field: { width: '100%', maxWidth: 320, gap: 4 },
+  label: { fontSize: 14, fontWeight: '600' },
+  help: { fontSize: 12, color: '#5A6570' },
   input: {
-    width: '100%',
-    maxWidth: 320,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 8,
