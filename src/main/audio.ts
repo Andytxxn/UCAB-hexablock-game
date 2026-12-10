@@ -1,3 +1,5 @@
+import { setAudioModeAsync } from 'expo-audio';
+
 import { SoundEffectListener } from '@/application/listeners/sound-effect-listener';
 import { SoundEffect } from '@/application/ports/out/sound-player';
 import { ExpoSoundPlayer } from '@/infrastructure/audio/expo-sound-player';
@@ -19,5 +21,17 @@ export const SOUND_PLAYER = new ExpoSoundPlayer(
   },
   musicSound,
 );
+
+/**
+ * Makes the game sound on an iPhone whose silent switch is on (FUN-10). Nobody waits for it, so it can never keep
+ * the app from opening, and a failure leaves the device's own behaviour.
+ */
+export function playInSilentMode(): void {
+  try {
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
+  } catch {
+    // A synchronous failure, such as a missing native module: the game goes on as it was.
+  }
+}
 
 EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));

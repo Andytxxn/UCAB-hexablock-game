@@ -738,6 +738,7 @@ done. `startApp()`:
 
 - reads the preferences;
 - starts i18n with the saved language;
+- asks iOS to play with the silent switch on (`playInSilentMode()` in `main/audio.ts`), without waiting for it;
 - applies the sound setting, then starts the music, so with sound off not one instant of music plays.
 
 It runs once and never fails: each step that fails falls back to the defaults, so the app is never left blank.
