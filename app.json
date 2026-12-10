@@ -2,6 +2,7 @@
   "expo": {
     "name": "HexaBlock",
     "slug": "hexablock-game",
+    "owner": "andytxxn",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -11,6 +12,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.ucab.hexablock",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -42,6 +44,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b7829dbd-7fc6-4473-8c17-e846a0ce478c"
+      }
     }
   }
 }

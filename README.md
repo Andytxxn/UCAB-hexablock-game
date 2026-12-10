@@ -19,6 +19,34 @@ npm run format      # format the code with Prettier
 Formatting rules live in `.prettierrc.json`. VS Code formats on save once the recommended extensions in
 `.vscode/extensions.json` are installed.
 
+### Building the Android APK
+
+The APK is built in the cloud with [EAS Build](https://docs.expo.dev/build/introduction/), from the profiles in
+`eas.json`. Both build an installable `.apk` (`android.buildType: "apk"`) for the package `com.ucab.hexablock`, and
+both set `EXPO_PUBLIC_API_URL` to the API deployed on Render (`https://hexablock-api-q763.onrender.com`), so the
+local `.env` is not used: it is ignored by git and never uploaded.
+
+| Profile | Use | Version code |
+| --- | --- | --- |
+| `preview` | Internal testing: shares an install link and QR code | Unchanged |
+| `production` | The APK attached to the GitHub Release (DEL-07) | Incremented by EAS on every build |
+
+```bash
+npx eas-cli login                                    # an Expo account
+npx eas-cli build -p android --profile preview       # or --profile production
+```
+
+The first build asks to create the EAS project, which writes `extra.eas.projectId` (and `owner`) into
+`app.json`; commit that change. It also offers to generate the Android keystore: accept it, and EAS keeps it
+for every later build. Keystores are never committed (`*.jks` is ignored by git).
+
+**Where to download it.** When the build finishes, the command prints the build's page on expo.dev. That page
+also appears under the project's **Builds** section at [expo.dev](https://expo.dev), and it has the
+**Install** button and the `.apk` download link. A `preview` build can be installed on a phone by opening that
+link or scanning its QR code. For a release, download the `production` APK and attach it to the GitHub Release.
+
+To check the JavaScript bundle locally without EAS, run `npx expo export --platform android`.
+
 ## Architecture
 
 The app follows **Clean Architecture** (Robert C. Martin). The code is organised in concentric rings and
