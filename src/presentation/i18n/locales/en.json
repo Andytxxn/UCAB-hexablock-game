@@ -15,7 +15,14 @@
     "languages": {
       "es": "Español",
       "en": "English"
-    }
+    },
+    "account": "Account",
+    "signedInAs": "Signed in as {{username}}",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "about": "About",
+    "version": "Version {{version}}",
+    "audioCredits": "Sounds: \"Interface Sounds\" and \"Music Jingles\" by Kenney (kenney.nl), CC0. Music: \"Cozy Puzzle Title\" by MintoDog (opengameart.org), CC0."
   },
   "account": {
     "signInTitle": "Sign in",
