@@ -675,3 +675,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 15:48:43 UTC-04:00 · `feature/visual-theme-and-base-components` · session `2ec15f3f`
 
 > /open-pr
+
+## 2026-12-10 15:55:36 UTC-04:00 · `feature/visual-theme-and-base-components` · session `2ec15f3f`
+
+> El PR #50 tiene conflicto en docs/ai-usage/prompts/isabella-napolitano.md porque se fusionó el #49. Cambia a la rama feature/visual-theme-and-base-components (si hay cambios sin commitear del log, llévalos contigo), haz git pull de develop y fusiona develop en la rama con un merge, no rebase. En el log de prompts deja las entradas de los dos lados, en orden por fecha y hora, sin perder ni duplicar ninguna. Si hay conflicto en AI_USAGE.md o el README, deja también las dos versiones. Corre npm test, npm run typecheck y lint, y si todo está en verde haz push a la misma rama. Dime cuántos tests pasan.
