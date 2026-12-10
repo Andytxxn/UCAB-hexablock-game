@@ -205,3 +205,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - Documenta en el README cómo generar el APK (npx eas-cli build -p android --profile preview) y dónde se descarga.
 > No ejecutes el build de EAS tú: lo corro yo. Commits pequeños y al terminar /open-pr.
 > </pasted_content id="2b43">
+
+## 2026-12-09 23:03:35 UTC-04:00 · `chore/eas-android-build` · session `4987c678`
+
+> EAS agregó el projectId y el owner a app.json; revisa el diff, haz commit y push a esta rama.
+
+## 2026-12-09 23:04:49 UTC-04:00 · `chore/eas-android-build` · session `4987c678`
+
+> Sí, deja solo extra.eas.projectId y agrega "owner": "andytxxn". Deshaz las otras líneas, haz commit y push a esta rama.
