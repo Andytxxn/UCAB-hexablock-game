@@ -867,7 +867,7 @@ it('should_clear_three_lines_when_piece_completes_all_axes', () => {
 | --- | --- | --- |
 | `engine.test.ts` | `EngineTestAPI` | 20 |
 | `hexa-lines.test.ts` | `HexaLinesTestAPI` | 20 |
-| `hexa-fit.test.ts` | `HexaFitTestAPI` | 20 |
+| `hexa-fit.test.ts` | `HexaFitTestAPI` | 21 |
 | `hexa-sort.test.ts` | `HexaSortTestAPI` | 25 |
 | `hexa-merge.test.ts` | `HexaMergeTestAPI` | 22 |
 | `progress.test.ts` | `ProgressTestAPI` | 13 |
