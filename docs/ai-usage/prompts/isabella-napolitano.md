@@ -719,3 +719,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > Lo probé a mano en el navegador a 320 px, en español y en inglés: sin sesión se abre la bienvenida; "Jugar como invitado" muestra los juegos; entrar a un juego y volver no muestra la bienvenida ni parpadea; "Crear cuenta" abre en modo registro; iniciar sesión desde la bienvenida lleva al inicio y "Atrás" no vuelve a ella; Ajustes en tarjetas; cerrar sesión vuelve a la bienvenida. Agrégalo a AI_USAGE.md.
 >
 > Después explícame en español, para defenderlo ante el profesor: cómo decide el inicio si mostrar la bienvenida y por qué no hay bucle, qué hace startOver y por qué hacía falta, por qué el color y la descripción de cada juego no necesitan un if, y qué comprueba cada parte (Arrange, Act, Assert) de los tres tests.
+
+## 2026-12-10 16:36:19 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
+
+> /open-pr
