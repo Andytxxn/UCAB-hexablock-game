@@ -1,18 +1,15 @@
-import { GameEventType, SoundEffectListener } from '@/application/listeners/sound-effect-listener';
+import { setAudioModeAsync } from 'expo-audio';
+
+import { SoundEffectListener } from '@/application/listeners/sound-effect-listener';
 import { SoundEffect } from '@/application/ports/out/sound-player';
-import { GameLost, GameWon } from '@/domain/engine/game-event';
-import { LinesCleared } from '@/domain/variants/hexa-lines/lines-cleared';
-import { PiecePlaced } from '@/domain/variants/hexa-lines/piece-placed';
-import { TilesMerged } from '@/domain/variants/hexa-merge/tiles-merged';
-import { StackCleared } from '@/domain/variants/hexa-sort/stack-cleared';
-import { TokensTransferred } from '@/domain/variants/hexa-sort/tokens-transferred';
 import { ExpoSoundPlayer } from '@/infrastructure/audio/expo-sound-player';
 import { EVENT_BUS } from './event-bus';
-import clearSound from '../../assets/sounds/clear.ogg';
-import loseSound from '../../assets/sounds/lose.ogg';
-import moveSound from '../../assets/sounds/move.ogg';
-import musicSound from '../../assets/sounds/music.ogg';
-import winSound from '../../assets/sounds/win.ogg';
+import { SOUNDS } from './sound-table';
+import clearSound from '../../assets/sounds/clear.mp3';
+import loseSound from '../../assets/sounds/lose.mp3';
+import moveSound from '../../assets/sounds/move.mp3';
+import musicSound from '../../assets/sounds/music.mp3';
+import winSound from '../../assets/sounds/win.mp3';
 
 /** The app's only sound player (FUN-10): the listener plays through it and the preferences mute it. */
 export const SOUND_PLAYER = new ExpoSoundPlayer(
@@ -26,16 +23,15 @@ export const SOUND_PLAYER = new ExpoSoundPlayer(
 );
 
 /**
- * Which effect each domain event plays. A new variant adds its events here; an event with no row is silent.
+ * Makes the game sound on an iPhone whose silent switch is on (FUN-10). Nobody waits for it, so it can never keep
+ * the app from opening, and a failure leaves the device's own behaviour.
  */
-const SOUNDS = new Map<GameEventType, SoundEffect>([
-  [PiecePlaced, SoundEffect.Move],
-  [TokensTransferred, SoundEffect.Move],
-  [LinesCleared, SoundEffect.Clear],
-  [StackCleared, SoundEffect.Clear],
-  [TilesMerged, SoundEffect.Clear],
-  [GameWon, SoundEffect.Win],
-  [GameLost, SoundEffect.Lose],
-]);
+export function playInSilentMode(): void {
+  try {
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
+  } catch {
+    // A synchronous failure, such as a missing native module: the game goes on as it was.
+  }
+}
 
 EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));

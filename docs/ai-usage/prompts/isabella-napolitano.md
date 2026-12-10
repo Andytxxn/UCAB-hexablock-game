@@ -578,3 +578,46 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 22:05:00 UTC-04:00 · `feature/hexa-sort-3d-stacks-and-goal-progress` · session `a49a77ee`
 
 > /open-pr
+
+## 2026-12-10 14:42:26 UTC-04:00 · `develop` · session `c55bfc1a`
+
+> /start-task fix sound-events-and-login-email
+
+## 2026-12-10 14:45:38 UTC-04:00 · `develop` · session `c55bfc1a`
+
+> si
+
+## 2026-12-10 14:46:12 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> <pasted_content id="8d56">
+> Lee CLAUDE.md, docs/TESTING.md, docs/TEST_PLAN.md (secciones 2.9 y 4.6), src/main/audio.ts, src/main/preferences.ts, src/infrastructure/audio/expo-sound-player.ts y src/presentation/screens/account-screen.tsx.
+>
+> Quiero planear, sin escribir código todavía, cuatro arreglos que pidió el equipo tras probar el APK:
+>
+> Sonidos que faltan (FUN-10): la tabla SOUNDS de src/main/audio.ts no tiene filas para StackPlaced, TilesSlid, FitPiecePlaced, FitPieceRemoved y FitPieceRotated, así que Hexa Fit nunca suena y Merge y Sort a veces no. Agrégalas con SoundEffect.Move. No toques domain/.
+> Formato de audio: ya copié move.mp3, clear.mp3, win.mp3, lose.mp3 y music.mp3 en assets/sounds/ (son los mismos sonidos convertidos; 4 de los .ogg eran WAV o MP3 con otra extensión y win.ogg es Ogg Vorbis, que iOS probablemente no reproduce). Usa los .mp3, borra los .ogg, cambia sounds.d.ts, quita lo de ogg de metro.config.js y actualiza los nombres en "Audio credits" del README.
+> iPhone en silencio: al arrancar la app, configurar expo-audio para que suene con el interruptor de silencio (playsInSilentMode). Un error ahí se traga, como el resto del audio. Dime dónde lo pondrías sin tocar infrastructure/ y por qué.
+> Login: si alguien escribe el usuario en vez del correo, la API responde 400 y la app muestra "Algo salió mal". En account-screen: la etiqueta dice "Correo electrónico" (en inglés "Email"), con un ejemplo en el placeholder; antes de llamar al caso de uso, si el correo no tiene forma de correo, mostrar un mensaje nuevo en es y en en ("Escribe tu correo, no tu usuario") sin llamar al backend; en el registro, una ayuda bajo el usuario: "Es el nombre que verán los demás en el ranking". No toques infrastructure/.
+>
+> Reglas: nada en domain/ ni infrastructure/; nada de if o switch por variante; nada de casts nuevos; ningún commit con tests en rojo. Tests: máximo 2, escritos como dice docs/TESTING.md (solo la Testing API, nombres should_…when…, AAA): uno que compruebe con la tabla real que cada evento de movimiento de los 4 juegos tiene un sonido, y uno que compruebe que un correo mal escrito no llega al backend y muestra el mensaje. Si para eso hace falta un método nuevo en una Testing API existente, dímelo.
+>
+> Primero solo el plan, con los archivos, los commits y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="8d56">
+
+## 2026-12-10 15:12:58 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> Lo probé a mano: en el navegador, login con "ana" muestra el mensaje y no sale ningún pedido en Network; "ana@ejemplo.com " con espacio y contraseña mala llega a la API y muestra el error de credenciales; el formulario en español e inglés. En un iPhone con Expo Go y el interruptor en silencio suenan colocar, quitar y rotar en Hexa Fit, deslizar en Merge, poner en Sort y la música. Agrégalo a AI_USAGE.md.
+>
+> Después explícame en español, como para defenderlo ante el profesor: por qué faltaban sonidos si los eventos ya existían, por qué la tabla está en main/ y no en application/, qué patrón es el SoundEffectListener, por qué el sonido no se probaba en iOS con los .ogg, por qué validar el correo en la pantalla y no en la API, y qué comprueba cada parte (Arrange, Act, Assert) de los dos tests.
+
+## 2026-12-10 15:14:39 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> /open-pr
+
+## 2026-12-10 15:18:46 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> En AI_USAGE.md, entrada 014: cambia "converted the sounds to mp3 itself" por "had Claude (chat) convert the sounds to mp3 with ffmpeg", y borra la última frase sobre la prueba en el iPhone. Agrega: "The iPhone test with the silent switch is still pending." Commit docs(ai-usage) y push a la misma rama.
+
+## 2026-12-10 15:19:40 UTC-04:00 · `fix/sound-events-and-login-email` · session `c55bfc1a`
+
+> Si

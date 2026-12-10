@@ -76,7 +76,7 @@ The backend lives in the sibling repository `UCAB-hexablock-api`.
   `tests/unit/{domain,application,presentation}/`, integration suites in `tests/integration/`, the contract
   in `tests/contract/`, and the support code in `tests/support/{api,mothers,doubles}/`. `src/` holds no test
   file and none may be added there: Jest looks only in `tests/`. The UI suites (`tests/ui/`, TST-10 and
-  TST-11) are not written yet.
+  TST-11) are not written yet, except the account screen's.
 - **Integration suites** call the real adapters directly (they import production code and use `expect`), with
   fakes only for what is outside the app (`FakeFetch`, SQLite in memory, in-memory stores). Names, AAA, one
   suite per business area and literal expected values apply to them too.

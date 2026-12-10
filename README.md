@@ -693,21 +693,30 @@ listener looks the event's class up in the table and plays what it finds; an eve
 no `if` or `switch` on the event or on the variant: a new variant only adds rows to the table.
 
 ```ts
-const SOUNDS = new Map<GameEventType, SoundEffect>([
+// main/sound-table.ts
+export const SOUNDS: ReadonlyMap<GameEventType, SoundEffect> = new Map<GameEventType, SoundEffect>([
   [PiecePlaced, SoundEffect.Move],
+  [FitPiecePlaced, SoundEffect.Move],
+  [FitPieceRemoved, SoundEffect.Move],
+  [FitPieceRotated, SoundEffect.Move],
+  [StackPlaced, SoundEffect.Move],
   [TokensTransferred, SoundEffect.Move],
+  [TilesSlid, SoundEffect.Move],
   [LinesCleared, SoundEffect.Clear],
   [StackCleared, SoundEffect.Clear],
   [TilesMerged, SoundEffect.Clear],
   [GameWon, SoundEffect.Win],
   [GameLost, SoundEffect.Lose],
 ]);
+
+// main/audio.ts
 EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));
 ```
 
 What sounds is what the rules publish. Every accepted move publishes its own event (`PiecePlaced`,
-`FitPiecePlaced`, `FitPieceRemoved`, `FitPieceRotated`, `StackPlaced`, `TilesSlid`), but the table has no row
-yet for the Hexa Fit moves, `StackPlaced` or `TilesSlid`, so those moves are still silent.
+`FitPiecePlaced`, `FitPieceRemoved`, `FitPieceRotated`, `StackPlaced`, `TilesSlid`) and each has a row, so every
+move of the four games sounds. A move that also clears or merges plays both effects. The table is apart from
+`audio.ts` so that a test can read it without loading expo-audio.
 
 `ExpoSoundPlayer` (`infrastructure/audio/`) is the **Adapter** of `ISoundPlayer` over expo-audio:
 
@@ -729,6 +738,7 @@ done. `startApp()`:
 
 - reads the preferences;
 - starts i18n with the saved language;
+- asks iOS to play with the silent switch on (`playInSilentMode()` in `main/audio.ts`), without waiting for it;
 - applies the sound setting, then starts the music, so with sound off not one instant of music plays.
 
 It runs once and never fails: each step that fails falls back to the defaults, so the app is never left blank.
@@ -787,9 +797,9 @@ one aspect applies to the four games without changes.
 
 How tests are written is in `docs/TESTING.md`; every suite and test, with a checkbox, is in
 `docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
-written this way, and the contract and architecture suites are in place. The UI suites (screens and
-navigation, TST-10 and TST-11) are not written yet: the old screen and component tests were removed, so
-today no test renders a screen.
+written this way, and the contract and architecture suites are in place. Of the UI suites (screens and
+navigation, TST-10 and TST-11) only the account screen's is written (`tests/ui/account.test.tsx`, through
+`AppTestAPI`): the old screen and component tests were removed, so today no test renders the other screens.
 
 A test is the specification of one business rule, in the words of the game, and it has three levels:
 
@@ -852,7 +862,7 @@ it('should_clear_three_lines_when_piece_completes_all_axes', () => {
 | `leaderboard.test.ts` | `LeaderboardTestAPI` | `GetLeaderboard` | 3 |
 | `preferences.test.ts` | `PreferencesTestAPI` | `GetPreferences`, `SavePreferences` | 3 |
 | `aspects.test.ts` | `AspectsTestAPI` | `AuthorizationDecorator`, `LoggingDecorator`, `SyncAfterSaveDecorator` | 8 |
-| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener` | 2 |
+| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener`, the app's sound table | 3 |
 
 | Presentation suite | Testing API | What it drives | Tests |
 | --- | --- | --- | --- |
@@ -957,7 +967,7 @@ UCAB-hexablock-game/
 │   └── main/                   # Frameworks & drivers — composition root: VariantRegistry (one builder per
 │                               # game), LevelCatalog, the database, progress repositories, save and backend
 │                               # use cases with their aspects, games.ts (the home selector's list), the
-│                               # event bus, the sound table (audio.ts) and preferences.ts (startApp)
+│                               # event bus, the sounds (audio.ts, sound-table.ts) and preferences.ts (startApp)
 ├── assets/
 │   ├── levels/                 # level configuration files: hexa-fit/ (15+), hexa-sort/ (10+)
 │   └── sounds/                 # effects (move, clear, win, lose) and the background music, see "Audio credits"
@@ -1056,5 +1066,5 @@ The sounds in `assets/sounds/` are third-party works, credited here (TEAM-01). A
 
 | Work | Author | Source | License | Used for |
 |---|---|---|---|---|
-| "Interface Sounds" and "Music Jingles" | Kenney | https://kenney.nl | CC0 | the effects: `move.ogg`, `clear.ogg`, `win.ogg`, `lose.ogg` |
-| "Cozy Puzzle Title" | MintoDog | https://opengameart.org/content/cozy-puzzle-title | CC0 | the background music: `music.ogg` |
+| "Interface Sounds" and "Music Jingles" | Kenney | https://kenney.nl | CC0 | the effects: `move.mp3`, `clear.mp3`, `win.mp3`, `lose.mp3` |
+| "Cozy Puzzle Title" | MintoDog | https://opengameart.org/content/cozy-puzzle-title | CC0 | the background music: `music.mp3` |
