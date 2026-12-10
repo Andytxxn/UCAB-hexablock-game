@@ -519,6 +519,25 @@ decoders and checks that there are at least 15 and 10 levels, numbered from 1 wi
 the number grows, that a match starts on each one, and that every Hexa Fit level can be solved
 (`tests/support/doubles/fit-solver.ts`, an exact-cover search over every orientation of the pieces).
 
+## Visual theme and base components
+
+The look of the app is in one place, `presentation/theme/`, and no file of it knows a game:
+
+| File | What it holds |
+|---|---|
+| `colors.ts` | `COLORS`: the brand, the texts, the background and the empty cells |
+| `game-tones.ts` | `GameTones` (`main`, `light`, `dark`) and `TONES`, named by colour. `GAMES` (`main/games.ts`) gives each game its tones through `GameOption.tones`, so the colour of a game is data and a fifth game needs no conditional |
+| `token-colors.ts` | `tokenColor(name)`, the 8 colour names of the configuration files; `TOKEN_PALETTE`, the same colours in order (Hexa Fit); `WARM_SCALE`, from pale to intense (Hexa Merge) |
+| `fonts.ts` | `FONT_FILES`, what `useFonts` loads, and `FONTS`: Fredoka for titles, buttons and numbers, Nunito for the rest. Each weight is a family, so styles set no `fontWeight` |
+| `metrics.ts` | `SPACING`, `RADIUS` and `MAX_CONTENT_WIDTH` |
+
+The base components are in `presentation/components/`: `AppButton` (`primary`, `secondary`, `quiet`), `Card`, `Icon`
+and `IconButton` (icons drawn with react-native-svg) and `Screen` (safe area, background, optional scroll,
+content centred at 480 px at most). They get their texts already translated.
+
+`app/_layout.tsx` shows the app when `startApp()` has finished and the fonts have loaded or failed. If they
+fail, the texts use the system font.
+
 ## Board rendering and the match screen
 
 The match screen (`presentation/screens/match-screen.tsx`) and the board are written once for the four games
@@ -528,16 +547,16 @@ draws the plain `GameView` it returns.
 | Piece | File | Role |
 |---|---|---|
 | `HexLayout` | `presentation/components/hex-layout.ts` | Pure geometry, no React: `toPixel(coord)` for pointy-top cells (`x = size·√3·(q + r/2)`, `y = size·3/2·r`, Red Blob Games) and its inverse `fromPixel(point)` (cube rounding), the 6 `corners` of a cell, a stack of tokens (`stack(center, count)`, the centre of each token's face, bottom first, the bottom one on the cell and each one `tokenThickness(count)` higher, which is 0.12·size, made thinner so that no stack rises more than 1·size; `side(center, thickness)`, the band under a face that gives a token its volume), the `bounds` of a board, and `fitting(coords, maxWidth, maxSize)`, the largest cell size at which a board fits a width. `bounds(coords, stacked)` keeps a fixed room for stacks (1·size on top, one token at the bottom) whatever their height now, so nothing moves when a stack grows; `boardBounds(layout, view)` is stacked when any cell or piece on offer has `layers`, and is the one box both `BoardRenderer` and `PlayArea` use |
-| `GameView`, `CellView`, `ScoreLine`, `PieceView` | `presentation/viewmodel/game-view.ts` | Plain data that knows no variant: every cell of the board (empty ones too) with its coordinate, text and colour, and optional `layers` (colours bottom to top, for a cell that holds a stack), the score lines as i18n key and value, an optional `progress` (`ProgressView`: an i18n key, `current` and `target`) that the screen shows as a bar, and `pieces`, the pieces on offer, one per slot: its cells relative to its anchor (0, 0), its colour and optional `layers`, or `undefined` for a used slot. A game without pieces returns `[]` |
+| `GameView`, `CellView`, `ScoreLine`, `PieceView` | `presentation/viewmodel/game-view.ts` | Plain data that knows no variant: every cell of the board (empty ones too) with its coordinate, text and colour, whether it is `raised` (it holds something, so it is drawn in relief), and optional `layers` (colours bottom to top, for a cell that holds a stack), the score lines as i18n key and value, an optional `progress` (`ProgressView`: an i18n key, `current` and `target`) that the screen shows as a bar, and `pieces`, the pieces on offer, one per slot: its cells relative to its anchor (0, 0), its colour and optional `layers`, or `undefined` for a used slot. A game without pieces returns `[]` |
 | `Gesture`, `Swipe`, `DropPiece`, `TapSlot`, `TapCell` | `presentation/viewmodel/gesture.ts` | What the player does. A `Swipe` (angle and distance) on the board, a `DropPiece` (the slot and the board cell under the piece's anchor) when a piece is let go over the board, a `TapSlot` (a tray slot touched and let go without moving) or a `TapCell` (the same on a board cell). No names of any game |
 | `IVariantModule` | `presentation/viewmodel/variant-module.ts` | What the screen sees: `start(level?)`, `play(gesture)`, `undo()`, `redo()`, `canUndo()`, `canRedo()`, `view()` and `outcome()` (`MatchOutcome`: playing, won, lost). No type parameters |
 | `GameViewModel<TMove, TState, TStats, TLevel>` | `presentation/viewmodel/game-view-model.ts` | Implements `IVariantModule` once for every variant. Holds the `IMatch` from `StartGameUseCase` and the level it started on, which it hands to the presenter, and plays it with `ApplyMoveUseCase`, `UndoMoveUseCase` and `RedoMoveUseCase`, received through `IUseCase` so aspects can wrap them. Learns the match is over from the `GameWon` or `GameLost` of the played turn, never by asking the variant |
 | `IStatePresenter<TState, TStats, TLevel>`, `IGestureMapper<TMove, TState>` | `presentation/viewmodel/` | **Strategy**: the only variant-specific parts of the view model. The presenter turns state, stats and the match's level (absent in the endless games) into a `GameView`; `TLevel extends LevelDefinition`, as in `StartGameUseCase`, so a presenter reads its own level's fields without a cast, and the registry closes it (`SortLevel` for Hexa Sort, inferred from the factory and the presenter). The presenter also turns and final stats into a `MatchSummary`; the mapper turns a `Gesture` and the current state into a move, or `undefined` for a gesture that is no move of that game. The state lets a gesture name what is on screen (the piece in a slot or on a cell) without piece ids in `GameView`; Lines, Sort and Merge ignore it |
-| `MergePresenter`, `MergeGestureMapper` | `presentation/variants/hexa-merge/` | Hexa Merge's pair: each tile's value with a colour per value from a table, and the score; a swipe to the nearest of the 6 directions |
-| `LinesPresenter`, `LinesGestureMapper` | `presentation/variants/hexa-lines/` | Hexa Lines' pair: each filled cell in its colour from a table (colour name → screen colour), the tray with used slots left empty, the score and the streak; a `DropPiece` to the `PlacePieceMove` of that slot and cell, any other gesture to no move. |
+| `MergePresenter`, `MergeGestureMapper` | `presentation/variants/hexa-merge/` | Hexa Merge's pair: each tile's value with a warm colour per value (`WARM_SCALE` of the theme), and the score; a swipe to the nearest of the 6 directions |
+| `LinesPresenter`, `LinesGestureMapper` | `presentation/variants/hexa-lines/` | Hexa Lines' pair: each filled cell in its colour (`tokenColor` of the theme: colour name → screen colour), the tray with used slots left empty, the score and the streak; a `DropPiece` to the `PlacePieceMove` of that slot and cell, any other gesture to no move. |
 | `FitPresenter`, `FitGestureMapper` | `presentation/variants/hexa-fit/` | Hexa Fit's pair: the level's figure as the board, each covered cell in its piece's colour (by the piece's place in the level), the tray with every piece in level order as it is turned now and a placed piece's slot left empty, so slot n is always the level's n-th piece; the moves while playing, score and stars in the summary. Read with the state: `DropPiece(n, cell)` → `PlaceFitPieceMove`, `TapSlot(n)` → `RotateFitPieceMove`, `TapCell` on a covered cell → `RemoveFitPieceMove` of its piece, on an empty cell → no move |
-| `SortPresenter`, `SortGestureMapper` | `presentation/variants/hexa-sort/` | Hexa Sort's pair: every stack as `layers`, its tokens' colours bottom to top from a table (colour name → screen colour), labelled with its top run (`ColorStack.topRun`), the tokens a placement moves; the one stack on offer as a one-cell piece in slot 0, also with its `layers`; the score, and the goals met against the level's `goals` as `progress` (SRT-04, SRT-05). A `DropPiece` to the `PlaceStackMove` of that cell, any other gesture to no move |
-| `HexCell` | `presentation/components/hex-cell.tsx` | One hexagon for the board, the tray and the dragged piece: filled with its colour, or, with `layers`, a stack of tokens drawn bottom up, each a face over a side band darkened with a translucent black layer, the bottom token on the cell itself. Only polygons, so no SVG ids clash between the several Svgs of one web page |
+| `SortPresenter`, `SortGestureMapper` | `presentation/variants/hexa-sort/` | Hexa Sort's pair: every stack as `layers`, its tokens' colours bottom to top (`tokenColor` of the theme), labelled with its top run (`ColorStack.topRun`), the tokens a placement moves; the one stack on offer as a one-cell piece in slot 0, also with its `layers`; the score, and the goals met against the level's `goals` as `progress` (SRT-04, SRT-05). A `DropPiece` to the `PlaceStackMove` of that cell, any other gesture to no move |
+| `HexCell` | `presentation/components/hex-cell.tsx` | One hexagon for the board, the tray and the dragged piece: filled with its colour, with a darker lower edge inside it when it is `raised`, or, with `layers`, a stack of tokens drawn bottom up, each a face over a side band darkened with a translucent black layer, the bottom token on the cell itself. Only polygons, so no SVG ids clash between the several Svgs of one web page |
 | `BoardRenderer` | `presentation/components/board-renderer.tsx` | Draws any `GameView` with react-native-svg and `HexLayout`, each cell through `HexCell`, back to front (by screen y) so a tall stack never covers the cell in front of it, with each label on the top face of its stack, and reports swipes through gesture-handler 3 (`usePanGesture` with JS callbacks, `onDeactivate`). A `useTapGesture` competes with the swipe (`useCompetingGestures`); a tap is reported only as its window point, and `PlayArea` names the cell. Works with a finger and with a mouse on the web |
 | `PieceTray`, `PieceShape` | `presentation/components/piece-tray.tsx` | Draws `GameView.pieces` in a row under the board at half the board's cell size; a row too long for the width wraps into more rows, and the cell size shrinks only if the widest piece alone does not fit. Every slot has the box of the largest piece, so a used slot keeps its place. Each piece has its own `usePanGesture` (test id `piece-<slot>`), which reports the drag in window pixels, competing with a `useTapGesture` (test id `piece-tap-<slot>`): a touch let go without moving is a tap, never a drop. While a piece is dragged its slot only hides it (opacity 0): unmounting it would end its gesture mid-drag. `onFinalize` clears the drag however the gesture ends |
 | `PieceDrag` | `presentation/components/piece-drag.ts` | Pure geometry: `anchorAt(finger, cells)`, where the anchor of a dragged piece goes, `cellAt(finger, cells, boardOrigin)`, the board cell it lands on, and `cellUnder(point, boardOrigin)`, the cell under a point, which `cellAt` and a tap on the board both use |
@@ -598,7 +617,7 @@ where a cell is, where a piece lands and which cell a tap hits do not change (`f
 board's box keeps a fixed room on top for the tallest possible stack (1·size; taller stacks get thinner tokens)
 as soon as the view has `layers` anywhere, so the board and the tray never move during a match. The board is
 drawn back to front and each label sits on the top face. The name says nothing about stacks, so any game can use
-it; Lines, Merge and Fit leave it out and draw as before.
+it; Lines, Merge and Fit leave it out, and their filled cells are `raised` instead.
 
 **A bar towards the level's target.** `GameView.progress` is optional: an i18n key and `current/target`. The
 screen draws a bar only when it comes. Hexa Sort's goal count is in its level (`SortLevel.goals`), not in its
@@ -956,14 +975,15 @@ UCAB-hexablock-game/
 │   ├── presentation/           # Interface adapters — driving side
 │   │   ├── screens/            #   shared screens (home, game and level selection, match, victory, defeat),
 │   │   │                       #   no conditionals on the variant
-│   │   ├── components/         #   BoardRenderer (react-native-svg, gesture-handler), HexLayout, HexCell
+│   │   ├── components/         #   BoardRenderer (react-native-svg, gesture-handler), HexLayout, HexCell;
+│   │   │                       #   AppButton, Card, Icon, IconButton, Screen
 │   │   ├── viewmodel/          #   IVariantModule, GameViewModel, GameView, Gesture, MatchOutcome,
 │   │   │                       #   IStatePresenter, IGestureMapper
 │   │   ├── variants/           #   one folder per variant: state presenter and gesture mapper
 │   │   ├── hooks/              #   bridge between the view models and React
 │   │   ├── i18n/               #   i18next setup, Language enum (device language, Spanish otherwise) and
 │   │   │                       #   locales/ (es, en)
-│   │   └── theme/
+│   │   └── theme/              #   colours, game tones, token colours, fonts, spacing and radii
 │   └── main/                   # Frameworks & drivers — composition root: VariantRegistry (one builder per
 │                               # game), LevelCatalog, the database, progress repositories, save and backend
 │                               # use cases with their aspects, games.ts (the home selector's list), the
@@ -1009,7 +1029,7 @@ needs a gesture the board does not emit yet), its state mapper, its stats codec 
 
 The home screen (`presentation/screens/home-screen.tsx`, FUN-01) shows the suite name, a Settings button
 and one button per game. It does not hold the list of games: it receives `games: readonly GameOption[]`.
-`GameOption` (`{ gameId, hasLevels }`) is declared in `presentation/screens/game-option.ts`; `main/games.ts`
+`GameOption` (`{ gameId, hasLevels, tones }`, `tones` being the game's colour in three tones) is declared in `presentation/screens/game-option.ts`; `main/games.ts`
 imports it and builds the list (`GAMES`), and the route `app/index.tsx` passes it to the screen. So the
 dependencies point inward (app → main → presentation) and `presentation/` never imports `main/`.
 

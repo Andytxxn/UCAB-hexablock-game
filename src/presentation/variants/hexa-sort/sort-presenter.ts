@@ -1,26 +1,13 @@
 import { HexCoord } from '@/domain/hex/hex-coord';
-import { ColorStack, TokenColor } from '@/domain/variants/hexa-sort/color-stack';
+import { ColorStack } from '@/domain/variants/hexa-sort/color-stack';
 import { SortLevel } from '@/domain/variants/hexa-sort/sort-level';
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
 import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
+import { COLORS } from '@/presentation/theme/colors';
+import { tokenColor } from '@/presentation/theme/token-colors';
 import { CellView, GameView, PieceView } from '@/presentation/viewmodel/game-view';
 import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
-
-const EMPTY_COLOR = '#E5E0D8';
-/** A colour name the table below does not know, so a new colour in a level file still shows. */
-const FALLBACK_COLOR = '#8A8178';
-/** How each colour name of the level files (SortLevel.colors) looks on screen. */
-const COLORS: ReadonlyMap<TokenColor, string> = new Map([
-  ['red', '#E5534B'],
-  ['orange', '#F0883E'],
-  ['yellow', '#E3B341'],
-  ['green', '#57AB5A'],
-  ['blue', '#4A8FE7'],
-  ['purple', '#986EE2'],
-]);
-
-const screenColor = (color: TokenColor): string => COLORS.get(color) ?? FALLBACK_COLOR;
 
 /**
  * A stack as layers bottom to top (SRT-01): only its top run moves, so every token must show, and its label is
@@ -28,8 +15,8 @@ const screenColor = (color: TokenColor): string => COLORS.get(color) ?? FALLBACK
  */
 const stackLook = (stack: ColorStack) => ({
   label: String(stack.topRun),
-  color: screenColor(stack.top ?? ''),
-  layers: stack.tokens.map(screenColor),
+  color: tokenColor(stack.top ?? ''),
+  layers: stack.tokens.map(tokenColor),
 });
 
 /**
@@ -41,7 +28,7 @@ export class SortPresenter implements IStatePresenter<SortState, SortStats, Sort
   present(state: SortState, stats: SortStats, level?: SortLevel): GameView {
     const cells: CellView[] = [...state.board.coords()].map((coord) => {
       const stack = state.board.get(coord);
-      return stack ? { coord, ...stackLook(stack) } : { coord, label: '', color: EMPTY_COLOR };
+      return stack ? { coord, ...stackLook(stack) } : { coord, label: '', color: COLORS.cellEmpty };
     });
     const { color, layers } = stackLook(state.offered);
     const offered: PieceView = { cells: [HexCoord.of(0, 0)], color, layers };

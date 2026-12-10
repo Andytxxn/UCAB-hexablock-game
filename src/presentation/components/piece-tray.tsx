@@ -7,12 +7,11 @@ import {
 } from 'react-native-gesture-handler';
 import Svg from 'react-native-svg';
 
+import { COLORS } from '@/presentation/theme/colors';
 import type { PieceView } from '@/presentation/viewmodel/game-view';
 
 import { HexCell } from './hex-cell';
 import { Bounds, HexLayout, Point } from './hex-layout';
-
-const BORDER_COLOR = '#B9B1A5';
 
 /** Where a drag is, in window pixels, as gesture-handler reports it. */
 export type DragHandlers = {
@@ -61,7 +60,8 @@ export function PieceShape({
               center={center}
               color={piece.color}
               layers={piece.layers}
-              stroke={BORDER_COLOR}
+              raised
+              stroke={COLORS.cellBorder}
               strokeWidth={1}
             />
           );
