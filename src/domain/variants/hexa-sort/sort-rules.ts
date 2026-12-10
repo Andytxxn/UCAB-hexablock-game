@@ -1,6 +1,6 @@
 import { GameEvent, GameLost, GameWon } from '../../engine/game-event';
 import { IGameRules, Turn } from '../../engine/game-rules';
-import { IPieceSource, SeededDrawCursor } from '../../engine/piece-source';
+import { IPieceSource, SeededDrawCursor } from '../../pieces/piece-source';
 import { ColorStack } from './color-stack';
 import { PlaceStackMove } from './place-stack-move';
 import { SortState } from './sort-state';

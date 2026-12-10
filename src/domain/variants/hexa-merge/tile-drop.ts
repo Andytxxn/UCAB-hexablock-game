@@ -1,6 +1,6 @@
-import { SeededDrawCursor } from '../../engine/piece-source';
-import { RandomPieceSource } from '../../engine/random-piece-source';
-import { IRandom } from '../../engine/random';
+import { SeededDrawCursor } from '../../pieces/piece-source';
+import { RandomPieceSource } from '../../pieces/random-piece-source';
+import { IRandom } from '../../pieces/random';
 import { HexBoard } from '../../hex/hex-board';
 import { NumberTile } from './number-tile';
 

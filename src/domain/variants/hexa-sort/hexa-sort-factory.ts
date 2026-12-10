@@ -1,5 +1,5 @@
-import { IRandom } from '../../engine/random';
-import { ISeedSource } from '../../engine/seed-source';
+import { IRandom } from '../../pieces/random';
+import { ISeedSource } from '../../pieces/seed-source';
 import { BaseVariantFactory } from '../../engine/variant-factory';
 import { HexBoard } from '../../hex/hex-board';
 import { HexagonShape } from '../../hex/hexagon-shape';

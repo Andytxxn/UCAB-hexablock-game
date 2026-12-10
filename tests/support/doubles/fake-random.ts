@@ -1,4 +1,4 @@
-import { IRandom } from '@/domain/engine/random';
+import { IRandom } from '@/domain/pieces/random';
 
 /** Returns the given values by draw index, whatever the seed; past the end, the last one. */
 export class FakeRandom implements IRandom {

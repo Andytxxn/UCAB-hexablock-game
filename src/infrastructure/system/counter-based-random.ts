@@ -1,4 +1,4 @@
-import { IRandom } from '@/domain/engine/random';
+import { IRandom } from '@/domain/pieces/random';
 
 const GOLDEN_GAMMA = 0x9e3779b9;
 const TWO_POW_32 = 2 ** 32;

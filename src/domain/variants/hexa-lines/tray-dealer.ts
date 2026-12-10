@@ -1,4 +1,4 @@
-import { IPieceSource, SeededDrawCursor } from '../../engine/piece-source';
+import { IPieceSource, SeededDrawCursor } from '../../pieces/piece-source';
 import { Tray } from '../../engine/tray';
 import { TrayPiece } from './tray-piece';
 

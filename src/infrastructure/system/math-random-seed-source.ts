@@ -1,4 +1,4 @@
-import { ISeedSource } from '@/domain/engine/seed-source';
+import { ISeedSource } from '@/domain/pieces/seed-source';
 
 const TWO_POW_32 = 2 ** 32;
 

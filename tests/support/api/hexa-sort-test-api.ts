@@ -1,7 +1,7 @@
 import { GameLost, GameWon } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { IMatch } from '@/domain/engine/match';
-import { IRandom } from '@/domain/engine/random';
+import { IRandom } from '@/domain/pieces/random';
 import { HexBoard } from '@/domain/hex/hex-board';
 import { Difficulty } from '@/domain/levels/difficulty';
 import { InvalidLevelError } from '@/domain/levels/invalid-level-error';
