@@ -21,6 +21,7 @@ import { FONTS } from '@/presentation/theme/fonts';
 import { RADIUS, SPACING } from '@/presentation/theme/metrics';
 
 import type { GameOption } from './game-option';
+import { startOver } from './start-over';
 
 type Props = {
   login: IUseCase<LoginInput, AuthSession>;
@@ -94,7 +95,7 @@ export function AccountScreen({
       games.map(({ gameId }) => syncProgress.execute({ gameId })),
     );
     const syncFailed = syncs.some(({ status }) => status === 'rejected');
-    router.dismissTo({ pathname: '/', params: syncFailed ? { sync: 'failed' } : {} });
+    startOver(router, { pathname: '/', params: syncFailed ? { sync: 'failed' } : {} });
   };
 
   const toggleMode = () => {

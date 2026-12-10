@@ -1,4 +1,10 @@
 {
+  "welcome": {
+    "signIn": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "playAsGuest": "Jugar como invitado",
+    "note": "Como invitado, tu progreso se guarda en este teléfono. Con una cuenta se sincroniza y apareces en el ranking."
+  },
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Ajustes",

@@ -36,8 +36,9 @@ export default function RootLayout() {
           contentStyle: styles.content,
         }}
       >
-        {/* Home has its own top row, with the settings button. */}
+        {/* Home has its own top row, with the settings button; the welcome has nowhere to go back to. */}
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
       </Stack>
     </GestureHandlerRootView>
   );

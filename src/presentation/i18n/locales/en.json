@@ -1,4 +1,10 @@
 {
+  "welcome": {
+    "signIn": "Sign in",
+    "register": "Create account",
+    "playAsGuest": "Play as guest",
+    "note": "As a guest, your progress is saved on this phone. With an account it syncs and you appear on the leaderboard."
+  },
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Settings",

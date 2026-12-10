@@ -1,24 +1,33 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
-import { Text } from 'react-native';
 
+import { GetPreferencesUseCase } from '@/application/use-cases/get-preferences';
 import { LoginUseCase } from '@/application/use-cases/login';
 import { RegisterUseCase } from '@/application/use-cases/register';
+import { SavePreferencesUseCase } from '@/application/use-cases/save-preferences';
+import { GAMES } from '@/main/games';
 import { initI18n } from '@/presentation/i18n/i18n';
 import { Language } from '@/presentation/i18n/language';
 import { AccountScreen } from '@/presentation/screens/account-screen';
+import { HomeScreen } from '@/presentation/screens/home-screen';
+import { SettingsScreen } from '@/presentation/screens/settings-screen';
+import { WelcomeScreen } from '@/presentation/screens/welcome-screen';
 import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
 import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
+import { InMemoryPreferencesRepository } from '@tests/support/doubles/in-memory-preferences-repository';
+import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
 import { RecordingSyncProgress } from '@tests/support/doubles/recording-sync-progress';
+import { SessionMother } from '@tests/support/mothers/session-mother';
 
 /**
- * Testing API of the screens (TST-10): the real screens, in English, used the way the player uses them. Behind the
- * account screen are the real use cases, against a fake backend with no accounts, so it refuses every sign-in and
- * the player stays on the screen.
+ * Testing API of the screens (TST-10, TST-11): the real screens, in English, used the way the player uses them.
+ * Behind them are the real use cases, against a fake backend with no accounts, so it refuses every sign-in and the
+ * player stays on the account screen.
  */
 export class AppTestAPI {
   private readonly backend = new FakeAuthGateway();
   private earlierTry: string | null = null;
+  private signedIn = false;
 
   /** An earlier try on the same screen, which the backend refuses: it has no accounts. */
   givenThePlayerTriedToSignInWith(email: string): this {
@@ -26,9 +35,20 @@ export class AppTestAPI {
     return this;
   }
 
+  /** The device keeps a session from before. */
+  givenThePlayerIsSignedIn(): this {
+    this.signedIn = true;
+    return this;
+  }
+
+  async whenTheAppOpens(): Promise<this> {
+    await this.openTheAppAt('/');
+    return this;
+  }
+
   /** The player types it where the email goes, with a password, and signs in. */
   async whenThePlayerSignsInWith(email: string): Promise<this> {
-    await this.openTheAccountScreen();
+    await this.openTheAppAt('/account');
     if (this.earlierTry !== null) {
       await this.signIn(this.earlierTry);
       await screen.findByText('Wrong email or password');
@@ -37,8 +57,34 @@ export class AppTestAPI {
     return this;
   }
 
+  /** From the welcome, which the app opens on without a session. */
+  async whenThePlayerPlaysAsGuest(): Promise<this> {
+    await this.openTheAppAt('/');
+    await this.press('Play as guest');
+    return this;
+  }
+
+  /** From home, through the settings. */
+  async whenThePlayerSignsOut(): Promise<this> {
+    await this.openTheAppAt('/');
+    await this.press('Settings');
+    await this.press('Sign out');
+    return this;
+  }
+
   thenThePlayerReads(text: string): this {
     expect(screen.getByText(text)).toBeOnTheScreen();
+    return this;
+  }
+
+  thenThePlayerIsOnTheWelcome(): this {
+    expect(screen.getByText('Play as guest')).toBeOnTheScreen();
+    return this;
+  }
+
+  thenThePlayerSeesTheGames(...names: string[]): this {
+    expect(screen.queryByText('Play as guest')).not.toBeOnTheScreen();
+    names.forEach((name) => expect(screen.getByText(name)).toBeOnTheScreen());
     return this;
   }
 
@@ -47,12 +93,27 @@ export class AppTestAPI {
     return this;
   }
 
-  private async openTheAccountScreen(): Promise<void> {
+  private async openTheAppAt(initialUrl: string): Promise<void> {
     initI18n(Language.English);
     const session = new InMemoryAuthSession();
+    if (this.signedIn) await session.save(SessionMother.ofAna());
+    const preferences = new InMemoryPreferencesRepository();
+    const getPreferences = new GetPreferencesUseCase(preferences, {
+      language: Language.English,
+      soundOn: true,
+    });
+    const savePreferences = new SavePreferencesUseCase(preferences, new RecordingSoundPlayer());
     await renderRouter(
       {
-        index: () => <Text>home</Text>,
+        index: () => <HomeScreen games={GAMES} session={session} />,
+        welcome: () => <WelcomeScreen colors={GAMES.map(({ tones }) => tones.main)} />,
+        settings: () => (
+          <SettingsScreen
+            getPreferences={getPreferences}
+            savePreferences={savePreferences}
+            session={session}
+          />
+        ),
         account: () => (
           <AccountScreen
             login={new LoginUseCase(this.backend, session)}
@@ -62,8 +123,19 @@ export class AppTestAPI {
           />
         ),
       },
-      { initialUrl: '/account' },
+      { initialUrl },
     );
+    await this.settle();
+  }
+
+  private async press(button: string): Promise<void> {
+    await fireEvent.press(screen.getByRole('button', { name: button }));
+    await this.settle();
+  }
+
+  /** Lets what the screens read on opening arrive: the session and the preferences. */
+  private async settle(): Promise<void> {
+    await act(async () => {});
   }
 
   private async signIn(email: string): Promise<void> {

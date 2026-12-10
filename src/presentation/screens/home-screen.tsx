@@ -24,12 +24,13 @@ type Props = {
 
 /**
  * Home (FUN-01): a greeting, settings and the game selector. Knows no variant: it only gets data.
+ * With no session it opens the welcome instead, unless `?guest=1` says the player already chose to go on as a guest.
  * `?sync=failed` comes from the account screen when signing in could not sync every game.
  */
 export function HomeScreen({ games, session }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { sync } = useLocalSearchParams<{ sync?: string }>();
+  const { sync, guest } = useLocalSearchParams<{ sync?: string; guest?: string }>();
   /** `undefined` until the session is read for the first time; `null` for a guest. */
   const [user, setUser] = useState<AuthSession | null>();
 
@@ -37,15 +38,17 @@ export function HomeScreen({ games, session }: Props) {
     let active = true;
     void session
       .current()
-      // A session that cannot be read never leaves the app blank: the player goes on as a guest.
-      .catch(() => null)
       .then((current) => {
-        if (active) setUser(current);
-      });
+        if (!active) return;
+        if (current === null && guest === undefined) router.replace('/welcome');
+        else setUser(current);
+      })
+      // A session that cannot be read never leaves the app blank: the player goes on as a guest.
+      .catch(() => active && setUser(null));
     return () => {
       active = false;
     };
-  }, [session]);
+  }, [session, guest, router]);
 
   // Read again every time home comes back into focus; until the answer arrives it shows what it had.
   useFocusEffect(readSession);

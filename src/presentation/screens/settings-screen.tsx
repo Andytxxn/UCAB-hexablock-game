@@ -15,6 +15,8 @@ import { COLORS } from '@/presentation/theme/colors';
 import { FONTS } from '@/presentation/theme/fonts';
 import { RADIUS, SPACING } from '@/presentation/theme/metrics';
 
+import { startOver } from './start-over';
+
 type Props = {
   getPreferences: IUseCase<void, Preferences>;
   savePreferences: IUseCase<Preferences, void>;
@@ -73,7 +75,7 @@ export function SettingsScreen({ getPreferences, savePreferences, session, versi
 
   const signOut = async () => {
     await session.clear();
-    setUser(null);
+    startOver(router, '/welcome');
   };
 
   return (
