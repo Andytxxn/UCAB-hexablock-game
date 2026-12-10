@@ -35,7 +35,10 @@ export default function RootLayout() {
           headerTitleStyle: styles.headerTitle,
           contentStyle: styles.content,
         }}
-      />
+      >
+        {/* Home has its own top row, with the settings button. */}
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+      </Stack>
     </GestureHandlerRootView>
   );
 }

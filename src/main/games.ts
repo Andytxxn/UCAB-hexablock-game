@@ -7,7 +7,7 @@ import { TONES } from '@/presentation/theme/game-tones';
 
 /**
  * Games shown in the home selector, in order. A new game is one entry here, with the tones of its colour, plus
- * its name in each locale.
+ * its name (`games`) and its description (`gameDescriptions`) in each locale.
  * Will be derived from the VariantRegistry once the variant modules exist.
  */
 export const GAMES: readonly GameOption[] = [

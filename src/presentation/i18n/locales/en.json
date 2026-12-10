@@ -2,11 +2,12 @@
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Settings",
-    "chooseGame": "Choose a game",
     "signIn": "Sign in",
-    "signOut": "Sign out",
-    "signedInAs": "Signed in as {{username}}",
-    "syncFailed": "Your progress could not be synced. It will sync after your next match."
+    "syncFailed": "Your progress could not be synced. It will sync after your next match.",
+    "greeting": "Hi, {{username}}!",
+    "greetingGuest": "Hi, player!",
+    "question": "What shall we play today?",
+    "guest": "You're playing as a guest"
   },
   "settings": {
     "title": "Settings",
@@ -85,5 +86,11 @@
     "hexa-fit": "Hexa Fit",
     "hexa-sort": "Hexa Sort",
     "hexa-merge": "Hexa Merge"
+  },
+  "gameDescriptions": {
+    "hexa-lines": "Place pieces and complete lines in three directions",
+    "hexa-fit": "Fit the pieces together to fill the figure",
+    "hexa-sort": "Stack the tokens and group them by colour",
+    "hexa-merge": "Slide and merge equal numbers"
   }
 }

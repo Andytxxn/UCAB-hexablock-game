@@ -2,11 +2,12 @@
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Ajustes",
-    "chooseGame": "Elige un juego",
     "signIn": "Iniciar sesión",
-    "signOut": "Cerrar sesión",
-    "signedInAs": "Sesión iniciada como {{username}}",
-    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida."
+    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida.",
+    "greeting": "¡Hola, {{username}}!",
+    "greetingGuest": "¡Hola, jugador!",
+    "question": "¿A qué jugamos hoy?",
+    "guest": "Juegas como invitado"
   },
   "settings": {
     "title": "Ajustes",
@@ -85,5 +86,11 @@
     "hexa-fit": "Hexa Fit",
     "hexa-sort": "Hexa Sort",
     "hexa-merge": "Hexa Merge"
+  },
+  "gameDescriptions": {
+    "hexa-lines": "Coloca piezas y completa líneas en tres direcciones",
+    "hexa-fit": "Encaja las piezas hasta llenar la figura",
+    "hexa-sort": "Apila las fichas y junta las del mismo color",
+    "hexa-merge": "Desliza y une los números iguales"
   }
 }
