@@ -19,7 +19,7 @@ import { Run, SortBoardMother } from '../mothers/sort-board-mother';
 import { SortLevelMother } from '../mothers/sort-level-mother';
 
 /** How the screen paints the tokens these tests use. */
-const TOKEN_ON_SCREEN: Record<'red' | 'blue', string> = { red: '#E5534B', blue: '#4A8FE7' };
+const TOKEN_ON_SCREEN: Record<'red' | 'blue', string> = { red: '#FF5A5F', blue: '#3FA9FF' };
 
 /** What a slot of the tray shows. */
 export type SlotShown = 'a piece' | 'empty';

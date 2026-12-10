@@ -7,6 +7,7 @@ import {
 } from 'react-native-gesture-handler';
 import Svg, { G, Text as SvgText } from 'react-native-svg';
 
+import { COLORS } from '@/presentation/theme/colors';
 import type { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
 
@@ -24,9 +25,6 @@ type Props = {
    */
   onTapAt?: (window: Point) => void;
 };
-
-const BORDER_COLOR = '#B9B1A5';
-const TEXT_COLOR = '#3A332B';
 
 /**
  * Draws any GameView as hexagons and reports what the player does on it. It knows no variant: each cell
@@ -73,14 +71,14 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
                   center={center}
                   color={cell.color}
                   layers={cell.layers}
-                  stroke={BORDER_COLOR}
+                  stroke={COLORS.cellBorder}
                   strokeWidth={2}
                 />
                 {cell.label !== '' && (
                   <SvgText
                     x={top.x}
                     y={top.y}
-                    fill={TEXT_COLOR}
+                    fill={COLORS.ink}
                     fontSize={cellSize * 0.5}
                     fontWeight="bold"
                     textAnchor="middle"
