@@ -79,14 +79,14 @@ main, app ────┘
   them.
 - `ports/out/` — **driven** (secondary) ports: the interfaces the use cases need from the outside, such as
   repositories, the level source, the API client and the clock. `infrastructure/` implements them.
-- The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/engine/`.
+- The random generator is the exception: the rules need it, so `IRandom` is declared in `domain/pieces/`.
   `infrastructure/system/` implements it and `main/` injects it into the variant factories.
 - `IRandom` is pure (team decision, 2026-12-02): `at(seed, draw)` returns the same value in [0, 1) for the
   same seed and draw. A variant that draws at random keeps its seed and its draw count in its state, so undo and a
   restored state rewind the draws too: undoing a Hexa Merge move and repeating it spawns the same tile, so
   undo cannot be used to re-roll. `CounterBasedRandom` hashes (seed, draw) with a SplitMix-style step and the
   MurmurHash3 finalizer; tests use any fixed seed (MRG-08, TST-04).
-- The seed of each new match comes from `ISeedSource` (`domain/engine/seed-source.ts`, team decision 2026-12-03),
+- The seed of each new match comes from `ISeedSource` (`domain/pieces/seed-source.ts`, team decision 2026-12-03),
   injected into the factory of a variant that draws at random next to `IRandom`; `createMatch` takes no seed.
   `MathRandomSeedSource` (`infrastructure/system/`) takes an unsigned 32-bit seed from `Math.random`; only the
   seed comes from the platform, every draw of the match then comes from it.
@@ -249,7 +249,8 @@ game's moves, stats and progress together without the use case knowing which gam
 ## Generic engine
 
 The engine lives in `src/domain/engine/` and knows no variant. Each variant brings its cell, move and state
-types and plugs in its rules, scoring and factory.
+types and plugs in its rules, scoring and factory. Undo is in `src/domain/engine/undo/`; where the pieces and
+the randomness come from is in `src/domain/pieces/`, which the engine never imports: only the variants use it.
 
 | Piece | File | Pattern / role |
 |---|---|---|
@@ -258,14 +259,13 @@ types and plugs in its rules, scoring and factory.
 | `IScoringPolicy<TStats>` | `scoring-policy.ts` | **Strategy**: what a variant measures. `TStats` is its own shape (score, stars, moves, time); the policy creates it (`initialStats`), updates it after each accepted turn from the turn's events alone (`update`), closes it (`final`, for example with the elapsed time read from `IClock`), and says which stats stay after an undo or a redo (`afterRestore`): the ones saved with the state, or, in Hexa Fit, the current ones. It keeps nothing between calls |
 | `IProgressModel`, `HighScoreProgressModel`, `LevelProgressModel` | `../progress/progress-model.ts`, `../progress/high-score-progress-model.ts`, `../progress/level-progress-model.ts` | **Strategy**: how a finished match becomes progress, a high score or the best result per level (ENG-06). Each factory returns its model from `createProgressModel` |
 | `ILevelUnlockPolicy`, `PreviousLevelCompletedUnlock` | `../progress/level-unlock-policy.ts`, `../progress/previous-level-completed-unlock.ts` | **Strategy**: when a level is locked, unlocked or completed. `GetLevelsUseCase` is built with one |
-| `UndoableMatch`, `IMatch`, `IUndoable` | `undoable-match.ts`, `match.ts`, `undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
-| `Snapshot`, `IRestorable`, `SnapshotHistory` | `snapshot.ts`, `snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. Whether an undone move still counts in the stats is the scoring policy's call (`afterRestore`). Undo and redo work only while the match can continue, not after it is won or lost |
+| `UndoableMatch`, `IMatch`, `IUndoable` | `undo/undoable-match.ts`, `match.ts`, `undo/undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
+| `Snapshot`, `IRestorable`, `SnapshotHistory` | `undo/snapshot.ts`, `undo/snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. Whether an undone move still counts in the stats is the scoring policy's call (`afterRestore`). Undo and redo work only while the match can continue, not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
-| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `piece-source.ts`, `random-piece-source.ts`, `fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack comes from its own source with the same interface, `RandomStackSource`. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
-| `Tray<TPiece>`, `TraySlot<TPiece>` | `tray.ts`, `tray-slot.ts` | The pieces a variant offers to choose from (Hexa Lines today). Kept in the engine, not in a variant, because it knows nothing of any variant's pieces. A used slot keeps its place, so the others do not move; `slots()` gives every slot with `isUsed`, so the screen reads the tray size from the tray, not from the config. `use(slot)` puts a piece on the board. It has no way to take a piece back: nothing needs it yet, and a variant that does (Hexa Fit) will add it where it is used, so no variant carries a method it never calls (ISP). `TPiece` is unbounded: the tray only holds pieces |
-| `IRandom` | `random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/support/doubles/fake-random.ts`, which returns fixed values by draw |
+| `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `../pieces/piece-source.ts`, `../pieces/random-piece-source.ts`, `../pieces/fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack comes from its own source with the same interface, `RandomStackSource`. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
+| `IRandom` | `../pieces/random.ts` | Port for randomness, implemented by `CounterBasedRandom` in `infrastructure/system/` (see "Ports"). Tests use `tests/support/doubles/fake-random.ts`, which returns fixed values by draw |
 
 A move returns the `Turn` it played (the new state and its events, which the screen can animate) or
 `undefined` when it was rejected, because the move is not allowed or the match is over (team decision
@@ -328,7 +328,7 @@ untrusted data (storage, the API, level files) is validated where it enters, in 
 
 **A match changes in one place.** The application starts a match with `factory.createMatch(bus, level?)`, which returns the `IMatch` to play and undo with. It is always the decorator, so no move can skip the undo history, and the application never asks which variant it plays. The match screen shows the undo and redo buttons only while `canUndo()` or `canRedo()` is true, so they never appear in Hexa Lines and Hexa Sort, nor in Hexa Fit before the first move. `tests/architecture/single-entry-point.test.ts` fails if code outside `src/domain/engine/` builds a `GameEngine` or an `UndoableMatch`, or imports `game-engine`, `snapshot` or `snapshot-history`, since TypeScript has no package-private members.
 
-**ISP, a deliberate trade-off.** `IPlayable` (`playable.ts`) and `IUndoable` (`undoable.ts`) stay separate,
+**ISP, a deliberate trade-off.** `IPlayable` (`playable.ts`) and `IUndoable` (`undo/undoable.ts`) stay separate,
 and the engine implements only `IPlayable`. But `IMatch` (`match.ts`), what the application plays, joins
 both, so every match has the undo methods, even in Hexa Lines and Hexa Sort, whose limit is 0. That bends
 ISP on purpose: the application never has to check whether a game can undo, so there is no variant check
@@ -373,7 +373,8 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | Piece | File | Role |
 |---|---|---|
 | `Color` | `color.ts` | The cell: the colour of the piece that filled it. The UI decides how it looks |
-| `TrayPiece` | `tray-piece.ts` | A piece on offer: a `Piece` in a fixed orientation plus its colour. The state holds them in the engine's `Tray<TrayPiece>` |
+| `TrayPiece` | `tray-piece.ts` | A piece on offer: a `Piece` in a fixed orientation plus its colour. The state holds them in a `Tray<TrayPiece>` |
+| `Tray<TPiece>`, `TraySlot<TPiece>` | `tray.ts`, `tray-slot.ts` | The pieces on offer. It lives here because only Hexa Lines uses it (team decision 2026-12-10, replacing that of 2026-12-05, which kept it in the engine). A used slot keeps its place, so the others do not move; `slots()` gives every slot with `isUsed`, so the screen reads the tray size from the tray, not from the config. `use(slot)` puts a piece on the board. It has no way to take a piece back, because nothing needs it (ISP). `TPiece` is unbounded: the tray only holds pieces |
 | `TrayDealer` | `tray-dealer.ts` | Deals a full tray with `traySize` draws in a row from the piece source, from the `SeededDrawCursor` in the state |
 | `PlacePieceMove` | `place-piece-move.ts` | The move: a tray slot and the cell its anchor goes on |
 | `LinesState` | `lines-state.ts` | The board, the tray and the cursor of the next tray |
@@ -445,7 +446,7 @@ Team decisions (2026-12-04):
 - **Moves**: place, remove and rotate a piece (§1.5). Only a piece on offer turns, 60° at a time, and turning
   counts as a move; a placed piece is removed, turned and placed again.
 - **Pieces on offer**: the board alone says which pieces are placed; every other piece of the level is on
-  offer. There is no tray to keep in step with the board, and no `release` on the engine's `Tray` (ISP).
+  offer. There is no tray to keep in step with the board, and no `release` on Hexa Lines' `Tray` (ISP).
 - **Stars**: completing the level is 1 star, plus 1 within the level's `parMoves` and 1 within its
   `parSeconds`.
 - **Score**: the only criterion of the record and of the leaderboard. `1000 × stars + 500 × max(0, 1 −
@@ -937,9 +938,11 @@ UCAB-hexablock-game/
 │   ├── domain/                 # Entities — business rules as classes, plain data and enums
 │   │   ├── shared/             #   types used by several modules: GameId, IClock
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
-│   │   ├── engine/             #   IMatch, GameEngine, IGameRules, BaseGameRules, GameState, Turn,
-│   │   │                       #   undo (UndoableMatch, Snapshot, SnapshotHistory), events, IPieceSource,
-│   │   │                       #   IScoringPolicy, IRandom, ISeedSource, IGameVariantFactory (Abstract Factory)
+│   │   ├── engine/             #   IMatch, GameEngine, IGameRules, GameState, Turn, events,
+│   │   │   │                   #   IScoringPolicy, IGameVariantFactory (Abstract Factory)
+│   │   │   └── undo/           #   UndoableMatch, IUndoable, Snapshot, SnapshotHistory
+│   │   ├── pieces/             #   where pieces and randomness come from: IPieceSource and its sources, IRandom,
+│   │   │                       #   ISeedSource
 │   │   ├── levels/             #   level definitions: LevelDefinition, Difficulty, LevelBuilder,
 │   │   │                       #   InvalidLevelError (FitLevel and SortLevel live in their variants)
 │   │   ├── progress/           #   everything a player's progress is: GameProgress, IProgressModel,
