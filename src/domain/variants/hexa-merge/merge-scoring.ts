@@ -15,6 +15,10 @@ export class MergeScoring implements IScoringPolicy<MergeStats> {
     return stats.plus(merges.reduce((sum, e) => sum + e.points, 0));
   }
 
+  afterRestore(_current: MergeStats, restored: MergeStats): MergeStats {
+    return restored;
+  }
+
   final(stats: MergeStats): MergeStats {
     return stats;
   }

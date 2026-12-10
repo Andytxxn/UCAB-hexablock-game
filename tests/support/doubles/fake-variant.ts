@@ -113,6 +113,10 @@ export class FakeScoring implements IScoringPolicy<FakeStats> {
     return { ...stats, points, moves: stats.moves + 1 };
   }
 
+  afterRestore(_current: FakeStats, restored: FakeStats): FakeStats {
+    return restored;
+  }
+
   final(stats: FakeStats): FakeStats {
     return { ...stats, elapsedMs: this.clock.now() - stats.startedAt };
   }

@@ -180,8 +180,20 @@ describe('Hexa Fit (FIT-01 to FIT-06, FUN-06, FUN-08)', () => {
     game
       .thenTheFigureIsEmpty()
       .thenTheShapeOfPieceIs('b', [0, 0], [1, 0], [1, 1])
-      .thenTheMovesAre(0)
       .thenThereIsNothingToUndo();
+  });
+
+  it('should_keep_the_undone_moves_in_the_count_when_the_player_undoes', () => {
+    // Arrange
+    const game = new HexaFitTestAPI()
+      .givenThePlayerHasPlaced('a', [0, 0])
+      .givenThePlayerHasRemoved('a');
+
+    // Act
+    game.whenThePlayerUndoes();
+
+    // Assert
+    game.thenPieceCovers('a', [0, 0], [1, 0]).thenTheMovesAre(2);
   });
 
   it('should_place_the_piece_again_when_the_undone_move_is_redone', () => {

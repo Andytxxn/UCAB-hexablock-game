@@ -34,6 +34,10 @@ export class LinesScoring implements IScoringPolicy<LinesStats> {
     );
   }
 
+  afterRestore(_current: LinesStats, restored: LinesStats): LinesStats {
+    return restored;
+  }
+
   final(stats: LinesStats): LinesStats {
     return stats;
   }

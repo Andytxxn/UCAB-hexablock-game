@@ -12,9 +12,9 @@ export interface FitPar {
 }
 
 /**
- * The score of Hexa Fit (FIT-06, team decision 2026-12-05). Every accepted turn is one move; an undone move
- * no longer counts, since undo restores the stats. Completing the level is 1 star, plus 1 within `parMoves` and 1 within
- * `parSeconds`. The score is `1000 × stars + 500 × max(0, 1 − moves / (2 × parMoves)) + 499 × max(0, 1 −
+ * The score of Hexa Fit (FIT-06, team decision 2026-12-05). Every accepted turn is one move, and an undone
+ * one still counts (team decision 2026-12-10). Completing the level is 1 star, plus 1 within `parMoves` and 1
+ * within `parSeconds`. The score is `1000 × stars + 500 × max(0, 1 − moves / (2 × parMoves)) + 499 × max(0, 1 −
  * seconds / (2 × parSeconds))`, rounded: the two bonuses add up to less than 1000, so more stars always score
  * more. A level not completed scores 0. The match's start is read once, when the scoring of a match is made.
  */
@@ -46,6 +46,11 @@ export class FitScoring implements IScoringPolicy<FitStats> {
         499 * Math.max(0, 1 - seconds / (2 * parSeconds)),
     );
     return new FitStats(stats.number, LevelState.Completed, stars, moves, seconds, score);
+  }
+
+  /** Undo and redo are no moves, and they take none off the count. */
+  afterRestore(current: FitStats): FitStats {
+    return current;
   }
 
   /** A completed match keeps its stats; an unfinished one gets the time spent and still scores 0. */

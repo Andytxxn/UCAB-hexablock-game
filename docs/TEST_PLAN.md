@@ -15,14 +15,14 @@ Tick a test when it is implemented in the new architecture and seen failing once
 
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
-| 1. Unit, domain | 6 | 120 | TST-01, TST-02, TST-03 |
+| 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 9 | 39 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 19 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
 | 5. UI | 8 | 25 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **37** | **304** | |
+| **Total** | **37** | **305** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -142,6 +142,7 @@ End of match
 Undo and redo
 
 - [x] `should_undo_every_move_back_to_the_start_when_the_player_keeps_undoing`
+- [x] `should_keep_the_undone_moves_in_the_count_when_the_player_undoes`
 - [x] `should_place_the_piece_again_when_the_undone_move_is_redone`
 
 Score
