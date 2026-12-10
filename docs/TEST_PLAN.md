@@ -19,17 +19,17 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | 2. Unit, application | 9 | 39 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 19 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
-| 5. UI | 7 | 22 | TST-10, TST-11 |
+| 5. UI | 8 | 25 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **36** | **301** | |
+| **Total** | **37** | **304** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
 the 8 of the view model, the gesture mappers and the presenters, the 34 under `src/infrastructure/` and
-`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7. The 9 old screen and component tests
+`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7 and 5.8. The 9 old screen and component tests
 that were under `src/presentation/` were removed without waiting for it (team decision, 2026-12-09), so
-`src/` holds no test file and, until section 5 is written, only the account screen is rendered in a test.
+`src/` holds no test file and, until section 5 is written, only the account, welcome, home and settings screens are rendered in a test.
 
 ---
 
@@ -624,6 +624,14 @@ variant, so no screen is tested per game.
 `tests/ui/account.test.tsx` · `AppTestAPI` (TST-10, SPEC §10)
 
 - [x] `should_ask_for_the_email_without_calling_the_backend_when_a_username_is_typed_instead`
+
+### 5.8 Welcome
+
+`tests/ui/welcome.test.tsx` · `AppTestAPI` (FUN-01, TST-11)
+
+- [x] `should_show_the_welcome_when_the_app_opens_without_a_session`
+- [x] `should_show_the_games_when_the_player_plays_as_guest`
+- [x] `should_return_to_the_welcome_when_the_player_signs_out`
 
 ---
 
