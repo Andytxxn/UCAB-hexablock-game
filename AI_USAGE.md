@@ -374,6 +374,17 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - `android.package` `com.ucab.hexablock` in `app.json`; `eas.json` with both APK profiles, remote version codes incremented on `production` builds and internal distribution on `preview`; a README section on building, installing and downloading the APK. `npx expo export --platform android` built the bundle with the Render URL inlined; lint, typecheck and the 347 tests passed. A typecheck error turned out to be a stale local typed-routes file, ignored by git, which was set aside.
 - **Team modifications:** The team set the requirements (two APK profiles, the Render URL, no app code changes, the EAS build run by the team) and accepted the package name and the rest of the configuration after review.
 
+### Entry 018 — Visual theme and base components
+
+- **Dates:** 2026-12-10 · **Authors:** Isabella Napolitano · **Branches / PRs:** `feature/visual-theme-and-base-components`
+- **Task:** Give the app one visual base (colours, fonts, spacing and base components) for the screen redesigns to come, and bring the boards to it.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
+  - 2026-12-10: plan first, then build the theme with colour codes proposed by the AI, Fredoka and Nunito loaded with `startApp`, `AppButton`, `Card`, `IconButton` and `Screen`, each game's colour as data in `GameOption`, the four presenters on the theme's palette and filled cells in relief, with no change to the domain, the infrastructure, `app.json` or the board's geometry.
+- **Result obtained:**
+  - `presentation/theme/`, the base components, the fonts and header in `app/_layout.tsx`, `GameOption.tones`, `CellView.raised` and the README section. Lint, typecheck and the 347 tests passed, with no new test. The relief first came out on the right side only, because it reused `HexLayout.side`, whose corners are wrong; screenshots showed it and it was fixed in `HexCell`.
+- **Team modifications:** The team asked for a shared theme (brand colours, three tones per game, one token palette, fonts, spacing) and base components, with no screen redesigned yet. Reviewing the plan, it accepted the palette with its computed contrast, the relief drawn inside the hexagon so the board keeps its size, each game's tones as data in GAMES named by colour rather than by game, and changing the two colour literals in match-view-test-api.ts (no test changed). It asked for AppButton to scale with Pressable's pressed state instead of reanimated, and not to add a second "Tools Used" row, already in #49. The team accepted the extra commit that fixes the relief on the left side, and left the wrong corners in HexLayout.side (the 3D stacks of Hexa Sort shaded on one side only) for a later task. Tested by hand in the browser.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
