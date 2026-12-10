@@ -679,3 +679,47 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 15:55:36 UTC-04:00 · `feature/visual-theme-and-base-components` · session `2ec15f3f`
 
 > El PR #50 tiene conflicto en docs/ai-usage/prompts/isabella-napolitano.md porque se fusionó el #49. Cambia a la rama feature/visual-theme-and-base-components (si hay cambios sin commitear del log, llévalos contigo), haz git pull de develop y fusiona develop en la rama con un merge, no rebase. En el log de prompts deja las entradas de los dos lados, en orden por fecha y hora, sin perder ni duplicar ninguna. Si hay conflicto en AI_USAGE.md o el README, deja también las dos versiones. Corre npm test, npm run typecheck y lint, y si todo está en verde haz push a la misma rama. Dime cuántos tests pasan.
+
+## 2026-12-10 15:59:00 UTC-04:00 · `feature/visual-theme-and-base-components` · session `2ec15f3f`
+
+> git switch develop && git pull
+
+## 2026-12-10 15:59:57 UTC-04:00 · `develop` · session `09c8aef3`
+
+> /start-task feature welcome-home-and-settings
+
+## 2026-12-10 16:01:26 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
+
+> <pasted_content id="9e6a">
+> Lee CLAUDE.md, docs/TESTING.md, tests/support/api/app-test-api.tsx, tests/ui/account.test.tsx, src/app/, src/presentation/screens/ (home, settings y account), src/presentation/components/ y src/presentation/theme/.
+> Quiero planear, sin escribir código todavía, el rediseño de la entrada a la app con los componentes y el tema que ya existen (Screen, AppButton, Card, Icon, IconButton, COLORS, TONES, FONTS):
+> 1. Bienvenida (nueva, app/welcome.tsx y su pantalla): nombre de la suite en Fredoka, una decoración de hexágonos con los colores de los juegos, y tres botones: "Iniciar sesión" (principal), "Crear cuenta" (secundario, abre la pantalla de cuenta ya en modo registro) y "Jugar como invitado" (discreto, lleva al inicio). Debajo, una nota corta: como invitado el progreso se guarda en este teléfono; con cuenta se sincroniza y apareces en el ranking.
+> 2. Cuándo se ve: solo al abrir la app sin sesión. Con sesión se abre directo el inicio. El inicio sigue siendo la ruta "/" para no romper las rutas ni el test de cuenta, y no puede haber un bucle entre bienvenida e inicio. Cerrar sesión lleva a la bienvenida. Invitado es simplemente jugar sin sesión: no cambia nada del guardado ni de la sincronización.
+> 3. Inicio: "¡Hola, {usuario}!" o "¡Hola, jugador!" y "¿A qué jugamos hoy?"; el engranaje arriba a la derecha abre Ajustes; si no hay sesión, una tarjeta "Juegas como invitado" con el botón "Iniciar sesión"; una tarjeta por juego con sus tonos (GameOption.tones) y una descripción corta traducida por gameId, sin if por juego. Se mantiene el aviso de sincronización fallida. Iniciar y cerrar sesión salen del inicio.
+> 4. Ajustes, organizado en tarjetas: Idioma, Sonido, Cuenta (sesión iniciada como… con "Cerrar sesión", o "Iniciar sesión" si es invitado) y Acerca de (versión de la app y créditos del audio). La ruta le pasa la sesión, como hace el inicio hoy.
+> 5. Cuenta: mismo comportamiento, con Screen, AppButton y el tema; acepta abrir en modo registro.
+> 6. Todo en es y en en. Nada se sale de la pantalla a 320 px de ancho.
+>
+> Reglas: nada en domain/ ni infrastructure/; nada de if o switch por variante; nada de casts nuevos; no tocar app.json; ningún commit con tests en rojo; tests/ui/account.test.tsx sigue en verde sin cambiar el test. Tests: máximo 3, en tests/ui/ con la AppTestAPI y como dice docs/TESTING.md: sin sesión se ve la bienvenida; "Jugar como invitado" muestra los juegos; cerrar sesión vuelve a la bienvenida.
+> Primero solo el plan, con los archivos, los commits y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="9e6a">
+
+## 2026-12-10 16:25:21 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
+
+> <task-notification>
+> <task-id>b3tnzy151</task-id>
+> <tool-use-id>toolu_01FGTddXQpJS64DwbyiMRrCv</tool-use-id>
+> <output-file>/private/tmp/claude-501/-Users-isabellanapolitano-Proyectos-UCAB-hexablock-game/523ece25-19b9-4a6d-954e-37a1177ec098/tasks/b3tnzy151.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Check, commit the welcome, find docs to update" completed (exit code 0)</summary>
+> </task-notification>
+
+## 2026-12-10 16:33:40 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
+
+> Lo probé a mano en el navegador a 320 px, en español y en inglés: sin sesión se abre la bienvenida; "Jugar como invitado" muestra los juegos; entrar a un juego y volver no muestra la bienvenida ni parpadea; "Crear cuenta" abre en modo registro; iniciar sesión desde la bienvenida lleva al inicio y "Atrás" no vuelve a ella; Ajustes en tarjetas; cerrar sesión vuelve a la bienvenida. Agrégalo a AI_USAGE.md.
+>
+> Después explícame en español, para defenderlo ante el profesor: cómo decide el inicio si mostrar la bienvenida y por qué no hay bucle, qué hace startOver y por qué hacía falta, por qué el color y la descripción de cada juego no necesitan un if, y qué comprueba cada parte (Arrange, Act, Assert) de los tres tests.
+
+## 2026-12-10 16:36:19 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
+
+> /open-pr

@@ -1,12 +1,19 @@
 {
+  "welcome": {
+    "signIn": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "playAsGuest": "Jugar como invitado",
+    "note": "Como invitado, tu progreso se guarda en este teléfono. Con una cuenta se sincroniza y apareces en el ranking."
+  },
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Ajustes",
-    "chooseGame": "Elige un juego",
     "signIn": "Iniciar sesión",
-    "signOut": "Cerrar sesión",
-    "signedInAs": "Sesión iniciada como {{username}}",
-    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida."
+    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida.",
+    "greeting": "¡Hola, {{username}}!",
+    "greetingGuest": "¡Hola, jugador!",
+    "question": "¿A qué jugamos hoy?",
+    "guest": "Juegas como invitado"
   },
   "settings": {
     "title": "Ajustes",
@@ -15,7 +22,14 @@
     "languages": {
       "es": "Español",
       "en": "English"
-    }
+    },
+    "account": "Cuenta",
+    "signedInAs": "Sesión iniciada como {{username}}",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "about": "Acerca de",
+    "version": "Versión {{version}}",
+    "audioCredits": "Sonidos: \"Interface Sounds\" y \"Music Jingles\", de Kenney (kenney.nl), CC0. Música: \"Cozy Puzzle Title\", de MintoDog (opengameart.org), CC0."
   },
   "account": {
     "signInTitle": "Iniciar sesión",
@@ -78,5 +92,11 @@
     "hexa-fit": "Hexa Fit",
     "hexa-sort": "Hexa Sort",
     "hexa-merge": "Hexa Merge"
+  },
+  "gameDescriptions": {
+    "hexa-lines": "Coloca piezas y completa líneas en tres direcciones",
+    "hexa-fit": "Encaja las piezas hasta llenar la figura",
+    "hexa-sort": "Apila las fichas y junta las del mismo color",
+    "hexa-merge": "Desliza y une los números iguales"
   }
 }

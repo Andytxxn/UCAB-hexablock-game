@@ -700,7 +700,7 @@ encrypted** and any script on the page can read it; Android and iOS keep the enc
 - `SAVE_LINES_PROGRESS`, `SAVE_MERGE_PROGRESS`, `SAVE_FIT_PROGRESS`, `SAVE_SORT_PROGRESS`
   (`main/save-progress.ts`): the generic `SaveProgressUseCase` of each game, typed by its variant, wrapped by
   logging and then by the sync aspect.
-- `SESSION`: the device's session, to know whether someone is signed in (the home screen reads and clears it).
+- `SESSION`: the device's session, to know whether someone is signed in (home reads it; the settings read and clear it).
 
 ## Sound and settings
 
@@ -764,7 +764,8 @@ It runs once and never fails: each step that fails falls back to the defaults, s
 
 **Settings screen.** `presentation/screens/settings-screen.tsx` (FUN-01, FUN-10, FUN-11) receives the two use cases
 through their input port, with no storage or audio import. It lists every `Language` with its own name and a sound
-switch. A new language shows at once on every screen (`i18n.changeLanguage`), and each change is saved.
+switch. A new language shows at once on every screen (`i18n.changeLanguage`), and each change is saved. It also
+shows the account, the version of the app and the audio credits (TEAM-01).
 
 ## AOP
 
@@ -817,8 +818,8 @@ one aspect applies to the four games without changes.
 How tests are written is in `docs/TESTING.md`; every suite and test, with a checkbox, is in
 `docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
 written this way, and the contract and architecture suites are in place. Of the UI suites (screens and
-navigation, TST-10 and TST-11) only the account screen's is written (`tests/ui/account.test.tsx`, through
-`AppTestAPI`): the old screen and component tests were removed, so today no test renders the other screens.
+navigation, TST-10 and TST-11) only the account screen's and the welcome's are written (`tests/ui/account.test.tsx` and `welcome.test.tsx`, through
+`AppTestAPI`): the old screen and component tests were removed, so today no test renders level selection or the match.
 
 A test is the specification of one business rule, in the words of the game, and it has three levels:
 
@@ -932,7 +933,7 @@ levels`…).
 UCAB-hexablock-game/
 ├── src/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens:
-│   │                           #   index (home), settings, games/[gameId]/levels, games/[gameId]/play
+│   │                           #   index (home), welcome, account, settings, games/[gameId]/levels, games/[gameId]/play
 │   ├── domain/                 # Entities — business rules as classes, plain data and enums
 │   │   ├── shared/             #   types used by several modules: GameId, IClock
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
@@ -1027,27 +1028,38 @@ needs a gesture the board does not emit yet), its state mapper, its stats codec 
 
 ### Navigation and the game selector
 
-The home screen (`presentation/screens/home-screen.tsx`, FUN-01) shows the suite name, a Settings button
-and one button per game. It does not hold the list of games: it receives `games: readonly GameOption[]`.
+The home screen (`presentation/screens/home-screen.tsx`, FUN-01) greets the player and shows a Settings button
+and one `GameCard` per game, in the game's own tones. It does not hold the list of games: it receives `games: readonly GameOption[]`.
 `GameOption` (`{ gameId, hasLevels, tones }`, `tones` being the game's colour in three tones) is declared in `presentation/screens/game-option.ts`; `main/games.ts`
 imports it and builds the list (`GAMES`), and the route `app/index.tsx` passes it to the screen. So the
 dependencies point inward (app → main → presentation) and `presentation/` never imports `main/`.
 
 Tapping a game opens `/games/[gameId]/levels` when `hasLevels` is true and `/games/[gameId]/play`
 otherwise: the route comes from the data, never from the id, so the screen has no conditional on the variant.
-Every visible text comes from `t()`, the game names included (`games.<gameId>` in each locale).
+Every visible text comes from `t()`, the name and the description of each game included (`games.<gameId>` and
+`gameDescriptions.<gameId>` in each locale).
 
-**Account.** Below the games, home shows "Sign in" with no session, or the username and "Sign out"
-(`IAuthSession.clear()`) with one; it reads the session again every time it comes back into focus. "Sign in"
-opens `/account` (`presentation/screens/account-screen.tsx`): sign in with email and password, or register
-with username, email and password. The route `app/account.tsx` passes `BACKEND.login`, `register`,
+**Welcome.** `/` is always home. When home reads the session and there is none, it opens `/welcome`
+(`presentation/screens/welcome-screen.tsx`): sign in, create an account or play as a guest. A guest is only a
+player with no session: saving and syncing do not change. "Play as guest" goes to `/?guest=1`, which tells home
+the player already chose; the welcome never redirects, so the two cannot loop. Home draws only the background
+until its first read of the session; later reads, when it comes back into focus, keep what is on screen until the
+answer arrives. A session that cannot be read counts as a guest's, so the app never opens blank.
+
+Signing in, signing out and entering as a guest go through `startOver` (`presentation/screens/start-over.ts`),
+which closes every screen before opening the next one: Back never returns to the welcome or to an account that was
+signed out.
+
+**Account.** With no session, home and the settings show "Sign in"; with one, the settings show the username and
+"Sign out" (`IAuthSession.clear()`), which leads to the welcome. "Sign in" opens `/account` (`presentation/screens/account-screen.tsx`): sign in with email and password, or register
+with username, email and password (`/account?mode=register` opens it that way). The route `app/account.tsx` passes `BACKEND.login`, `register`,
 `syncProgress` and `GAMES` as ports, so the screen imports nothing from `main/`. Each port error has its
 own message (wrong credentials, account taken, invalid data, no connection, backend not configured). Once
 signed in, it syncs every game in one pass over `games` and goes back home; if any sync fails, the session
 stays and home shows a notice (`?sync=failed`).
 
-**Adding a game to the selector:** one entry in `GAMES` (`src/main/games.ts`) and its name under `games` in
-`src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
+**Adding a game to the selector:** one entry in `GAMES` (`src/main/games.ts`) with its name under `games`
+and its description under `gameDescriptions` in `src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
 is not derived from the `VariantRegistry` yet: only Hexa Merge is registered, and the other three games must
 stay on the home screen, where their match screen says "Coming soon".
 

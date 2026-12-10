@@ -1,12 +1,19 @@
 {
+  "welcome": {
+    "signIn": "Sign in",
+    "register": "Create account",
+    "playAsGuest": "Play as guest",
+    "note": "As a guest, your progress is saved on this phone. With an account it syncs and you appear on the leaderboard."
+  },
   "home": {
     "title": "HexaBlock Suite",
     "settings": "Settings",
-    "chooseGame": "Choose a game",
     "signIn": "Sign in",
-    "signOut": "Sign out",
-    "signedInAs": "Signed in as {{username}}",
-    "syncFailed": "Your progress could not be synced. It will sync after your next match."
+    "syncFailed": "Your progress could not be synced. It will sync after your next match.",
+    "greeting": "Hi, {{username}}!",
+    "greetingGuest": "Hi, player!",
+    "question": "What shall we play today?",
+    "guest": "You're playing as a guest"
   },
   "settings": {
     "title": "Settings",
@@ -15,7 +22,14 @@
     "languages": {
       "es": "Español",
       "en": "English"
-    }
+    },
+    "account": "Account",
+    "signedInAs": "Signed in as {{username}}",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "about": "About",
+    "version": "Version {{version}}",
+    "audioCredits": "Sounds: \"Interface Sounds\" and \"Music Jingles\" by Kenney (kenney.nl), CC0. Music: \"Cozy Puzzle Title\" by MintoDog (opengameart.org), CC0."
   },
   "account": {
     "signInTitle": "Sign in",
@@ -78,5 +92,11 @@
     "hexa-fit": "Hexa Fit",
     "hexa-sort": "Hexa Sort",
     "hexa-merge": "Hexa Merge"
+  },
+  "gameDescriptions": {
+    "hexa-lines": "Place pieces and complete lines in three directions",
+    "hexa-fit": "Fit the pieces together to fill the figure",
+    "hexa-sort": "Stack the tokens and group them by colour",
+    "hexa-merge": "Slide and merge equal numbers"
   }
 }
