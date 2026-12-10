@@ -17,8 +17,8 @@ _Clean Architecture_, chapter 28 "The Test Boundary"), `docs/SPEC.md` section 8 
 `src/infrastructure/` and `src/main/`, and those of the view model, the gesture mappers and the presenters.
 Read them as the working example of this guide. The contract tests (`tests/contract/api.pact.test.ts`) and
 the test-separation architecture test exist too. `src/` holds no test file. Not written yet: the UI suites
-(section 5 of the plan). The old screen and component tests were removed without a replacement (team
-decision, 2026-12-09), so until those suites exist nothing renders a screen in a test, and `HexLayout`,
+(section 5 of the plan), except the first one, `tests/ui/account.test.tsx` (2026-12-10). The old screen and component tests were removed without a replacement (team
+decision, 2026-12-09), so until those suites exist only the account screen is rendered in a test, and `HexLayout`,
 `PieceDrag` and `Language` have no test.
 
 **Priority.** Few good tests beat many bad ones. A test that does not state a business rule, or that breaks
@@ -209,7 +209,7 @@ Testing APIs this project needs (names are proposals; one file each in `tests/su
 | `MatchViewModelTestAPI` | What the match screen shows and reports as the player makes gestures, with the fake variant | `GameViewModel` over the real use cases |
 | `GesturesTestAPI` | Which move each game reads in a gesture | Each variant's gesture mapper |
 | `MatchViewTestAPI` | What the player sees of a match of each game: board, tray, summary | Each variant's presenter, on a real match |
-| `AppTestAPI` | Screens and navigation (TST-10, TST-11), to come | The screens, through `@testing-library/react-native` |
+| `AppTestAPI` | Screens and navigation (TST-10, TST-11); today, the account screen | The screens, through `@testing-library/react-native` |
 
 The same Testing API can run on fakes (unit) or on the real repository over in-memory SQLite (integration):
 only its wiring changes, the tests keep the same words. Integration tests follow this architecture where it
@@ -522,7 +522,7 @@ tests/
     └── doubles/         #   fakes of the ports, in-memory database, fit solver
 ```
 
-`tests/ui/` does not exist yet.
+`tests/ui/` has one suite so far, the account screen.
 
 The folders are flat: one file per suite, no subfolders per variant or per class
 (`tests/unit/domain/hexa-lines.test.ts`). The list of files is in `docs/TEST_PLAN.md`.

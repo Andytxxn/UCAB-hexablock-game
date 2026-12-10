@@ -797,9 +797,9 @@ one aspect applies to the four games without changes.
 
 How tests are written is in `docs/TESTING.md`; every suite and test, with a checkbox, is in
 `docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
-written this way, and the contract and architecture suites are in place. The UI suites (screens and
-navigation, TST-10 and TST-11) are not written yet: the old screen and component tests were removed, so
-today no test renders a screen.
+written this way, and the contract and architecture suites are in place. Of the UI suites (screens and
+navigation, TST-10 and TST-11) only the account screen's is written (`tests/ui/account.test.tsx`, through
+`AppTestAPI`): the old screen and component tests were removed, so today no test renders the other screens.
 
 A test is the specification of one business rule, in the words of the game, and it has three levels:
 
