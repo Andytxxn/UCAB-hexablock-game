@@ -190,3 +190,18 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 21:21:10 UTC-04:00 · `feature/levels-from-api` · session `5fe56e9e`
 
 > /open-pr
+
+## 2026-12-09 22:20:04 UTC-04:00 · `develop` · session `bcce02ff`
+
+> /start-task chore eas android build
+
+## 2026-12-09 22:21:06 UTC-04:00 · `chore/eas-android-build` · session `bcce02ff`
+
+> <pasted_content id="2b43">
+> Prepara el juego para generar el APK de Android con EAS Build. Sin cambiar código de la app:
+> - eas.json con dos perfiles que generen APK (android.buildType "apk"): "preview" para pruebas y "production" para la Release de GitHub. En los dos, EXPO_PUBLIC_API_URL=https://hexablock-api-q763.onrender.com (la API desplegada en Render; no es secreta).
+> - En app.json, android.package (propón uno, por ejemplo com.ucab.hexablock) y lo mínimo que haga falta.
+> - Comprueba que el bundle de Android se genera (npx expo export --platform android) y que pasan lint, typecheck y tests.
+> - Documenta en el README cómo generar el APK (npx eas-cli build -p android --profile preview) y dónde se descarga.
+> No ejecutes el build de EAS tú: lo corro yo. Commits pequeños y al terminar /open-pr.
+> </pasted_content id="2b43">
