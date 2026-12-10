@@ -21,7 +21,7 @@ const FRAMEWORK =
   /^(react|react-dom|react-native|i18next|react-i18next)(\/|$)|^(expo|drizzle)(-|\/|$)|^(@expo|@react-native|react-native-)/;
 
 // Static imports, re-exports, side-effect imports, require() and dynamic import().
-const IMPORT =
+export const IMPORT =
   /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|(?:require|import)\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
 const SOURCE_EXTENSION = /\.(ts|tsx|js|jsx)$/;

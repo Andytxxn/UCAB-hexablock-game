@@ -1,0 +1,71 @@
+import { MatchViewModelTestAPI } from '@tests/support/api/match-view-model-test-api';
+
+describe('Match view model, with the fake variant (FUN-03, FUN-07, FUN-09)', () => {
+  it('should_show_the_new_board_when_the_player_makes_a_move', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI().givenTheBoardStartsAt(5);
+
+    // Act
+    await screen.whenThePlayerMakesAMoveWorth(3);
+
+    // Assert
+    screen.thenTheBoardShows(8).thenTheScoreShownIs(3);
+  });
+
+  it('should_show_the_same_board_when_the_gesture_is_not_a_move', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI()
+      .givenTheBoardStartsAt(5)
+      .givenThePlayerHasMadeMovesWorth(3);
+
+    // Act
+    await screen.whenThePlayerMakesAGestureThatIsNoMove();
+
+    // Assert
+    screen.thenTheBoardShows(8).thenTheScoreShownIs(3).thenTheMatchIsReportedAs('playing');
+  });
+
+  it('should_report_the_match_won_when_the_move_wins', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI();
+
+    // Act
+    await screen.whenThePlayerMakesTheWinningMove();
+
+    // Assert
+    screen.thenTheMatchIsReportedAs('won');
+  });
+
+  it('should_report_the_match_lost_when_the_move_loses', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI();
+
+    // Act
+    await screen.whenThePlayerMakesTheLosingMove();
+
+    // Assert
+    screen.thenTheMatchIsReportedAs('lost');
+  });
+
+  it('should_save_the_progress_once_with_the_final_score_when_the_match_ends', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI().givenThePlayerHasMadeMovesWorth(3, 4);
+
+    // Act
+    await screen.whenThePlayerMakesTheWinningMove();
+
+    // Assert
+    screen.thenTheProgressIsSavedOnceWithAScoreOf(7);
+  });
+
+  it('should_not_save_the_progress_when_the_match_goes_on', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI().givenThePlayerHasMadeMovesWorth(3);
+
+    // Act
+    await screen.whenThePlayerMakesAMoveWorth(4);
+
+    // Assert
+    screen.thenTheMatchIsReportedAs('playing').thenTheProgressIsNotSaved();
+  });
+});

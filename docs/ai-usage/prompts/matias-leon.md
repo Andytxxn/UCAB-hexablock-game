@@ -522,3 +522,62 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 20:13:43 UTC-04:00 · `fix/level-ids-and-move-events` · session `317fe06d`
 
 > /open-pr
+
+## 2026-12-08 21:18:03 UTC-04:00 · `fix/level-ids-and-move-events` · session `79995b6a`
+
+> Muy bien. Ahora quiero que en la carpeta docs crees un .md definiendo una guía para la elaboración de tests limpios que sigan los PDFs cargados en la carpeta testing dentro de docs. Quiero que agarres esa definición de test limpios con lenguaje ubicuo, sin dependencias de ninguna librería ni de infraestructura, test lo más limpio posible que representen las reglas del negocio. La creación de un testing API, la creación de un mother object, Y todo para reestructurar completamente los tests que se están implementando en este proyecto, ya que no son tests limpios, son tests frágiles de cualquier cosa. O sea, no, más vale calidad que cantidad. Prefiero tener unos buenos tests pero pocos que unos malos que realmente no sirvan para nada. Entonces, revisa la información en esos PDFs y elabora un markdown completo con la información necesaria para implementar tests limpios en este proyecto y sustituir los archivos de testing que están actualmente. Además, no quiero que estén mezclados con el código. Quiero que sea una carpeta de testing aparte en el cual se tengan estructurados los tests separados del código, que no se mezclen esas dos cosas ahí.
+
+## 2026-12-08 21:25:53 UTC-04:00 · `fix/level-ids-and-move-events` · session `79995b6a`
+
+> Ojo, no te estoy mandando a implementar los test, solo a crear la guia, otra cosa, el mother object nunca deberia ser usado por los tests, sino por el testing api, los tests deben mantenerse lo mas limpios posibles
+
+## 2026-12-08 21:38:23 UTC-04:00 · `fix/level-ids-and-move-events` · session `79995b6a`
+
+> Muy bien. Sí me gustaría la estructura de carpetas del testing un poco más simplificada, ¿no? Está bien que sea parecida al del código, pero más simple, no tiene que ser así tan detallada. Y ahora, quiero que con base a esta nueva especificación de test, crees otro MD, seguimos sin comitear nada, definiendo las suites y por cada suite los tests que debería tener esa suite que vamos a implementar en este proyecto. La idea es identificar qué tests son los que vamos a implementar. Es eso. Entonces, la regla es sencilla. Cosas muy básicas o elementales como value objects, esas cosas no se les hacen test o suites independientes, sino que se le hacen test a los agregados, por ejemplo. Aquí no estamos trabajando estrictamente con DDD táctico, pero sí hay ciertas agrupaciones de clases que podemos considerar como agregados, ¿no? Por ejemplo, el engine. Y los casos de uso. También hay que tener los test de integración. Y eso sí, realmente no sé si los veo mucho para este patrón de testing, esta arquitectura de testing, pero si se pueden hacer así, chévere. Si no, porque es justamente integración, bueno, no te des mala vida. La idea es que definamos por tipo de tesis, unitaria, integración, etc. suite de test que vamos a implementar y los it. Que ese markdown tenga checkboxes, porque yo voy a marcar cuáles son los que hemos implementado de los que dices, y bueno, después sí vamos a proceder a hacer todo el cambio.
+
+## 2026-12-08 21:53:19 UTC-04:00 · `fix/level-ids-and-move-events` · session `79995b6a`
+
+> Full porque se hicieron unos cambios referentes a la definición de niveles y con eso puedes terminar de definir los tests de contrato que mencionas que faltan.
+
+## 2026-12-09 09:51:43 UTC-04:00 · `develop` · session `abf63c0d`
+
+> resuelve el conflict que hay al intentar mergear el pr 46 en develop
+
+## 2026-12-09 09:51:47 UTC-04:00 · `develop` · session `abf63c0d`
+
+> resuelve el conflict que hay al intentar mergear el pr 46 en develop
+
+<!-- The eight entries below were added manually: that session ran from the parent folder, so this hook did
+     not fire. The text of each prompt is literal; only two of the times are known, and they are approximate. -->
+
+## 2026-12-09 15:19 UTC-04:00 (approx.) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> elimina todos los test de la capa de dominio e implementa todos los test unitarios de domain segun el plan de testing elaborado, creando los mother objects, testing api, etc... actualiza la doc para plantear esta nueva forma de testing.
+
+## 2026-12-09 (time not recorded) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> que hace givenTheBoardStartsAt
+
+## 2026-12-09 (time not recorded) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> continua con las de aplicacion
+
+## 2026-12-09 (time not recorded) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> continua con la de aplicacion
+
+## 2026-12-09 (time not recorded) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> implementa ahora las unitarias de presentacion, e integracion
+
+## 2026-12-09 (time not recorded) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> Excelente. Ahora vamos a hacer las de contrato, con pacts, y arquitectura. De momento no vamos a implementar las de UI
+
+## 2026-12-09 (time not recorded) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> Muy bien. Quita esos tres que quedaron en source, elimínalos. O sea, vamos a quitarlos directamente. Y también vamos a terminar de hacer los cambios pequeños que faltan. Por ejemplo, creo que me habías dicho que ya no se debe llamar fakes, sino doubles, esa carpeta. Entonces dejar eso listo y armar los commits segregados.
+
+## 2026-12-09 18:58 UTC-04:00 (approx.) · `test/domain-clean-tests` · session `aa4bf6de`
+
+> abre un pr con todo esto
