@@ -8,25 +8,41 @@ type Props = {
   color: string;
   /** Colours bottom to top: drawn as a stack of tokens instead of `color`. */
   layers?: readonly string[];
+  /** Draws the cell in relief, for a cell that holds something. A stack has its own volume and ignores it. */
+  raised?: boolean;
   stroke: string;
   strokeWidth: number;
 };
 
 /** How much darker a token's side is than its face: black laid over the side at this opacity. */
 const SIDE_SHADE = 0.25;
+/** The same for the lower edge of a raised cell. */
+const EDGE_SHADE = 0.22;
 
 const toPoints = (points: readonly Point[]) => points.map((p) => `${p.x},${p.y}`).join(' ');
 
 /**
- * One hexagon inside an Svg, for the board, the tray and the dragged piece alike: filled with `color`, or, with
+ * One hexagon inside an Svg, for the board, the tray and the dragged piece alike: filled with `color`, with a
+ * darker lower edge when it is `raised` (inside the hexagon, so it takes no more room), or, with
  * `layers`, a stack of tokens. Each token is a hexagon one token thickness above the one under it, with a darker
  * side band below its face; the bottom token sits on the cell itself. Drawn bottom up, so each face covers the
  * token under it. The geometry is HexLayout's (`stack`, `side`).
  */
-export function HexCell({ layout, center, color, layers, stroke, strokeWidth }: Props) {
+export function HexCell({ layout, center, color, layers, raised, stroke, strokeWidth }: Props) {
   if (!layers || layers.length === 0) {
     const outline = toPoints(layout.corners(center));
-    return <Polygon points={outline} fill={color} stroke={stroke} strokeWidth={strokeWidth} />;
+    if (!raised) {
+      return <Polygon points={outline} fill={color} stroke={stroke} strokeWidth={strokeWidth} />;
+    }
+    // A negative thickness turns the band upwards, into the face.
+    const edge = toPoints(layout.side(center, -layout.tokenThickness(1)));
+    return (
+      <G>
+        <Polygon points={outline} fill={color} />
+        <Polygon points={edge} fill="#000000" fillOpacity={EDGE_SHADE} />
+        <Polygon points={outline} fill="none" stroke={stroke} strokeWidth={strokeWidth} />
+      </G>
+    );
   }
   const thickness = layout.tokenThickness(layers.length);
   return (

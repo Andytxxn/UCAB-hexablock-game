@@ -6,6 +6,8 @@ export interface CellView {
   /** Empty for an empty cell. */
   readonly label: string;
   readonly color: string;
+  /** Whether the cell holds something and is drawn in relief; a cell with `layers` already has its own volume. */
+  readonly raised?: boolean;
   /**
    * Colours from the bottom of the cell to its top, for a cell that holds several things (a stack of tokens):
    * drawn as a stack of tokens, one per entry, instead of `color`. Absent for a cell of one colour.

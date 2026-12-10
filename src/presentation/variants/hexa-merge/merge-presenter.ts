@@ -17,7 +17,12 @@ export class MergePresenter implements IStatePresenter<MergeState, MergeStats> {
     const cells = [...state.board.coords()].map((coord) => {
       const tile = state.board.get(coord);
       return tile
-        ? { coord, label: String(tile.value), color: TILE_COLORS.get(tile.value) ?? WARM_SCALE_TOP }
+        ? {
+            coord,
+            label: String(tile.value),
+            color: TILE_COLORS.get(tile.value) ?? WARM_SCALE_TOP,
+            raised: true,
+          }
         : { coord, label: '', color: COLORS.cellEmpty };
     });
     return { cells, score: [{ label: 'match.score', value: String(stats.score) }], pieces: [] };

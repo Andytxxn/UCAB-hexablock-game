@@ -25,7 +25,7 @@ export class FitPresenter implements IStatePresenter<FitState, FitStats> {
     const cells: CellView[] = [...state.board.coords()].map((coord) => {
       const id = state.board.get(coord);
       const color = id === undefined ? undefined : colorOf.get(id);
-      return { coord, label: '', color: color ?? COLORS.cellEmpty };
+      return { coord, label: '', color: color ?? COLORS.cellEmpty, raised: id !== undefined };
     });
     const offered = new Set(state.offered().map((piece) => piece.id));
     const pieces: (PieceView | undefined)[] = state.pieces.map((piece) =>

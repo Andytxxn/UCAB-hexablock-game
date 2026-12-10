@@ -18,6 +18,7 @@ export class LinesPresenter implements IStatePresenter<LinesState, LinesStats> {
         coord,
         label: '',
         color: color === undefined ? COLORS.cellEmpty : tokenColor(color),
+        raised: color !== undefined,
       };
     });
     const pieces: (PieceView | undefined)[] = state.tray

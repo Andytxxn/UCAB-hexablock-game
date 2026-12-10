@@ -60,6 +60,7 @@ export function PieceShape({
               center={center}
               color={piece.color}
               layers={piece.layers}
+              raised
               stroke={COLORS.cellBorder}
               strokeWidth={1}
             />

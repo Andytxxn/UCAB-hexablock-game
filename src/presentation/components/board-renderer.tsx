@@ -71,6 +71,7 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
                   center={center}
                   color={cell.color}
                   layers={cell.layers}
+                  raised={cell.raised}
                   stroke={COLORS.cellBorder}
                   strokeWidth={2}
                 />
