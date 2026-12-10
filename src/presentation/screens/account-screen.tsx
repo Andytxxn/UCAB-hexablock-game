@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { IUseCase } from '@/application/ports/in/use-case';
 import {
@@ -13,6 +13,12 @@ import { AuthSession, LoginInput, RegisterInput } from '@/application/ports/out/
 import { BackendNotConfiguredError } from '@/application/ports/out/backend-not-configured-error';
 import { NetworkError } from '@/application/ports/out/network-error';
 import { SyncProgressInput } from '@/application/use-cases/sync-progress';
+import { AppButton } from '@/presentation/components/app-button';
+import { Card } from '@/presentation/components/card';
+import { Screen } from '@/presentation/components/screen';
+import { COLORS } from '@/presentation/theme/colors';
+import { FONTS } from '@/presentation/theme/fonts';
+import { RADIUS, SPACING } from '@/presentation/theme/metrics';
 
 import type { GameOption } from './game-option';
 
@@ -22,6 +28,8 @@ type Props = {
   /** Any game, by `gameId`: the screen syncs every game it receives, never asking which one it is. */
   syncProgress: IUseCase<SyncProgressInput, void>;
   games: readonly GameOption[];
+  /** Opens ready to create an account instead of signing in. */
+  startRegistering?: boolean;
 };
 
 type Mode = 'signIn' | 'register';
@@ -47,10 +55,16 @@ export function accountErrorKey(error: unknown): string {
  * Sign in or create an account (§10 of the spec). Once the session exists, the progress of every game is synced
  * with the backend and the player goes back home; a failed sync keeps the session and is reported there.
  */
-export function AccountScreen({ login, register, syncProgress, games }: Props) {
+export function AccountScreen({
+  login,
+  register,
+  syncProgress,
+  games,
+  startRegistering = false,
+}: Props) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>('signIn');
+  const [mode, setMode] = useState<Mode>(startRegistering ? 'register' : 'signIn');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -89,94 +103,95 @@ export function AccountScreen({ login, register, syncProgress, games }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">
-        {t(mode === 'signIn' ? 'account.signInTitle' : 'account.registerTitle')}
-      </Text>
-      {mode === 'register' && (
-        <View style={styles.field}>
-          <Text style={styles.label}>{t('account.username')}</Text>
-          <TextInput
-            accessibilityLabel={t('account.username')}
-            autoCapitalize="none"
-            autoComplete="username"
-            style={styles.input}
-            value={username}
-            onChangeText={setUsername}
-          />
-          <Text style={styles.help}>{t('account.usernameHelp')}</Text>
-        </View>
-      )}
-      <View style={styles.field}>
-        <Text style={styles.label}>{t('account.email')}</Text>
-        <TextInput
-          accessibilityLabel={t('account.email')}
-          placeholder={t('account.emailExample')}
-          placeholderTextColor="#6B7680"
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-        />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>{t('account.password')}</Text>
-        <TextInput
-          accessibilityLabel={t('account.password')}
-          autoCapitalize="none"
-          secureTextEntry
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-        />
-      </View>
-      <Text style={styles.error} accessibilityLiveRegion="polite">
-        {error ? t(error) : ''}
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        disabled={busy}
-        style={[styles.submit, busy && styles.busy]}
-        onPress={() => void submit()}
-      >
-        <Text style={styles.submitText}>
-          {t(mode === 'signIn' ? 'account.signIn' : 'account.register')}
+    <Screen scroll>
+      <View style={styles.container}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t(mode === 'signIn' ? 'account.signInTitle' : 'account.registerTitle')}
         </Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" style={styles.toggle} onPress={toggleMode}>
-        <Text>{t(mode === 'signIn' ? 'account.toRegister' : 'account.toSignIn')}</Text>
-      </Pressable>
-    </View>
+        <Card>
+          <View style={styles.fields}>
+            {mode === 'register' && (
+              <View style={styles.field}>
+                <Text style={styles.label}>{t('account.username')}</Text>
+                <TextInput
+                  accessibilityLabel={t('account.username')}
+                  autoCapitalize="none"
+                  autoComplete="username"
+                  style={styles.input}
+                  value={username}
+                  onChangeText={setUsername}
+                />
+                <Text style={styles.help}>{t('account.usernameHelp')}</Text>
+              </View>
+            )}
+            <View style={styles.field}>
+              <Text style={styles.label}>{t('account.email')}</Text>
+              <TextInput
+                accessibilityLabel={t('account.email')}
+                placeholder={t('account.emailExample')}
+                placeholderTextColor={COLORS.inkSoft}
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+              />
+            </View>
+            <View style={styles.field}>
+              <Text style={styles.label}>{t('account.password')}</Text>
+              <TextInput
+                accessibilityLabel={t('account.password')}
+                autoCapitalize="none"
+                secureTextEntry
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+              />
+            </View>
+          </View>
+        </Card>
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error ? t(error) : ''}
+        </Text>
+        <AppButton
+          label={t(mode === 'signIn' ? 'account.signIn' : 'account.register')}
+          disabled={busy}
+          onPress={() => void submit()}
+        />
+        <AppButton
+          kind="quiet"
+          label={t(mode === 'signIn' ? 'account.toRegister' : 'account.toSignIn')}
+          onPress={toggleMode}
+        />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  title: { fontSize: 28, fontWeight: 'bold', marginBottom: 8 },
-  field: { width: '100%', maxWidth: 320, gap: 4 },
-  label: { fontSize: 14, fontWeight: '600' },
-  help: { fontSize: 12, color: '#5A6570' },
+  container: { flexGrow: 1, justifyContent: 'center', gap: SPACING.md },
+  title: { fontFamily: FONTS.title, fontSize: 28, color: COLORS.ink, textAlign: 'center' },
+  fields: { gap: SPACING.md },
+  field: { gap: SPACING.xs },
+  label: { fontFamily: FONTS.textSemiBold, fontSize: 14, color: COLORS.ink },
+  help: { fontFamily: FONTS.text, fontSize: 12, color: COLORS.inkSoft },
   input: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 8,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.small,
     borderWidth: 1,
-    borderColor: '#9AA4AE',
+    borderColor: COLORS.lilacDark,
+    fontFamily: FONTS.text,
+    fontSize: 16,
+    color: COLORS.ink,
   },
   // Reserves its line even when empty, so the button does not move when a message appears.
-  error: { minHeight: 20, color: '#C62828', textAlign: 'center' },
-  submit: {
-    width: '100%',
-    maxWidth: 320,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: '#208AEF',
-    alignItems: 'center',
+  error: {
+    minHeight: 20,
+    fontFamily: FONTS.textSemiBold,
+    fontSize: 14,
+    color: COLORS.error,
+    textAlign: 'center',
   },
-  busy: { backgroundColor: '#9AA4AE' },
-  submitText: { color: '#FFFFFF', fontSize: 18, fontWeight: '600' },
-  toggle: { padding: 8 },
 });

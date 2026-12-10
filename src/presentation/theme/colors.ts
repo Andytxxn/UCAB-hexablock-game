@@ -14,6 +14,8 @@ export const COLORS = {
   white: '#FFFFFF',
   /** Borders of cards. */
   line: '#EADFCB',
+  /** The message of something that went wrong. */
+  error: '#C62828',
   disabled: '#E7E0EE',
   disabledText: '#8D83A3',
   cellEmpty: '#E9E0F7',
