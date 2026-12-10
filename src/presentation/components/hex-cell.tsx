@@ -21,6 +21,14 @@ const EDGE_SHADE = 0.22;
 
 const toPoints = (points: readonly Point[]) => points.map((p) => `${p.x},${p.y}`).join(' ');
 
+/** The band along the two lower sides of the hexagon, inside it: its three lower corners and the same moved up. */
+function lowerEdge(layout: HexLayout, center: Point): Point[] {
+  const [, right, bottom, left] = layout.corners(center);
+  const thickness = layout.tokenThickness(1);
+  const up = (p: Point): Point => ({ x: p.x, y: p.y - thickness });
+  return [right, bottom, left, up(left), up(bottom), up(right)];
+}
+
 /**
  * One hexagon inside an Svg, for the board, the tray and the dragged piece alike: filled with `color`, with a
  * darker lower edge when it is `raised` (inside the hexagon, so it takes no more room), or, with
@@ -34,8 +42,7 @@ export function HexCell({ layout, center, color, layers, raised, stroke, strokeW
     if (!raised) {
       return <Polygon points={outline} fill={color} stroke={stroke} strokeWidth={strokeWidth} />;
     }
-    // A negative thickness turns the band upwards, into the face.
-    const edge = toPoints(layout.side(center, -layout.tokenThickness(1)));
+    const edge = toPoints(lowerEdge(layout, center));
     return (
       <G>
         <Polygon points={outline} fill={color} />
