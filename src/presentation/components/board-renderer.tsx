@@ -8,6 +8,7 @@ import {
 import Svg, { G, Text as SvgText } from 'react-native-svg';
 
 import { COLORS } from '@/presentation/theme/colors';
+import { FONTS } from '@/presentation/theme/fonts';
 import type { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
 
@@ -81,7 +82,7 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
                     y={top.y}
                     fill={COLORS.ink}
                     fontSize={cellSize * 0.5}
-                    fontWeight="bold"
+                    fontFamily={FONTS.number}
                     textAnchor="middle"
                     alignmentBaseline="central"
                   >
