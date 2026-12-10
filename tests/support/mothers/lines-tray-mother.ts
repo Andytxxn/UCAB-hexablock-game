@@ -1,4 +1,4 @@
-import { Tray } from '@/domain/engine/tray';
+import { Tray } from '@/domain/variants/hexa-lines/tray';
 import { HexCoord } from '@/domain/hex/hex-coord';
 import { Piece } from '@/domain/hex/piece';
 import { TrayPiece } from '@/domain/variants/hexa-lines/tray-piece';

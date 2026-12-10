@@ -2,7 +2,7 @@ import { GameLost, GameWon } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { IMatch } from '@/domain/engine/match';
 import { IRandom } from '@/domain/pieces/random';
-import { Tray } from '@/domain/engine/tray';
+import { Tray } from '@/domain/variants/hexa-lines/tray';
 import { HexBoard } from '@/domain/hex/hex-board';
 import { Color } from '@/domain/variants/hexa-lines/color';
 import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
