@@ -1,6 +1,6 @@
 import { IMove } from './move';
 import { IPlayable } from './playable';
-import { IUndoable } from './undoable';
+import { IUndoable } from './undo/undoable';
 
 /**
  * A match as the application plays it, the same in every variant: it plays and it undoes. How far it can

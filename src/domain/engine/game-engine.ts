@@ -4,7 +4,7 @@ import { GameState } from './game-state';
 import { IPlayable } from './playable';
 import { IMove } from './move';
 import { IScoringPolicy } from './scoring-policy';
-import { IRestorable, Snapshot } from './snapshot';
+import { IRestorable, Snapshot } from './undo/snapshot';
 
 /**
  * The generic match: the current state and the stats change only through it. It knows no variant and no
