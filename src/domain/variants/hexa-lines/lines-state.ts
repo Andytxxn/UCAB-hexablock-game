@@ -1,8 +1,8 @@
 import { GameState } from '../../engine/game-state';
-import { SeededDrawCursor } from '../../engine/piece-source';
+import { SeededDrawCursor } from '../../pieces/piece-source';
 import { HexBoard } from '../../hex/hex-board';
 import { Color } from './color';
-import { Tray } from '../../engine/tray';
+import { Tray } from './tray';
 import { TrayPiece } from './tray-piece';
 
 /** The state of Hexa Lines: the board, the tray on offer and the seed and draw count of the next tray. */

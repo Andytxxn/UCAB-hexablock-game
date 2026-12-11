@@ -1,10 +1,9 @@
 import { TraySlot } from './tray-slot';
 
 /**
- * The pieces a variant offers to choose from (Hexa Lines, LIN-02), for any variant that offers several at once:
- * a slot keeps its place once used, so the others do not move under the player's finger, and `slots()` says how
- * many there are and which are used, so the screen needs no tray size of its own. `TPiece` is unbounded: the
- * tray only holds pieces.
+ * The pieces on offer to choose from (LIN-02): a slot keeps its place once used, so the others do not move
+ * under the player's finger, and `slots()` says how many there are and which are used, so the screen needs no
+ * tray size of its own. `TPiece` is unbounded: the tray only holds pieces.
  */
 export class Tray<TPiece> {
   private constructor(private readonly places: readonly TraySlot<TPiece>[]) {}

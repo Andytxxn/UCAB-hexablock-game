@@ -1,6 +1,6 @@
-import { RandomPieceSource, Weighted } from '../../engine/random-piece-source';
-import { IRandom } from '../../engine/random';
-import { ISeedSource } from '../../engine/seed-source';
+import { RandomPieceSource, Weighted } from '../../pieces/random-piece-source';
+import { IRandom } from '../../pieces/random';
+import { ISeedSource } from '../../pieces/seed-source';
 import { BaseVariantFactory } from '../../engine/variant-factory';
 import { HexBoard } from '../../hex/hex-board';
 import { HexCoord } from '../../hex/hex-coord';

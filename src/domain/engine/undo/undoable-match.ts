@@ -1,7 +1,7 @@
-import { Turn } from './game-rules';
-import { IMatch } from './match';
-import { IPlayable } from './playable';
-import { IMove } from './move';
+import { Turn } from '../game-rules';
+import { IMatch } from '../match';
+import { IPlayable } from '../playable';
+import { IMove } from '../move';
 import { IRestorable, Snapshot } from './snapshot';
 import { SnapshotHistory } from './snapshot-history';
 

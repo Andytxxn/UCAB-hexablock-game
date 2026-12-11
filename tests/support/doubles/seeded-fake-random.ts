@@ -1,4 +1,4 @@
-import { IRandom } from '@/domain/engine/random';
+import { IRandom } from '@/domain/pieces/random';
 
 /**
  * A value that changes with the seed and the draw and repeats for the same pair, as the real generator

@@ -7,7 +7,8 @@ import { SourceFile, SRC_DIR } from './dependency-rule';
 // would let a move skip the undo history.
 const ENGINE_MODULE = ['domain', 'engine'].join(sep);
 const NEW_MATCH = /new\s+(GameEngine|UndoableMatch)\s*[<(]/;
-const INTERNAL_IMPORT = /from\s+['"][^'"]*engine\/(snapshot-history|snapshot|game-engine)['"]/;
+const INTERNAL_IMPORT =
+  /from\s+['"][^'"]*engine\/(undo\/snapshot-history|undo\/snapshot|game-engine)['"]/;
 
 export function findEngineBypasses(files: SourceFile[]): string[] {
   return files

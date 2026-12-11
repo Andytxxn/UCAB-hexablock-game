@@ -1,7 +1,7 @@
 import { GameLost, GameWon } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { IMatch } from '@/domain/engine/match';
-import { IRandom } from '@/domain/engine/random';
+import { IRandom } from '@/domain/pieces/random';
 import { HexBoard } from '@/domain/hex/hex-board';
 import { HexaMergeFactory } from '@/domain/variants/hexa-merge/hexa-merge-factory';
 import { DEFAULT_MERGE_CONFIG, MergeConfig } from '@/domain/variants/hexa-merge/merge-config';

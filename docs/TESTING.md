@@ -564,7 +564,8 @@ Outcome per area. The exact tests that replace each row are listed in `docs/TEST
 | Today | Proposal |
 | --- | --- |
 | `domain/variants/**` (rules, scoring, factories, `line-slider`, `transfer-cascade`, `color-stack`, level builders) | Rewrite as rule specifications per variant, through a real match. Helper classes lose their own file: they are covered by the rule they serve |
-| `domain/engine/**` | One set of specifications on the fake variant: playing, rejecting, ending, undo and redo, events. Tray and piece sources are covered through the variants unless a rule can only be stated on them |
+| `domain/engine/**` | One set of specifications on the fake variant: playing, rejecting, ending, undo and redo, events |
+| `domain/pieces/**` | No suite of its own: the piece sources are covered through the variants unless a rule can only be stated on them |
 | `domain/hex/**` | No suite of its own: coordinates, boards, shapes and pieces are value objects, covered by the variant suites (lines on the 3 axes in Hexa Lines, rotation in Hexa Fit, the 6 directions in Hexa Merge) |
 | `domain/progress/**` | Keep as rules of progress, through `ProgressTestAPI` |
 | `application/**` | Rewrite by business area. Pass-through use cases (`redo-move`, 19 lines) become one test inside the area they belong to, not a file |

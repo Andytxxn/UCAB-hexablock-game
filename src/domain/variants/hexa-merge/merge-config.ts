@@ -1,4 +1,4 @@
-import { Weighted } from '../../engine/random-piece-source';
+import { Weighted } from '../../pieces/random-piece-source';
 
 /**
  * What can change in Hexa Merge without touching its classes (ENG-09): the factory takes it in its

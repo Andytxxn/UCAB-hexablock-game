@@ -1,5 +1,5 @@
 import { IUseCase } from '@/application/ports/in/use-case';
-import { IUndoable } from '@/domain/engine/undoable';
+import { IUndoable } from '@/domain/engine/undo/undoable';
 
 export interface UndoMoveInput {
   /** Only the undo side of the match is needed, so no variant types are. */

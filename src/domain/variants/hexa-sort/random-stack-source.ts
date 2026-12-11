@@ -1,5 +1,5 @@
-import { Draw, IPieceSource, SeededDrawCursor } from '../../engine/piece-source';
-import { IRandom } from '../../engine/random';
+import { Draw, IPieceSource, SeededDrawCursor } from '../../pieces/piece-source';
+import { IRandom } from '../../pieces/random';
 import { ColorStack, TokenColor } from './color-stack';
 
 /** The size limits of a new stack. */

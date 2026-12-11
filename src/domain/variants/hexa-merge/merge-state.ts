@@ -1,5 +1,5 @@
 import { GameState } from '../../engine/game-state';
-import { SeededDrawCursor } from '../../engine/piece-source';
+import { SeededDrawCursor } from '../../pieces/piece-source';
 import { HexBoard } from '../../hex/hex-board';
 import { NumberTile } from './number-tile';
 

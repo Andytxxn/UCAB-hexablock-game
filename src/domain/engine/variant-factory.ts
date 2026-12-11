@@ -9,7 +9,7 @@ import { GameState } from './game-state';
 import { IMove } from './move';
 import { IMatch } from './match';
 import { IScoringPolicy } from './scoring-policy';
-import { UndoableMatch } from './undoable-match';
+import { UndoableMatch } from './undo/undoable-match';
 
 /**
  * Abstract Factory: one per variant. Its public face is all the application needs, and `createMatch` is

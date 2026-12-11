@@ -25,7 +25,7 @@ describe('single entry point to a match', () => {
     expect(bypasses).toHaveLength(1);
   });
 
-  it.each(['snapshot-history', 'snapshot', 'game-engine'])(
+  it.each(['undo/snapshot-history', 'undo/snapshot', 'game-engine'])(
     'should_report_a_bypass_when_the_internal_%s_is_imported_outside_the_engine_module',
     (internal) => {
       // Arrange
