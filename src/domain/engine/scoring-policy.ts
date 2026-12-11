@@ -13,6 +13,11 @@ export interface IScoringPolicy<TStats> {
   initialStats(): TStats;
   /** The stats after one accepted turn. */
   update(stats: TStats, events: readonly GameEvent[]): TStats;
+  /**
+   * The stats after an undo or a redo, from the ones the match had and the ones saved with the state it goes
+   * back to: a variant gives its score back, another keeps counting the undone moves (Hexa Fit).
+   */
+  afterRestore(current: TStats, restored: TStats): TStats;
   /** The stats of the match as it ends now (for example with its elapsed time). */
   final(stats: TStats): TStats;
 }

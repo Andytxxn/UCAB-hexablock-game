@@ -42,6 +42,10 @@ export class SortScoring implements IScoringPolicy<SortStats> {
     );
   }
 
+  afterRestore(_current: SortStats, restored: SortStats): SortStats {
+    return restored;
+  }
+
   final(stats: SortStats): SortStats {
     return stats;
   }

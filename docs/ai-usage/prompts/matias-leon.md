@@ -581,3 +581,27 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-09 18:58 UTC-04:00 (approx.) · `test/domain-clean-tests` · session `aa4bf6de`
 
 > abre un pr con todo esto
+
+## 2026-12-10 17:51:57 UTC-04:00 · `test/domain-clean-tests` · session `997d8880`
+
+> Bien, quiero hacer unas mejoras, una refactorización en la capa de dominio del game.
+
+## 2026-12-10 17:55:03 UTC-04:00 · `test/domain-clean-tests` · session `997d8880`
+
+> Bien, quiero hacer unas mejoras, una refactorización en la capa de dominio del game. Primero me gustaría clasificar mejor la carpeta de engine o las carpetas que están ahorita en el dominio, ya que siento que, por ejemplo, en engine hay demasiadas cosas que realmente no son del motor. Y por ejemplo, el caso del tray, creo que el tray nada más se usa en exasort, no mentira, en exalines, ¿verdad? No me acuerdo dónde es que nada más se utiliza el tray, pero bueno, o sea, si eso nada más se utiliza en un sitio, que quede en ese sitio, pues, donde se utiliza. Y, coño, también me gustaría que en general las carpetas tuviesen solamente lo que requieren, pues. Entonces hay cosas que están en Engine que realmente no deberían estar ahí. Y bueno, mejorar como que esa estructura de carpetas dentro del dominio. También quiero generalizar el tablero. No quiero casarme nada más con hexágonos. Quiero que cambiar de, de tipo de figuras geométricas, si es cuadrados, si es triángulos, sea más fácil. ¿Ok? Tampoco hay que entrar mucho en profundidad con ese cambio de generalidad, pero sí por lo menos tener como que unas interfaces más genéricas que permitan cambiar el tipo de, de casillas del tablero, pues, de la forma, de la geometría. Y que eso, bueno, se documente también en la extensibility, cómo se podrá modificar. También que la definición de colores de los juegos, sobre todo o de hecho en Exasort y en Exalines, es muy importante que los colores que aparezcan en el dominio no sean red o yellow, sino que sean, por ejemplo, color 1, color 2, color 3, etc. ¿Por qué? Porque así no estamos diciendo, o sea, no estamos dejando a la representación lo que le corresponde y al dominio lo que es de él, sin casarnos con un color en particular. Entonces, bueno, nada, eso sí tienes que modificar varias cosas de la capa de aplicación y a infraestructura, también las puedes cambiar para que siga compilando y mostrando ese juego realmente como es. Y también quiero, en la parte de Exafit, que el retroceder no descuente los movimientos totales realizados. O sea, no lo reste, sino que no es que el usuario pueda retroceder, entonces se le resta también en la cantidad de movimientos realizados. No, que se conserve esa cantidad.
+
+## 2026-12-10 18:00:59 UTC-04:00 · `test/domain-clean-tests` · session `997d8880`
+
+> Sí, vamos a discutir primero. Si el tablero es genérico ahora, las cuatro variantes me dice que siguen siendo hexagonales y que también el dibujo en pantalla. ¿Cómo es eso de que siguen siendo hexagonales? O sea, no es que ellas no están desacopladas del tablero, pues?
+
+## 2026-12-10 18:06:45 UTC-04:00 · `test/domain-clean-tests` · session `997d8880`
+
+> Mejor no vamos a hacer eso. De las correcciones que te mandé a hacer, solamente explícame cómo harías la de que deshacer no reste la cantidad de movimientos en hexa fit
+
+## 2026-12-10 18:09:33 UTC-04:00 · `test/domain-clean-tests` · session `997d8880`
+
+> Excelente, apruebo este diseño.
+
+## 2026-12-10 18:17:02 UTC-04:00 · `fix/hexa-fit-undo-keeps-moves` · session `997d8880`
+
+> haz commit, abre pr y plantea otra tarea de refactorizar la estructura de carpetas de dominio

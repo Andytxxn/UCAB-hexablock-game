@@ -61,10 +61,10 @@ export class GameEngine<TCell, TMove extends IMove, TState extends GameState<TCe
     return this.rules.canContinue(this.current);
   }
 
-  /** Goes back to a snapshot, only while the match can continue. */
+  /** Goes back to a snapshot, only while the match can continue; the scoring says which stats stay. */
   restore(snapshot: Snapshot<TState, TStats>): void {
     if (!this.canRestore()) return;
     this.current = snapshot.state;
-    this.currentStats = snapshot.stats;
+    this.currentStats = this.scoring.afterRestore(this.currentStats, snapshot.stats);
   }
 }

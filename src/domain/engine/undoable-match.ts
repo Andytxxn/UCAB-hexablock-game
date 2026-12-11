@@ -12,7 +12,7 @@ import { SnapshotHistory } from './snapshot-history';
  *
  * It is also the Memento caretaker's owner: before and after each accepted move it takes a snapshot of the
  * wrapped match (state and stats) and records both. Undo restores the "before", redo the "after", so redo
- * never replays a random draw, and an undone move is no longer counted in the stats.
+ * never replays a random draw; whether an undone move still counts in the stats is the scoring policy's call.
  */
 export class UndoableMatch<TMove extends IMove, TState, TStats> implements IMatch<
   TMove,
