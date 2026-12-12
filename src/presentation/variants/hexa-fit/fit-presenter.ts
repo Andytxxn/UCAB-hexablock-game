@@ -9,8 +9,8 @@ import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
 /**
  * Shows Hexa Fit: the level's figure as the board, each covered cell in its piece's colour, and the tray with
- * every piece in the level's order, the way the player turned it. A placed piece leaves its slot empty, so slot n
- * is always the n-th piece (FitGestureMapper relies on it). While playing it shows the moves; the score and the
+ * every piece in the level's order, the way the player turned it. A placed piece leaves its hollow in its slot, so
+ * slot n is always the n-th piece (FitGestureMapper relies on it). While playing it shows the moves; the score and the
  * stars (FIT-06) exist once the level is won, in the summary.
  */
 export class FitPresenter implements IStatePresenter<FitState, FitStats> {
@@ -28,11 +28,11 @@ export class FitPresenter implements IStatePresenter<FitState, FitStats> {
       return { coord, label: '', color: color ?? COLORS.cellEmpty, raised: id !== undefined };
     });
     const offered = new Set(state.offered().map((piece) => piece.id));
-    const pieces: (PieceView | undefined)[] = state.pieces.map((piece) =>
-      offered.has(piece.id)
-        ? { cells: piece.shape.cells, color: colorOf.get(piece.id) ?? COLORS.cellEmpty }
-        : undefined,
-    );
+    const pieces: PieceView[] = state.pieces.map((piece) => ({
+      cells: piece.shape.cells,
+      color: colorOf.get(piece.id) ?? COLORS.cellEmpty,
+      taken: !offered.has(piece.id),
+    }));
     return { cells, score: [{ label: 'match.moves', value: String(stats.moves) }], pieces };
   }
 

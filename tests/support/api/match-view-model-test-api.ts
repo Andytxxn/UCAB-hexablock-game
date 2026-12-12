@@ -1,9 +1,12 @@
 import { ApplyMoveUseCase } from '@/application/use-cases/apply-move';
+import { GetBestResultUseCase } from '@/application/use-cases/get-best-result';
 import { RedoMoveUseCase } from '@/application/use-cases/redo-move';
+import { SaveProgressUseCase } from '@/application/use-cases/save-progress';
 import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { HexCoord } from '@/domain/hex/hex-coord';
+import { EndlessProgress } from '@/domain/progress/endless-progress';
 import { GameViewModel } from '@/presentation/viewmodel/game-view-model';
 import { TapCell } from '@/presentation/viewmodel/gesture';
 import {
@@ -13,7 +16,9 @@ import {
   FakeVariantFactory,
 } from '@tests/support/doubles/fake-variant';
 import { FakePresenter } from '@tests/support/doubles/fake-variant-view';
+import { InMemoryProgressRepository } from '@tests/support/doubles/in-memory-progress-repository';
 import { RecordingSaveProgress } from '@tests/support/doubles/recording-save-progress';
+import { FakeProgressMother } from '@tests/support/mothers/fake-progress-mother';
 import { LevelMother } from '@tests/support/mothers/level-mother';
 
 type FakeViewModel = GameViewModel<FakeMove, FakeState, FakeStats>;
@@ -22,14 +27,17 @@ type FakeViewModel = GameViewModel<FakeMove, FakeState, FakeStats>;
  * Testing API of the match view model (FUN-03, FUN-07, FUN-09): what the match screen shows and reports as
  * the player makes gestures. It runs the real use cases on the fake variant, whose board is one running
  * total shown in its only cell. What each gesture means is said by the test; saving is recorded, because
- * saving once when the match ends is the behaviour.
+ * saving once when the match ends is the behaviour, and it goes to progress kept in memory, where the best
+ * match is read from.
  */
 export class MatchViewModelTestAPI {
   private startTotal = 0;
   private readonly earlier: FakeMove[] = [];
   /** The move the next gesture means; none for a gesture that is no move. */
   private meaning?: FakeMove;
-  private readonly saving = new RecordingSaveProgress<FakeMove, FakeState, FakeStats>();
+  private saving = new RecordingSaveProgress<FakeMove, FakeState, FakeStats>();
+  /** The best match the device keeps of the game, when a test says there is one. */
+  private bestOnRecord = FakeProgressMother.neverPlayed();
   private viewModel?: FakeViewModel;
   private onALevel = false;
   /** How many saves there were before the player left, so a then… sees only what leaving saved. */
@@ -37,6 +45,11 @@ export class MatchViewModelTestAPI {
 
   givenTheBoardStartsAt(total: number): this {
     this.startTotal = total;
+    return this;
+  }
+
+  givenTheBestMatchOnRecordScored(points: number): this {
+    this.bestOnRecord = FakeProgressMother.withAHighScoreOf(points);
     return this;
   }
 
@@ -99,13 +112,21 @@ export class MatchViewModelTestAPI {
     return this;
   }
 
+  /** What the score panel shows as the best result: a score, or a dash when there is none. */
+  thenTheBestShownIs(best: string): this {
+    const line = this.viewModel?.view()?.score.find(({ label }) => label === 'match.best');
+    expect(line?.value).toBe(best);
+    return this;
+  }
+
   thenTheBoardShows(total: number): this {
     expect(this.viewModel?.view()?.cells.map((cell) => cell.label)).toEqual([`${total}`]);
     return this;
   }
 
   thenTheScoreShownIs(points: number): this {
-    expect(this.viewModel?.view()?.score).toEqual([{ label: 'match.score', value: `${points}` }]);
+    const line = this.viewModel?.view()?.score.find(({ label }) => label === 'match.score');
+    expect(line?.value).toBe(`${points}`);
     return this;
   }
 
@@ -154,12 +175,18 @@ export class MatchViewModelTestAPI {
   private async started(): Promise<FakeViewModel> {
     if (!this.viewModel) {
       const factory = new FakeVariantFactory(Infinity, this.startTotal);
+      const progress = new InMemoryProgressRepository<EndlessProgress<FakeStats>>(
+        () => FakeProgressMother.neverPlayed(),
+        this.bestOnRecord,
+      );
+      this.saving = new RecordingSaveProgress(new SaveProgressUseCase(factory, progress));
       this.viewModel = new GameViewModel(
         new StartGameUseCase(factory, new GameEventBus()),
         new ApplyMoveUseCase(),
         new UndoMoveUseCase(),
         new RedoMoveUseCase(),
         this.saving,
+        new GetBestResultUseCase(factory, progress),
         new FakePresenter(),
         { toMove: () => this.meaning },
       );

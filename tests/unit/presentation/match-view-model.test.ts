@@ -36,6 +36,41 @@ describe('Match view model, with the fake variant (FUN-03, FUN-04, FUN-07, FUN-0
     screen.thenThereIsNoFilmToShow().thenTheBoardShows(5);
   });
 
+  it('should_show_the_best_score_on_record_when_the_game_was_played_before', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI().givenTheBestMatchOnRecordScored(40);
+
+    // Act
+    await screen.whenThePlayerMakesAMoveWorth(3);
+
+    // Assert
+    screen.thenTheBestShownIs('40');
+  });
+
+  it('should_show_a_dash_as_the_best_score_when_the_game_was_never_played', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI();
+
+    // Act
+    await screen.whenThePlayerMakesAMoveWorth(3);
+
+    // Assert
+    screen.thenTheBestShownIs('–');
+  });
+
+  it('should_show_the_score_of_the_match_as_the_best_when_the_match_ends_above_the_record', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI()
+      .givenTheBestMatchOnRecordScored(5)
+      .givenThePlayerHasMadeMovesWorth(8);
+
+    // Act
+    await screen.whenThePlayerMakesTheWinningMove();
+
+    // Assert
+    screen.thenTheBestShownIs('8');
+  });
+
   it('should_show_the_same_board_when_the_gesture_is_not_a_move', async () => {
     // Arrange
     const screen = new MatchViewModelTestAPI()

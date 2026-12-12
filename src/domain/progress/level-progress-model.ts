@@ -17,11 +17,16 @@ export class LevelProgressModel<
   }
 
   record(progress: LevelProgress<TStats>, stats: TStats): LevelProgress<TStats> {
-    const current = progress.levels.find(({ number }) => number === stats.number);
+    const current = this.bestFor(progress, stats);
     if (current && !stats.isBetterThan(current)) {
       return progress;
     }
     const others = progress.levels.filter((record) => record !== current);
     return { ...progress, levels: [...others, stats].sort((a, b) => a.number - b.number) };
+  }
+
+  /** The record of the level the match is played on. */
+  bestFor(progress: LevelProgress<TStats>, stats: TStats): TStats | undefined {
+    return progress.levels.find(({ number }) => number === stats.number);
   }
 }

@@ -73,11 +73,13 @@
       "unlocked": "Unlocked",
       "completed": "Completed"
     },
+    "best": "Best: {{score}}",
     "notFound": "This level does not exist"
   },
   "match": {
     "title": "Match",
     "score": "Score",
+    "best": "Best",
     "streak": "Streak",
     "goals": "Goals",
     "goal": "Goal",

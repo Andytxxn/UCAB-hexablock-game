@@ -4,20 +4,22 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IUseCase } from '@/application/ports/in/use-case';
-import { GetLevelsInput, LevelWithState } from '@/application/use-cases/get-levels';
+import { GetLevelsInput } from '@/application/use-cases/get-levels';
 import { LevelState } from '@/domain/progress/level-state';
 import type { GameId } from '@/domain/shared/game-id';
 import { Icon, IconName } from '@/presentation/components/icon';
 import { Screen } from '@/presentation/components/screen';
+import { Stars } from '@/presentation/components/stars';
 import { COLORS } from '@/presentation/theme/colors';
 import { FONTS } from '@/presentation/theme/fonts';
 import type { GameTones } from '@/presentation/theme/game-tones';
 import { RADIUS, SPACING } from '@/presentation/theme/metrics';
+import type { LevelView } from '@/presentation/viewmodel/level-list';
 
 type Props = {
   gameId: GameId;
-  /** The game's GetLevels, through its input port: the screen never learns which game it shows. */
-  getLevels: IUseCase<GetLevelsInput, readonly LevelWithState[]>;
+  /** The game's levels as the screen shows them: the screen never learns which game it shows. */
+  getLevels: IUseCase<GetLevelsInput, readonly LevelView[]>;
   /** The game's colour, for the title, the bar and the levels; the brand's when absent. */
   tones?: GameTones;
 };
@@ -36,12 +38,13 @@ const STATE_ICONS: Partial<Record<LevelState, { name: IconName; color: string }>
 
 /**
  * Level selection (FUN-02), the same screen for every level-based game: each level with its difficulty and state,
- * and how many are completed. A locked level is shown but cannot be opened.
+ * and how many are completed. A completed level shows its best score and, in a game that awards them, its stars.
+ * A locked level is shown but cannot be opened.
  */
 export function LevelsScreen({ gameId, getLevels, tones = BRAND_TONES }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [levels, setLevels] = useState<readonly LevelWithState[]>([]);
+  const [levels, setLevels] = useState<readonly LevelView[]>([]);
 
   // Reloads every time the screen comes back into focus, so a level won in the match shows up completed.
   useFocusEffect(
@@ -86,7 +89,7 @@ export function LevelsScreen({ gameId, getLevels, tones = BRAND_TONES }: Props) 
         </View>
       </View>
       <View style={styles.levels}>
-        {levels.map(({ level, state }) => {
+        {levels.map(({ level, state, best }) => {
           const locked = state === LevelState.Locked;
           const icon = STATE_ICONS[state];
           return (
@@ -106,14 +109,26 @@ export function LevelsScreen({ gameId, getLevels, tones = BRAND_TONES }: Props) 
                 <Text style={[styles.levelName, locked && styles.lockedText]}>
                   {t('levels.number', { number: level.number })}
                 </Text>
-                {icon && <Icon name={icon.name} color={icon.color} size={22} />}
+                {best?.stars !== undefined ? (
+                  <Stars
+                    earned={best.stars}
+                    label={`${t('match.stars')}: ${best.stars}`}
+                    size={18}
+                  />
+                ) : (
+                  icon && <Icon name={icon.name} color={icon.color} size={22} />
+                )}
               </View>
               <Text style={[styles.detail, locked && styles.lockedText]}>
                 {t(`levels.difficulty.${level.difficulty}`)}
               </Text>
-              <Text style={[styles.detail, locked && styles.lockedText]}>
-                {t(`levels.state.${state}`)}
-              </Text>
+              {best ? (
+                <Text style={styles.best}>{t('levels.best', { score: best.score })}</Text>
+              ) : (
+                <Text style={[styles.detail, locked && styles.lockedText]}>
+                  {t(`levels.state.${state}`)}
+                </Text>
+              )}
             </Pressable>
           );
         })}
@@ -155,4 +170,5 @@ const styles = StyleSheet.create({
   levelTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   levelName: { fontFamily: FONTS.subtitle, fontSize: 19, color: COLORS.ink },
   detail: { fontFamily: FONTS.text, fontSize: 14, color: COLORS.ink },
+  best: { fontFamily: FONTS.textBold, fontSize: 14, color: COLORS.ink },
 });

@@ -1,5 +1,6 @@
 import { IUseCase } from '@/application/ports/in/use-case';
 import { ApplyMoveInput } from '@/application/use-cases/apply-move';
+import { GetBestResultInput } from '@/application/use-cases/get-best-result';
 import { RedoMoveInput } from '@/application/use-cases/redo-move';
 import { SaveProgressInput } from '@/application/use-cases/save-progress';
 import { StartGameInput } from '@/application/use-cases/start-game';
@@ -18,6 +19,9 @@ import { MatchSummary } from './match-summary';
 import { IStatePresenter } from './state-presenter';
 import { IVariantModule } from './variant-module';
 
+/** What the score panel shows as the best result when there is none yet. */
+const NO_BEST = '–';
+
 /**
  * The match screen's view model, written once for every variant. It holds the match StartGameUseCase
  * returns, and the level it started on, and plays it through the generic use cases. The variant's presenter and gesture mapper are its
@@ -28,8 +32,9 @@ import { IVariantModule } from './variant-module';
  * fails (no storage, e.g. SQLite on web) still ends the match, only with no summary: the logging aspect around
  * the save records the error. A match without a level (the endless games) that the player leaves while it
  * is still being played is saved too, through `saveUnfinished`, so its score is not lost; a match on a level
- * is not, since only finishing a level counts. The use cases come in through their port, so an aspect
- * (logging) can wrap them.
+ * is not, since only finishing a level counts. To every view it adds one line to the score panel: the best
+ * result on record (of the game, or of the level being played), read when the match starts and again once it is
+ * saved. The use cases come in through their port, so an aspect (logging) can wrap them.
  */
 export class GameViewModel<
   TMove extends IMove,
@@ -43,6 +48,8 @@ export class GameViewModel<
   private finalStats?: TStats;
   /** Whether a move was played since the last `start()`. */
   private moved = false;
+  /** The result on record this match has to beat, as it was when the match started or last ended. */
+  private best?: TStats;
   /** The film of the last turn played; none once the board changes any other way (a new match, an undo). */
   private film?: readonly Frame[];
 
@@ -55,6 +62,10 @@ export class GameViewModel<
     private readonly undoMove: IUseCase<UndoMoveInput, void>,
     private readonly redoMove: IUseCase<RedoMoveInput, void>,
     private readonly saveProgress: IUseCase<SaveProgressInput<TMove, TState, TStats>, TStats>,
+    private readonly getBestResult: IUseCase<
+      GetBestResultInput<TMove, TState, TStats>,
+      TStats | undefined
+    >,
     private readonly presenter: IStatePresenter<TState, TStats, TLevel>,
     private readonly mapper: IGestureMapper<TMove, TState>,
   ) {}
@@ -70,6 +81,7 @@ export class GameViewModel<
     this.finalStats = undefined;
     this.moved = false;
     this.film = undefined;
+    this.best = await this.bestOnRecord(this.match);
   }
 
   async play(gesture: Gesture): Promise<void> {
@@ -82,7 +94,11 @@ export class GameViewModel<
     this.moved = true;
     this.film = this.presenter.frames(before, turn.events);
     this.currentOutcome = this.outcomeAfter(turn.events);
-    if (this.currentOutcome !== MatchOutcome.Playing) this.finalStats = await this.save(this.match);
+    if (this.currentOutcome !== MatchOutcome.Playing) {
+      this.finalStats = await this.save(this.match);
+      // The match that has just been saved may be the new record.
+      this.best = await this.bestOnRecord(this.match);
+    }
   }
 
   async undo(): Promise<void> {
@@ -108,7 +124,13 @@ export class GameViewModel<
   view(): GameView | undefined {
     if (!this.match) return undefined;
     const view = this.presenter.present(this.match.state, this.match.stats, this.level);
-    return { ...view, frames: this.film };
+    const best =
+      this.best === undefined ? NO_BEST : String(this.presenter.summarize(this.best).score);
+    return {
+      ...view,
+      score: [...view.score, { label: 'match.best', value: best }],
+      frames: this.film,
+    };
   }
 
   outcome(): MatchOutcome {
@@ -131,6 +153,15 @@ export class GameViewModel<
       return await this.saveProgress.execute({ match });
     } catch {
       // The match is over (or left) all the same; the end-of-match panel shows no summary.
+      return undefined;
+    }
+  }
+
+  /** The result to beat, or `undefined` when there is none or it cannot be read (no storage). */
+  private async bestOnRecord(match: IMatch<TMove, TState, TStats>): Promise<TStats | undefined> {
+    try {
+      return await this.getBestResult.execute({ match });
+    } catch {
       return undefined;
     }
   }

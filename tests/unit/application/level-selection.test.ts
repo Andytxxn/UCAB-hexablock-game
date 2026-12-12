@@ -38,4 +38,17 @@ describe('Level selection: the levels of a game and their state for the player (
     // Assert
     levels.thenTheLevelsAre([1, 'unlocked'], [2, 'unlocked'], [3, 'unlocked']);
   });
+
+  it('should_give_the_best_result_of_each_level_played_when_levels_are_asked', async () => {
+    // Arrange
+    const levels = new LevelsTestAPI()
+      .givenTheGameHasLevels(2)
+      .givenARecordOfLevel(1, { completed: true, score: 100 });
+
+    // Act
+    await levels.whenTheLevelsAreAsked();
+
+    // Assert
+    levels.thenTheBestScoresAre(100, null);
+  });
 });

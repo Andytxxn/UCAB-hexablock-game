@@ -143,4 +143,39 @@ describe('Progress (ENG-06, FUN-02, FUN-04, FUN-09)', () => {
     // Assert
     progress.thenTheLevelIs('completed');
   });
+
+  it('should_give_the_high_score_as_the_result_to_beat_when_a_match_of_an_endless_game_asks', () => {
+    // Arrange
+    const progress = new ProgressTestAPI().givenAHighScoreOf(50);
+
+    // Act
+    progress.whenAMatchAsksForTheResultToBeat();
+
+    // Assert
+    progress.thenTheScoreToBeatIs(50);
+  });
+
+  it('should_give_the_record_of_its_own_level_as_the_result_to_beat_when_a_match_on_a_level_asks', () => {
+    // Arrange
+    const progress = new ProgressTestAPI()
+      .givenARecordOfLevel(1, { completed: true, score: 100 })
+      .givenARecordOfLevel(2, { completed: true, score: 40 });
+
+    // Act
+    progress.whenAMatchOnLevelAsksForTheResultToBeat(2);
+
+    // Assert
+    progress.thenTheScoreToBeatIs(40);
+  });
+
+  it('should_give_nothing_to_beat_when_the_level_of_the_match_was_never_played', () => {
+    // Arrange
+    const progress = new ProgressTestAPI().givenARecordOfLevel(1, { completed: true, score: 100 });
+
+    // Act
+    progress.whenAMatchOnLevelAsksForTheResultToBeat(2);
+
+    // Assert
+    progress.thenThereIsNothingToBeat();
+  });
 });

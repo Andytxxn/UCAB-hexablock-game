@@ -22,6 +22,8 @@ export class ProgressTestAPI {
   private endless = EndlessProgressMother.neverPlayed();
   private levels = LevelProgressMother.neverPlayed();
   private stateAsked?: LevelState;
+  /** The score of the result to beat that was asked for; `null` when there is none. */
+  private toBeat?: number | null;
 
   givenAHighScoreOf(score: number): this {
     this.endless = EndlessProgressMother.withAHighScoreOf(score);
@@ -46,6 +48,20 @@ export class ProgressTestAPI {
 
   whenLevelEndsWith(level: number, result: SortResult): this {
     this.levels = this.levelRecords.record(this.levels, MatchResultMother.sort(result, level));
+    return this;
+  }
+
+  /** A new match of the endless game asks which result on record it has to beat. */
+  whenAMatchAsksForTheResultToBeat(): this {
+    const match = MatchResultMother.linesScoring(0);
+    this.toBeat = this.highScores.bestFor(this.endless, match)?.score ?? null;
+    return this;
+  }
+
+  /** A new match on the level asks which result on record it has to beat. */
+  whenAMatchOnLevelAsksForTheResultToBeat(level: number): this {
+    const match = MatchResultMother.sort({ completed: false, score: 0 }, level);
+    this.toBeat = this.levelRecords.bestFor(this.levels, match)?.score ?? null;
     return this;
   }
 
@@ -78,6 +94,16 @@ export class ProgressTestAPI {
   /** The levels that have a record, in the order the progress lists them. */
   thenTheLevelsRecordedAre(...levels: number[]): this {
     expect(this.levels.levels.map(({ number }) => number)).toEqual(levels);
+    return this;
+  }
+
+  thenTheScoreToBeatIs(score: number): this {
+    expect(this.toBeat).toBe(score);
+    return this;
+  }
+
+  thenThereIsNothingToBeat(): this {
+    expect(this.toBeat).toBeNull();
     return this;
   }
 

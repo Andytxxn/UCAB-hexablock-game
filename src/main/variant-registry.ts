@@ -1,4 +1,5 @@
 import { ApplyMoveUseCase } from '@/application/use-cases/apply-move';
+import { GetBestResultUseCase } from '@/application/use-cases/get-best-result';
 import { RedoMoveUseCase } from '@/application/use-cases/redo-move';
 import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
@@ -25,6 +26,12 @@ import {
   SAVE_SORT_PROGRESS,
 } from './save-progress';
 import { EVENT_BUS } from './event-bus';
+import {
+  FIT_PROGRESS,
+  LINES_PROGRESS,
+  MERGE_PROGRESS,
+  SORT_PROGRESS,
+} from './progress-repositories';
 import { FIT_FACTORY, LINES_FACTORY, MERGE_FACTORY, SORT_FACTORY } from './variant-factories';
 
 /**
@@ -41,7 +48,7 @@ export class VariantRegistry {
 
 /**
  * Composition root of a playable game: the variant's factory, the generic use cases (saving included, from
- * save-progress.ts), and its presenter and gesture mapper. The compiler checks here that the four agree on the move, state and stats types.
+ * save-progress.ts, and reading the best result from the same repository), and its presenter and gesture mapper. The compiler checks here that the four agree on the move, state and stats types.
  */
 const buildHexaMerge = (): IVariantModule =>
   new GameViewModel(
@@ -50,6 +57,7 @@ const buildHexaMerge = (): IVariantModule =>
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
     SAVE_MERGE_PROGRESS,
+    new GetBestResultUseCase(MERGE_FACTORY, MERGE_PROGRESS),
     new MergePresenter(DEFAULT_MERGE_CONFIG.target),
     new MergeGestureMapper(),
   );
@@ -62,6 +70,7 @@ const buildHexaLines = (): IVariantModule =>
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
     SAVE_LINES_PROGRESS,
+    new GetBestResultUseCase(LINES_FACTORY, LINES_PROGRESS),
     new LinesPresenter(),
     new LinesGestureMapper(),
   );
@@ -77,6 +86,7 @@ const buildHexaSort = (): IVariantModule =>
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
     SAVE_SORT_PROGRESS,
+    new GetBestResultUseCase(SORT_FACTORY, SORT_PROGRESS),
     new SortPresenter(),
     new SortGestureMapper(),
   );
@@ -92,6 +102,7 @@ const buildHexaFit = (): IVariantModule =>
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
     SAVE_FIT_PROGRESS,
+    new GetBestResultUseCase(FIT_FACTORY, FIT_PROGRESS),
     new FitPresenter(),
     new FitGestureMapper(),
   );

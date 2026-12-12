@@ -73,11 +73,13 @@
       "unlocked": "Desbloqueado",
       "completed": "Completado"
     },
+    "best": "Mejor: {{score}}",
     "notFound": "Este nivel no existe"
   },
   "match": {
     "title": "Partida",
     "score": "Puntaje",
+    "best": "Mejor",
     "streak": "Racha",
     "goals": "Objetivos",
     "goal": "Meta",

@@ -32,8 +32,8 @@ import { SortLevelMother } from '../mothers/sort-level-mother';
 /** How the screen paints the tokens these tests use. */
 const TOKEN_ON_SCREEN: Record<'red' | 'blue', string> = { red: '#FF5A5F', blue: '#3FA9FF' };
 
-/** What a slot of the tray shows. */
-export type SlotShown = 'a piece' | 'empty';
+/** What a slot of the tray shows: a piece on offer, the hollow a piece on the board left, or nothing. */
+export type SlotShown = 'a piece' | 'a hollow' | 'empty';
 
 interface Shown {
   readonly view: GameView;
@@ -199,7 +199,9 @@ export class MatchViewTestAPI {
 
   /** The slots of the tray in order. */
   thenTheTrayShows(...slots: SlotShown[]): this {
-    const tray = this.shown?.view.pieces.map((piece) => (piece ? 'a piece' : 'empty'));
+    const tray = this.shown?.view.pieces.map((piece): SlotShown =>
+      piece ? (piece.taken ? 'a hollow' : 'a piece') : 'empty',
+    );
     expect(tray).toEqual(slots);
     return this;
   }
