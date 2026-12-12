@@ -651,6 +651,9 @@ variant, so no screen is tested per game.
 `tests/ui/account.test.tsx` · `AppTestAPI` (TST-10, SPEC §10)
 
 - [x] `should_ask_for_the_email_without_calling_the_backend_when_a_username_is_typed_instead`
+- [x] `should_ask_for_a_longer_password_without_calling_the_backend_when_it_has_fewer_than_8_characters`
+- [x] `should_say_the_passwords_differ_without_calling_the_backend_when_the_second_one_is_not_the_first`
+- [x] `should_create_the_account_when_the_password_is_typed_twice_the_same`
 
 ### 5.8 Welcome
 

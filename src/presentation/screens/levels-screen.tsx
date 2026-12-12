@@ -1,24 +1,44 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IUseCase } from '@/application/ports/in/use-case';
 import { GetLevelsInput, LevelWithState } from '@/application/use-cases/get-levels';
 import { LevelState } from '@/domain/progress/level-state';
 import type { GameId } from '@/domain/shared/game-id';
+import { Icon, IconName } from '@/presentation/components/icon';
+import { Screen } from '@/presentation/components/screen';
+import { COLORS } from '@/presentation/theme/colors';
+import { FONTS } from '@/presentation/theme/fonts';
+import type { GameTones } from '@/presentation/theme/game-tones';
+import { RADIUS, SPACING } from '@/presentation/theme/metrics';
 
 type Props = {
   gameId: GameId;
   /** The game's GetLevels, through its input port: the screen never learns which game it shows. */
   getLevels: IUseCase<GetLevelsInput, readonly LevelWithState[]>;
+  /** The game's colour, for the title, the bar and the levels; the brand's when absent. */
+  tones?: GameTones;
+};
+
+const BRAND_TONES: GameTones = {
+  main: COLORS.violet,
+  light: COLORS.lilac,
+  dark: COLORS.violetDark,
+};
+
+/** The icon that says a level's state at a glance; an unlocked level, the one to play, has none. */
+const STATE_ICONS: Partial<Record<LevelState, { name: IconName; color: string }>> = {
+  [LevelState.Locked]: { name: 'lock', color: COLORS.disabledText },
+  [LevelState.Completed]: { name: 'star', color: COLORS.yellow },
 };
 
 /**
  * Level selection (FUN-02), the same screen for every level-based game: each level with its difficulty and state,
  * and how many are completed. A locked level is shown but cannot be opened.
  */
-export function LevelsScreen({ gameId, getLevels }: Props) {
+export function LevelsScreen({ gameId, getLevels, tones = BRAND_TONES }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const [levels, setLevels] = useState<readonly LevelWithState[]>([]);
@@ -45,50 +65,94 @@ export function LevelsScreen({ gameId, getLevels }: Props) {
     });
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">
+    <Screen scroll>
+      <Text style={[styles.title, { color: tones.dark }]} accessibilityRole="header">
         {t(`games.${gameId}`)}
       </Text>
-      <Text style={styles.progress}>
-        {t('levels.progress', { completed, total: levels.length })}
-      </Text>
-      {levels.map(({ level, state }) => {
-        const locked = state === LevelState.Locked;
-        return (
-          <Pressable
-            key={level.id}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: locked }}
-            disabled={locked}
-            style={[styles.level, locked && styles.locked]}
-            onPress={() => openLevel(level.number)}
-          >
-            <Text style={styles.levelName}>{t('levels.number', { number: level.number })}</Text>
-            <View style={styles.details}>
-              <Text style={styles.detail}>{t(`levels.difficulty.${level.difficulty}`)}</Text>
-              <Text style={styles.detail}>{t(`levels.state.${state}`)}</Text>
-            </View>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+      <View style={styles.progress}>
+        <Text style={styles.progressText}>
+          {t('levels.progress', { completed, total: levels.length })}
+        </Text>
+        <View style={styles.track}>
+          <View
+            style={[
+              styles.fill,
+              {
+                backgroundColor: tones.main,
+                width: `${levels.length > 0 ? (completed / levels.length) * 100 : 0}%`,
+              },
+            ]}
+          />
+        </View>
+      </View>
+      <View style={styles.levels}>
+        {levels.map(({ level, state }) => {
+          const locked = state === LevelState.Locked;
+          const icon = STATE_ICONS[state];
+          return (
+            <Pressable
+              key={level.id}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: locked }}
+              disabled={locked}
+              style={({ pressed }) => [
+                styles.level,
+                locked ? styles.locked : { backgroundColor: tones.light, borderColor: tones.main },
+                pressed && styles.pressed,
+              ]}
+              onPress={() => openLevel(level.number)}
+            >
+              <View style={styles.levelTop}>
+                <Text style={[styles.levelName, locked && styles.lockedText]}>
+                  {t('levels.number', { number: level.number })}
+                </Text>
+                {icon && <Icon name={icon.name} color={icon.color} size={22} />}
+              </View>
+              <Text style={[styles.detail, locked && styles.lockedText]}>
+                {t(`levels.difficulty.${level.difficulty}`)}
+              </Text>
+              <Text style={[styles.detail, locked && styles.lockedText]}>
+                {t(`levels.state.${state}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', gap: 12, padding: 24 },
-  title: { fontSize: 28, fontWeight: 'bold' },
-  progress: { fontSize: 16, marginBottom: 8 },
-  level: {
-    width: '100%',
-    maxWidth: 320,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: '#208AEF',
+  title: { fontFamily: FONTS.title, fontSize: 28, textAlign: 'center' },
+  progress: { gap: SPACING.xs },
+  progressText: {
+    fontFamily: FONTS.textSemiBold,
+    fontSize: 15,
+    color: COLORS.inkSoft,
+    textAlign: 'center',
   },
-  locked: { backgroundColor: '#9AA4AE' },
-  levelName: { color: '#FFFFFF', fontSize: 18, fontWeight: '600' },
-  details: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  detail: { color: '#FFFFFF', fontSize: 14 },
+  track: {
+    height: 12,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.cellEmpty,
+    overflow: 'hidden',
+  },
+  fill: { height: '100%', borderRadius: RADIUS.pill },
+  levels: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.md },
+  // Two levels in a row.
+  level: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    gap: 2,
+    padding: SPACING.md,
+    borderRadius: RADIUS.button,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+  },
+  locked: { backgroundColor: COLORS.disabled, borderColor: COLORS.disabled },
+  lockedText: { color: COLORS.disabledText },
+  pressed: { transform: [{ scale: 0.97 }] },
+  levelTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  levelName: { fontFamily: FONTS.subtitle, fontSize: 19, color: COLORS.ink },
+  detail: { fontFamily: FONTS.text, fontSize: 14, color: COLORS.ink },
 });

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { GAMES } from '@/main/games';
 import { LEVELS } from '@/main/level-catalog';
 import { LevelsScreen } from '@/presentation/screens/levels-screen';
 import { PlaceholderScreen } from '@/presentation/screens/placeholder-screen';
@@ -13,5 +14,6 @@ export default function Levels() {
   if (!getLevels) {
     return <PlaceholderScreen title={t(`games.${gameId}`)} subtitle={t('match.comingSoon')} />;
   }
-  return <LevelsScreen gameId={gameId} getLevels={getLevels} />;
+  const tones = GAMES.find((game) => game.gameId === gameId)?.tones;
+  return <LevelsScreen gameId={gameId} getLevels={getLevels} tones={tones} />;
 }

@@ -420,13 +420,14 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 020 — UI polish and animations
 
-- **Dates:** 2026-12-12 · **Authors:** Matias Leon · **Branches / PRs:** `feature/match-screen-polish`
+- **Dates:** 2026-12-12 · **Authors:** Matias Leon · **Branches / PRs:** `feature/match-screen-polish`, `feature/account-and-levels-polish`
 - **Task:** Make the app look and play like a game: fix what was awkward in the match, account and level screens and animate the turns (FUN-02, FUN-03, FUN-04, FUN-07, FUN-08, FUN-09, FUN-10, SPEC §10).
 - **Tool:** Claude Code — Claude Fable 5.2
 - **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
   - 2026-12-12: a list of twelve improvements to apply after looking at the screens in a browser: score and streak side by side, larger tray pieces, a line-clear sound that sometimes does not play, Hexa Fit pieces, board and undo and redo buttons that stay in place when a piece turns, outer cell borders that look thinner, a confirmation before leaving a match, larger offered stacks with their number in Hexa Sort, the goal and a colour per tile in Hexa Merge, clearer sign-up errors with the password typed twice, animations (tokens passing between stacks, tiles sliding) and a general redesign.
 - **Result obtained:**
   - The match screen redone on the theme (top row, score panel, a line on how to play, undo and redo fixed in place, end-of-match panel), a dialog that asks before leaving a match, room for the outline of the outer cells, tray slots that keep their box when a piece turns, tray cells up to 0.9 of the board's, Hexa Merge's goal and a hue per tile, the number on the offered stack, and each sound effect started only after its clip is rewound (the cause the AI found reading `expo-audio`; not reproduced on a phone). Tests first; the screens were checked in a browser with Playwright.
+  - From the same list: the password asked twice with a message for each rule a new account breaks, checked before calling the backend, and the level selection on the theme with each game's colour.
 - **Team modifications:** Matias Leon wrote the list of improvements. Still to be checked on a phone: the sound fix.
 
 ## Critical Evaluation

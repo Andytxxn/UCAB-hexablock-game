@@ -47,6 +47,10 @@ const ERROR_MESSAGES: readonly [new (...args: never[]) => Error, string][] = [
 /** The backend's own rule for an email: one "@", no spaces and a dot in the domain. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** The backend's own rules for a new account, checked here so the player reads which one a field breaks. */
+const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
+const PASSWORD_MIN_LENGTH = 8;
+
 /** The i18n key of the message for a failed sign-in or registration. */
 export function accountErrorKey(error: unknown): string {
   return ERROR_MESSAGES.find(([type]) => error instanceof type)?.[1] ?? 'account.errors.unexpected';
@@ -69,17 +73,28 @@ export function AccountScreen({
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [repeated, setRepeated] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const authenticate = (account: LoginInput) =>
     mode === 'signIn' ? login.execute(account) : register.execute({ username, ...account });
 
+  /** The first rule a new account breaks, as the i18n key of its message; signing in has none of them. */
+  const brokenRule = (): string | null => {
+    if (mode === 'signIn') return null;
+    if (!USERNAME.test(username)) return 'account.errors.invalidUsername';
+    if (password.length < PASSWORD_MIN_LENGTH) return 'account.errors.passwordTooShort';
+    if (password !== repeated) return 'account.errors.passwordsDoNotMatch';
+    return null;
+  };
+
   const submit = async () => {
     // Keyboards often leave a space after a completed email.
     const typedEmail = email.trim();
-    if (!EMAIL.test(typedEmail)) {
-      setError('account.errors.notAnEmail');
+    const invalid = EMAIL.test(typedEmail) ? brokenRule() : 'account.errors.notAnEmail';
+    if (invalid) {
+      setError(invalid);
       return;
     }
     setBusy(true);
@@ -149,12 +164,28 @@ export function AccountScreen({
                 value={password}
                 onChangeText={setPassword}
               />
+              {mode === 'register' && <Text style={styles.help}>{t('account.passwordHelp')}</Text>}
             </View>
+            {mode === 'register' && (
+              <View style={styles.field}>
+                <Text style={styles.label}>{t('account.repeatPassword')}</Text>
+                <TextInput
+                  accessibilityLabel={t('account.repeatPassword')}
+                  autoCapitalize="none"
+                  secureTextEntry
+                  style={styles.input}
+                  value={repeated}
+                  onChangeText={setRepeated}
+                />
+              </View>
+            )}
           </View>
         </Card>
-        <Text style={styles.error} accessibilityLiveRegion="polite">
-          {error ? t(error) : ''}
-        </Text>
+        <View style={[styles.errorBox, error !== null && styles.errorShown]}>
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {error ? t(error) : ''}
+          </Text>
+        </View>
         <AppButton
           label={t(mode === 'signIn' ? 'account.signIn' : 'account.register')}
           disabled={busy}
@@ -187,9 +218,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.ink,
   },
-  // Reserves its line even when empty, so the button does not move when a message appears.
+  // Reserves its room even when empty, so the button does not move when a message appears.
+  errorBox: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.small,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  errorShown: { borderColor: COLORS.error, backgroundColor: COLORS.errorLight },
   error: {
-    minHeight: 20,
     fontFamily: FONTS.textSemiBold,
     fontSize: 14,
     color: COLORS.error,
