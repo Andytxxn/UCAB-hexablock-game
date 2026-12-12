@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, StyleSheet, Text, View } from 'react-native';
 
 import type { GameId } from '@/domain/shared/game-id';
 import { ConfirmDialog } from '@/presentation/components/confirm-dialog';
@@ -14,6 +14,7 @@ import { COLORS } from '@/presentation/theme/colors';
 import { FONTS } from '@/presentation/theme/fonts';
 import type { GameTones } from '@/presentation/theme/game-tones';
 import { RADIUS, SPACING } from '@/presentation/theme/metrics';
+import { USE_NATIVE_DRIVER } from '@/presentation/theme/motion';
 import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
 import type { IVariantModule } from '@/presentation/viewmodel/variant-module';
 
@@ -122,15 +123,7 @@ function Match({
       {view && (
         <View style={styles.stats}>
           {view.score.map((line) => (
-            <View
-              key={line.label}
-              style={styles.stat}
-              accessible
-              accessibilityLabel={`${t(line.label)}: ${line.value}`}
-            >
-              <Text style={styles.statLabel}>{t(line.label)}</Text>
-              <Text style={styles.statValue}>{line.value}</Text>
-            </View>
+            <Stat key={line.label} label={t(line.label)} value={line.value} />
           ))}
         </View>
       )}
@@ -205,6 +198,27 @@ function Match({
         />
       )}
     </Screen>
+  );
+}
+
+/** One line of the score panel. Its value gives a small jump every time it changes. */
+function Stat({ label, value }: { label: string; value: string }) {
+  const [scale] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    const animation = Animated.sequence([
+      Animated.timing(scale, { toValue: 1.2, duration: 90, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: USE_NATIVE_DRIVER }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [value, scale]);
+
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Animated.Text style={[styles.statValue, { transform: [{ scale }] }]}>{value}</Animated.Text>
+    </View>
   );
 }
 

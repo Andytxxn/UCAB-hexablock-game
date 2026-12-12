@@ -15,14 +15,14 @@ Tick a test when it is implemented in the new architecture and seen failing once
 
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
-| 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
+| 1. Unit, domain | 6 | 125 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 10 | 41 | TST-01, TST-04 |
-| 3. Unit, presentation | 3 | 22 | TST-01 |
-| 4. Integration | 7 | 68 | TST-08, TST-09 |
-| 5. UI | 9 | 40 | TST-10, TST-11 |
+| 3. Unit, presentation | 3 | 29 | TST-01 |
+| 4. Integration | 8 | 69 | TST-08, TST-09 |
+| 5. UI | 9 | 47 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **39** | **326** | |
+| **Total** | **40** | **345** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -181,11 +181,13 @@ Transfer cascade
 - [x] `should_move_only_the_top_tokens_of_the_colour_when_other_colours_lie_below`
 - [x] `should_leave_the_cell_empty_when_all_its_tokens_are_transferred`
 - [x] `should_keep_transferring_in_cascade_when_a_transfer_uncovers_another_match`
+- [x] `should_announce_each_transfer_in_order_with_its_cells_when_a_cascade_transfers_twice`
 - [x] `should_transfer_nothing_when_no_neighbour_shares_the_top_colour`
 
 Goals
 
 - [x] `should_remove_the_tokens_and_meet_a_goal_when_a_stack_reaches_ten_tokens_of_one_colour`
+- [x] `should_announce_the_cell_of_the_stack_when_its_ten_tokens_on_top_are_removed`
 - [x] `should_keep_the_tokens_below_when_the_ten_tokens_on_top_are_removed`
 - [x] `should_go_on_in_cascade_when_the_removed_tokens_uncover_a_matching_colour`
 
@@ -222,6 +224,8 @@ Merging
 
 - [x] `should_merge_two_equal_tiles_into_their_double_when_they_collide`
 - [x] `should_keep_both_tiles_when_the_tiles_that_collide_are_different`
+- [x] `should_announce_only_the_tile_that_changed_cell_when_a_slide_moves_one_of_two_tiles`
+- [x] `should_announce_both_tiles_reaching_the_same_cell_when_they_merge`
 - [x] `should_merge_the_two_tiles_nearest_the_edge_when_three_equal_tiles_collide`
 - [x] `should_merge_each_tile_only_once_when_four_equal_tiles_collide`
 - [x] `should_not_merge_a_tile_again_when_the_tile_a_merge_made_meets_its_equal` (added while implementing:
@@ -399,6 +403,8 @@ Framework-free presentation logic. What needs a rendered screen is in section 5.
 FUN-07, FUN-09)
 
 - [x] `should_show_the_new_board_when_the_player_makes_a_move`
+- [x] `should_show_the_film_of_the_turn_from_the_board_before_it_when_the_player_makes_a_move`
+- [x] `should_show_no_film_when_the_player_undoes_the_move`
 - [x] `should_show_the_same_board_when_the_gesture_is_not_a_move`
 - [x] `should_report_the_match_won_when_the_move_wins`
 - [x] `should_report_the_match_lost_when_the_move_loses`
@@ -436,6 +442,9 @@ FUN-06)
 - [x] `should_show_the_offered_stack_in_the_tray_when_a_hexa_sort_match_is_shown`
 - [x] `should_show_the_size_of_its_top_run_on_the_offered_stack_when_a_hexa_sort_match_is_shown`
 - [x] `should_show_the_tile_to_reach_when_a_hexa_merge_match_is_shown`
+- [x] `should_show_the_tile_travelling_and_its_cell_empty_when_a_hexa_merge_slide_moved_it`
+- [x] `should_show_the_run_travelling_before_the_other_stack_has_it_when_a_hexa_sort_run_was_transferred`
+- [x] `should_show_the_run_leaving_the_board_in_a_second_frame_when_a_hexa_sort_run_was_removed`
 
 ---
 

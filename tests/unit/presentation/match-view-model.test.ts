@@ -12,6 +12,30 @@ describe('Match view model, with the fake variant (FUN-03, FUN-04, FUN-07, FUN-0
     screen.thenTheBoardShows(8).thenTheScoreShownIs(3);
   });
 
+  it('should_show_the_film_of_the_turn_from_the_board_before_it_when_the_player_makes_a_move', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI().givenTheBoardStartsAt(5);
+
+    // Act
+    await screen.whenThePlayerMakesAMoveWorth(3);
+
+    // Assert
+    screen.thenTheFilmOfTheTurnShows(5);
+  });
+
+  it('should_show_no_film_when_the_player_undoes_the_move', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI()
+      .givenTheBoardStartsAt(5)
+      .givenThePlayerHasMadeMovesWorth(3);
+
+    // Act
+    await screen.whenThePlayerUndoes();
+
+    // Assert
+    screen.thenThereIsNoFilmToShow().thenTheBoardShows(5);
+  });
+
   it('should_show_the_same_board_when_the_gesture_is_not_a_move', async () => {
     // Arrange
     const screen = new MatchViewModelTestAPI()

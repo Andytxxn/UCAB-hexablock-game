@@ -79,6 +79,26 @@ export class MatchViewModelTestAPI {
     return this.gesture(FakeMove.losing());
   }
 
+  async whenThePlayerUndoes(): Promise<this> {
+    const viewModel = await this.started();
+    await viewModel.undo();
+    return this;
+  }
+
+  /** The film of the last turn, as the total each of its frames shows on the board. */
+  thenTheFilmOfTheTurnShows(...totals: number[]): this {
+    const frames = this.viewModel?.view()?.frames ?? [];
+    expect(frames.map((frame) => frame.cells.map((cell) => cell.label))).toEqual(
+      totals.map((total) => [`${total}`]),
+    );
+    return this;
+  }
+
+  thenThereIsNoFilmToShow(): this {
+    expect(this.viewModel?.view()?.frames).toBeUndefined();
+    return this;
+  }
+
   thenTheBoardShows(total: number): this {
     expect(this.viewModel?.view()?.cells.map((cell) => cell.label)).toEqual([`${total}`]);
     return this;

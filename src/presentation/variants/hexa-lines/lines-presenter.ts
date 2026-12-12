@@ -2,7 +2,7 @@ import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
 import { COLORS } from '@/presentation/theme/colors';
 import { tokenColor } from '@/presentation/theme/token-colors';
-import { GameView, PieceView } from '@/presentation/viewmodel/game-view';
+import { Frame, GameView, PieceView } from '@/presentation/viewmodel/game-view';
 import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
@@ -34,6 +34,11 @@ export class LinesPresenter implements IStatePresenter<LinesState, LinesStats> {
       ],
       pieces,
     };
+  }
+
+  /** A piece lands where the player drops it: the turn is shown at once. */
+  frames(): readonly Frame[] {
+    return [];
   }
 
   /** No stars in this game: the summary is its score. */

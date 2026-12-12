@@ -79,6 +79,34 @@ describe('Hexa Merge (MRG-01 to MRG-09, FUN-04, FUN-06, FUN-08)', () => {
     game.thenATileIsAt(8, [1, 0]).thenATileIsAt(4, [2, 0]);
   });
 
+  it('should_announce_only_the_tile_that_changed_cell_when_a_slide_moves_one_of_two_tiles', () => {
+    // Arrange: the 4 is already on the edge
+    const game = new HexaMergeTestAPI().givenATile(8, CENTRE).givenATile(4, [2, 0]);
+
+    // Act
+    game.whenThePlayerSlides('east');
+
+    // Assert
+    game.thenTheTilesAnnouncedWentFromTo([CENTRE, [1, 0]]);
+  });
+
+  it('should_announce_both_tiles_reaching_the_same_cell_when_they_merge', () => {
+    // Arrange
+    const game = new HexaMergeTestAPI().givenATile(8, [-2, 0]).givenATile(8, CENTRE);
+
+    // Act
+    game.whenThePlayerSlides('east');
+
+    // Assert
+    game.thenTheTilesAnnouncedWentFromTo(
+      [
+        [-2, 0],
+        [2, 0],
+      ],
+      [CENTRE, [2, 0]],
+    );
+  });
+
   it('should_merge_the_two_tiles_nearest_the_edge_when_three_equal_tiles_collide', () => {
     // Arrange
     const game = new HexaMergeTestAPI()

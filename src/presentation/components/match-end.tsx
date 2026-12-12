@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS } from '@/presentation/theme/colors';
 import { FONTS } from '@/presentation/theme/fonts';
 import { RADIUS, SPACING } from '@/presentation/theme/metrics';
+import { USE_NATIVE_DRIVER } from '@/presentation/theme/motion';
 import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
 import type { MatchSummary } from '@/presentation/viewmodel/match-summary';
 
@@ -27,11 +29,14 @@ type Props = {
 
 /** The most stars a level awards (FIT-06): the panel draws that many, the ones earned in yellow. */
 const MAX_STARS = 3;
+/** The panel waits this long, in milliseconds, so the last move is seen before it covers the board. */
+const ENTRANCE_DELAY = 350;
+const ENTRANCE_MS = 260;
 
 /**
  * The end-of-match panel (FUN-07), the same for every game. The title follows the outcome; the buttons follow
  * whether a level was played, never which game it is. A won game is "won" even without levels (Hexa Merge
- * reaches its target tile); a lost game without levels is simply over.
+ * reaches its target tile); a lost game without levels is simply over. It fades in, the panel growing a little.
  */
 export function MatchEnd({ outcome, onLevel, summary, onRestart, onNextLevel, onExit }: Props) {
   const { t } = useTranslation();
@@ -39,10 +44,32 @@ export function MatchEnd({ outcome, onLevel, summary, onRestart, onNextLevel, on
   const title = won ? 'match.won' : onLevel ? 'match.lost' : 'match.gameOver';
   const restart = !onLevel ? 'match.newMatch' : won ? 'match.playAgain' : 'match.retry';
   const stars = summary?.stars;
+  const [entrance] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const animation = Animated.timing(entrance, {
+      toValue: 1,
+      delay: ENTRANCE_DELAY,
+      duration: ENTRANCE_MS,
+      easing: Easing.out(Easing.back(1.4)),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [entrance]);
 
   return (
-    <View style={styles.overlay}>
-      <View style={styles.panel}>
+    <Animated.View style={[styles.overlay, { opacity: entrance }]}>
+      <Animated.View
+        style={[
+          styles.panel,
+          {
+            transform: [
+              { scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) },
+            ],
+          },
+        ]}
+      >
         <Text style={styles.title} accessibilityRole="alert">
           {t(title)}
         </Text>
@@ -77,8 +104,8 @@ export function MatchEnd({ outcome, onLevel, summary, onRestart, onNextLevel, on
           />
           <AppButton kind="quiet" label={t('match.leaveMatch')} onPress={onExit} />
         </View>
-      </View>
-    </View>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

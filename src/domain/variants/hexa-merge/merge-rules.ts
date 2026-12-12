@@ -8,11 +8,13 @@ import { LineSlider } from './line-slider';
 import { SlideMove } from './slide-move';
 import { TileDrop } from './tile-drop';
 import { TilesMerged } from './tiles-merged';
-import { TilesSlid } from './tiles-slid';
+import { TileSlide, TilesSlid } from './tiles-slid';
 
 interface Slide {
   readonly board: HexBoard<NumberTile>;
   readonly merged: readonly NumberTile[];
+  /** Every tile that changed cell. */
+  readonly slides: readonly TileSlide[];
   readonly changed: boolean;
 }
 
@@ -30,11 +32,11 @@ export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState>
   ) {}
 
   playTurn(state: MergeState, move: SlideMove): Turn<MergeState> | undefined {
-    const { board, merged, changed } = this.slide(state.board, move.direction);
+    const { board, merged, slides, changed } = this.slide(state.board, move.direction);
     if (!changed) return undefined;
     const cursor = this.drop.into(board, state.cursor);
     const newState = new MergeState(board, state.turn + 1, cursor);
-    const events: GameEvent[] = [new TilesSlid(move.direction)];
+    const events: GameEvent[] = [new TilesSlid(move.direction, slides)];
     if (merged.length > 0) events.push(new TilesMerged(merged.map((t) => t.value)));
     if (this.won(newState)) events.push(new GameWon());
     else if (!this.canSlide(newState)) events.push(new GameLost());
@@ -57,6 +59,7 @@ export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState>
   private slide(board: HexBoard<NumberTile>, direction: HexDirection): Slide {
     const after = board.copy();
     const merged: NumberTile[] = [];
+    const slides: TileSlide[] = [];
     let changed = false;
     for (const line of board.linesAlong(direction)) {
       // A line runs in the direction; the slider pushes towards index 0, so the edge goes first.
@@ -64,8 +67,11 @@ export class MergeRules implements IGameRules<NumberTile, SlideMove, MergeState>
       const result = this.slider.slide(towardsEdge.map((c) => board.get(c)));
       towardsEdge.forEach((c, i) => after.set(c, result.cells[i]));
       merged.push(...result.merged);
+      slides.push(
+        ...result.moves.map(({ from, to }) => ({ from: towardsEdge[from], to: towardsEdge[to] })),
+      );
       changed ||= result.changed;
     }
-    return { board: after, merged, changed };
+    return { board: after, merged, slides, changed };
   }
 }

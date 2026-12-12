@@ -32,7 +32,7 @@ const EVENTS: Record<Announcement, () => GameEvent> = {
   a_piece_removed_in_hexa_fit: () => new FitPieceRemoved('a'),
   a_piece_rotated_in_hexa_fit: () => new FitPieceRotated('a'),
   a_stack_placed_in_hexa_sort: () => new StackPlaced(HexCoord.of(0, 0)),
-  a_slide_in_hexa_merge: () => new TilesSlid(HexDirection.ALL[0]),
+  a_slide_in_hexa_merge: () => new TilesSlid(HexDirection.ALL[0], []),
 };
 
 /**

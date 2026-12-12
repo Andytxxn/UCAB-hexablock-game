@@ -9,6 +9,7 @@ import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { MergeStats } from '@/domain/variants/hexa-merge/merge-stats';
 import { NumberTile } from '@/domain/variants/hexa-merge/number-tile';
 import { SlideMove } from '@/domain/variants/hexa-merge/slide-move';
+import { TilesSlid } from '@/domain/variants/hexa-merge/tiles-slid';
 import { FakeRandom } from '@tests/support/doubles/fake-random';
 import { RecordingListener } from '@tests/support/doubles/recording-listener';
 import { SeededFakeRandom } from '@tests/support/doubles/seeded-fake-random';
@@ -145,6 +146,16 @@ export class HexaMergeTestAPI {
     const { board } = this.play().state;
     const onBoard = [...board.coords()].flatMap((c) => board.get(c)?.value ?? []);
     expect(onBoard.sort((a, b) => a - b)).toEqual([...values].sort((a, b) => a - b));
+    return this;
+  }
+
+  /** Every tile the slide announced as moved, as the cell it left and the cell it reached, in any order. */
+  thenTheTilesAnnouncedWentFromTo(...moves: (readonly [from: Cell, to: Cell])[]): this {
+    const announced = this.listener
+      .ofType(TilesSlid)
+      .flatMap(({ slides }) => slides.map(({ from, to }) => [from.key, to.key]));
+    const expected = moves.map(([from, to]) => [coordOf(from).key, coordOf(to).key]);
+    expect(announced.sort()).toEqual(expected.sort());
     return this;
   }
 

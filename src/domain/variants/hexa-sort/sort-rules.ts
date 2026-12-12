@@ -4,9 +4,7 @@ import { IPieceSource, SeededDrawCursor } from '../../pieces/piece-source';
 import { ColorStack } from './color-stack';
 import { PlaceStackMove } from './place-stack-move';
 import { SortState } from './sort-state';
-import { StackCleared } from './stack-cleared';
 import { StackPlaced } from './stack-placed';
-import { TokensTransferred } from './tokens-transferred';
 import { TransferCascade } from './transfer-cascade';
 
 /**
@@ -27,7 +25,7 @@ export class SortRules implements IGameRules<ColorStack, PlaceStackMove, SortSta
 
     const after = board.copy();
     after.set(move.cell, state.offered);
-    const { transferred, cleared } = this.cascade.resolve(after, move.cell);
+    const cascade = this.cascade.resolve(after, move.cell);
     // A random source never runs out.
     const { piece, next } = this.stacks.draw(state.cursor)!;
     const newState = new SortState(
@@ -35,12 +33,10 @@ export class SortRules implements IGameRules<ColorStack, PlaceStackMove, SortSta
       state.turn + 1,
       piece,
       next,
-      state.goalsMet + cleared.length,
+      state.goalsMet + cascade.cleared,
     );
 
-    const events: GameEvent[] = [new StackPlaced(move.cell)];
-    if (transferred > 0) events.push(new TokensTransferred(transferred));
-    events.push(...cleared.map((tokens) => new StackCleared(tokens)));
+    const events: GameEvent[] = [new StackPlaced(move.cell), ...cascade.events];
     if (this.won(newState)) events.push(new GameWon());
     else if (!this.hasEmptyCell(newState)) events.push(new GameLost());
     return { newState, events };
