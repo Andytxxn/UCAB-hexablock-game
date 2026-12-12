@@ -210,6 +210,7 @@ Testing APIs this project needs (names are proposals; one file each in `tests/su
 | `MatchViewModelTestAPI` | What the match screen shows and reports as the player makes gestures, with the fake variant | `GameViewModel` over the real use cases |
 | `GesturesTestAPI` | Which move each game reads in a gesture | Each variant's gesture mapper |
 | `MatchViewTestAPI` | What the player sees of a match of each game: board, tray, summary | Each variant's presenter, on a real match |
+| `RankingTestAPI` | The ranking screen and the way to it from home, over a fake `GetLeaderboard` | `RankingScreen`, through `@testing-library/react-native` |
 | `AppTestAPI` | Screens and navigation (TST-10, TST-11); today, the account screen and the welcome, home and settings screens | The screens, through `@testing-library/react-native` |
 
 The same Testing API can run on fakes (unit) or on the real repository over in-memory SQLite (integration):

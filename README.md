@@ -704,7 +704,8 @@ encrypted** and any script on the page can read it; Android and iOS keep the enc
   so a missing `EXPO_PUBLIC_API_URL` does not stop the games from opening; it then throws
   `BackendNotConfiguredError` (`application/ports/out`), which the account screen shows as its own message.
   `BACKEND` holds the same use cases, each calling `backend()` only when it runs, so the routes and the save
-  aspect can take them without ever throwing. One `HttpClient` with `SESSION`,
+  aspect can take them without ever throwing. One `HttpClient` with `SESSION` (the ranking has its own, which waits
+  60 s instead of 10, because the API on Render takes about 50 s to wake up),
   the gateways, and one `SyncProgressUseCase` per game joined by `UseCaseByGame`, a registry lookup by
   `gameId` (not a branch on the variant), wrapped once by the aspects.
 - `SAVE_LINES_PROGRESS`, `SAVE_MERGE_PROGRESS`, `SAVE_FIT_PROGRESS`, `SAVE_SORT_PROGRESS`
@@ -829,7 +830,7 @@ How tests are written is in `docs/TESTING.md`; every suite and test, with a chec
 `docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
 written this way, and the contract and architecture suites are in place. Of the UI suites (screens and
 navigation, TST-10 and TST-11) only the account screen's and the welcome's are written (`tests/ui/account.test.tsx` and `welcome.test.tsx`, through
-`AppTestAPI`): the old screen and component tests were removed, so today no test renders level selection or the match.
+`AppTestAPI`), plus the ranking's (`ranking.test.tsx`, through `RankingTestAPI`) and one test of the match screen: the old screen and component tests were removed, so today no test renders level selection or plays a match on screen.
 
 A test is the specification of one business rule, in the words of the game, and it has three levels:
 
@@ -912,7 +913,7 @@ are only what is outside the app: the network (`FakeFetch`), SQLite in memory bu
 | `backend.test.ts` | `HttpClient`, the gateways, the progress mappers and codecs over a fake network | 19 |
 | `bundled-levels.test.ts` | The level files of `assets/levels/` through the repository and the decoders | 14 |
 | `levels-from-the-backend.test.ts` | The level source the app builds: backend, cache, bundled fallback | 8 |
-| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match | 6 |
+| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match, and the ranking waits for a backend that was asleep | 7 |
 | `seeded-random.test.ts` | `CounterBasedRandom` | 3 |
 
 **Contract** (TST-12). `tests/contract/api.pact.test.ts` is the consumer side of the contract with
@@ -943,7 +944,7 @@ levels`…).
 UCAB-hexablock-game/
 ├── src/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens:
-│   │                           #   index (home), welcome, account, settings, games/[gameId]/levels, games/[gameId]/play
+│   │                           #   index (home), welcome, account, settings, ranking, games/[gameId]/levels, games/[gameId]/play
 │   ├── domain/                 # Entities — business rules as classes, plain data and enums
 │   │   ├── shared/             #   types used by several modules: GameId, IClock
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
@@ -989,7 +990,7 @@ UCAB-hexablock-game/
 │   │   ├── screens/            #   shared screens (home, game and level selection, match, victory, defeat),
 │   │   │                       #   no conditionals on the variant
 │   │   ├── components/         #   BoardRenderer (react-native-svg, gesture-handler), HexLayout, HexCell;
-│   │   │                       #   AppButton, Card, Icon, IconButton, Screen
+│   │   │                       #   AppButton, Card, Icon, IconButton, Podium, Screen
 │   │   ├── viewmodel/          #   IVariantModule, GameViewModel, GameView, Gesture, MatchOutcome,
 │   │   │                       #   IStatePresenter, IGestureMapper
 │   │   ├── variants/           #   one folder per variant: state presenter and gesture mapper
@@ -1071,9 +1072,22 @@ signed in, it syncs every game in one pass over `games` and goes back home; if a
 stays and home shows a notice (`?sync=failed`).
 
 **Adding a game to the selector:** one entry in `GAMES` (`src/main/games.ts`) with its name under `games`
-and its description under `gameDescriptions` in `src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
+its short name for the ranking tabs under `ranking.tabs` and its description under `gameDescriptions` in `src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
 is not derived from the `VariantRegistry` yet: only Hexa Merge is registered, and the other three games must
 stay on the home screen, where their match screen says "Coming soon".
+
+### Ranking
+
+"Ranking" on home opens `/ranking` (`presentation/screens/ranking-screen.tsx`, SPEC §10): one tab per game of `GAMES`
+and the best 20 players of the chosen one, each with rank, username and score. The first three stand on the `Podium`
+(`presentation/components/podium.tsx`) and the rest go on a list. The ranking is always the game's, with no level:
+the backend ranks the high score of the endless games and the sum of all levels of the level-based ones, so the
+screen has no conditional on the variant. Tied players share a rank, as the backend sends it.
+
+The route `app/ranking.tsx` passes `BACKEND.getLeaderboard` and `GAMES`; the screen only knows the input port
+`IUseCase<GetLeaderboardInput, readonly LeaderboardEntry[]>`. While it waits it says the server may be waking up. With no
+session (`NotAuthenticatedError`, from the authorization aspect) or an expired one (`SessionExpiredError`) it offers to
+sign in; any other error offers a retry. An answer that arrives after the player chose another tab is dropped.
 
 ### Level selection
 
