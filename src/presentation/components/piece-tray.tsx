@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import {
   GestureDetector,
@@ -13,6 +14,12 @@ import type { PieceView } from '@/presentation/viewmodel/game-view';
 import { HexCell } from './hex-cell';
 import { Bounds, HexLayout, Point } from './hex-layout';
 
+/** The largest and the smallest a tray cell gets, as fractions of the board's. */
+const MAX_SCALE = 0.9;
+const MIN_SCALE = 0.5;
+/** The space between two slots, in tray cells. */
+const GAP = 0.5;
+
 /** Where a drag is, in window pixels, as gesture-handler reports it. */
 export type DragHandlers = {
   onDragStart: (slot: number, window: Point) => void;
@@ -27,8 +34,10 @@ export type DragHandlers = {
 
 type Props = DragHandlers & {
   pieces: readonly (PieceView | undefined)[];
-  /** Centre-to-corner size of a cell in the tray, in pixels. */
-  cellSize: number;
+  /** The width the tray may take, in pixels. */
+  width: number;
+  /** Centre-to-corner size of a cell of the board, in pixels: the tray's cells are a fraction of it. */
+  boardCellSize: number;
   /**
    * The slot being dragged: it looks empty while the piece is under the finger. Only hidden, not removed:
    * removing it would unmount its gesture in the middle of the drag, and the drag would never end.
@@ -60,6 +69,7 @@ export function PieceShape({
               center={center}
               color={piece.color}
               layers={piece.layers}
+              label={piece.label}
               raised
               stroke={COLORS.cellBorder}
               strokeWidth={1}
@@ -71,18 +81,32 @@ export function PieceShape({
 }
 
 /**
- * The pieces on offer, in a row under the board, smaller than on the board. It knows no variant: a used slot
- * stays as an empty space of the same size, so the others do not move, and a game without pieces draws
- * nothing. A row too long for the width wraps into more rows, centred. Each piece can be dragged or tapped;
- * where it is dropped is PlayArea's business.
+ * The pieces on offer, in a row under the board. It knows no variant, and a game without pieces draws nothing.
+ * Each slot is the box that holds its piece whichever way it is turned, and a used slot keeps the box of the
+ * piece it had, so turning or using a piece never moves the others. The cells are as large as lets every slot
+ * fit in one row, between MIN_SCALE and MAX_SCALE of the board's; a row still too long wraps, centred. Each piece
+ * can be dragged or tapped anywhere in its slot; where it is dropped is PlayArea's business.
  */
-export function PieceTray({ pieces, cellSize, draggedSlot, ...handlers }: Props) {
+export function PieceTray({ pieces, width, boardCellSize, draggedSlot, ...handlers }: Props) {
+  const unit = new HexLayout(1);
+  // The span of each slot's piece at size 1, remembered from the last render for the slots now empty.
+  const [remembered, setRemembered] = useState<readonly number[]>([]);
+  const spans = pieces.map((p, slot) => (p ? unit.span(p.cells) : (remembered[slot] ?? 0)));
+  if (spans.length !== remembered.length || spans.some((span, slot) => span !== remembered[slot])) {
+    setRemembered(spans);
+  }
   if (pieces.length === 0) return null;
+
+  const oneRow = HexLayout.fittingRow(spans, width, boardCellSize * MAX_SCALE, GAP);
+  // Never so large that the widest slot alone does not fit.
+  const cellSize = HexLayout.fittingRow(
+    [Math.max(...spans)],
+    width,
+    Math.max(boardCellSize * MIN_SCALE, oneRow),
+    GAP,
+  );
   const layout = new HexLayout(cellSize);
-  // Every slot gets the box of the largest piece, so a used slot keeps its width.
-  const boxes = pieces.flatMap((p) => (p ? [layout.bounds(p.cells, p.layers !== undefined)] : []));
-  const width = Math.max(0, ...boxes.map((b) => b.width));
-  const height = Math.max(0, ...boxes.map((b) => b.height));
+  const stacked = pieces.some((p) => p?.layers !== undefined);
 
   return (
     <View
@@ -91,12 +115,13 @@ export function PieceTray({ pieces, cellSize, draggedSlot, ...handlers }: Props)
         flexDirection: 'row',
         flexWrap: 'wrap',
         justifyContent: 'center',
-        gap: cellSize * 2,
+        alignItems: 'center',
+        gap: cellSize * GAP,
       }}
       accessibilityLabel="pieces"
     >
       {pieces.map((piece, slot) => (
-        <View key={slot} style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
+        <View key={slot} style={layout.turningBox(spans[slot] * cellSize, stacked)}>
           {piece && (
             <TraySlot
               slot={slot}
@@ -148,7 +173,11 @@ function TraySlot({
 
   return (
     <GestureDetector gesture={gesture} touchAction="none" userSelect="none">
-      <View accessibilityLabel={`piece ${slot + 1}`} style={{ opacity: hidden ? 0 : 1 }}>
+      <View
+        accessibilityLabel={`piece ${slot + 1}`}
+        // The whole slot takes the touch, not only the drawing of the piece.
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', opacity: hidden ? 0 : 1 }}
+      >
         <PieceShape
           piece={piece}
           layout={layout}

@@ -18,6 +18,11 @@ const SQRT3 = Math.sqrt(3);
 const TOKEN_THICKNESS = 0.12;
 /** The most a stack's top face rises above its cell, as a fraction of `size`: a fixed margin, so nothing moves. */
 const MAX_STACK_LIFT = 1;
+/**
+ * Room kept around every box for the outline of its outer cells, in pixels: half of the widest outline drawn.
+ * Without it the drawing cuts the outer half of those outlines and the cells on the edge look thinner.
+ */
+const OUTLINE_ROOM = 1;
 
 /**
  * Where each cell of a board goes on screen: pointy-top cells with r growing downwards, as HexDirection
@@ -59,7 +64,23 @@ export class HexLayout {
    * The width of the bounds grows linearly with the size, so it is the width at size 1 scaled.
    */
   static fitting(coords: Iterable<HexCoord>, maxWidth: number, maxSize: number): number {
-    return Math.min(maxSize, maxWidth / new HexLayout(1).bounds(coords).width);
+    // The room for the outline does not grow with the size: it is taken out of both widths.
+    const unitWidth = new HexLayout(1).bounds(coords).width - 2 * OUTLINE_ROOM;
+    return Math.min(maxSize, (maxWidth - 2 * OUTLINE_ROOM) / unitWidth);
+  }
+
+  /**
+   * The largest cell size, at most `maxSize`, at which the turning boxes of pieces with these `spans` (measured
+   * at size 1) fit side by side in `maxWidth` pixels, `gap` cells apart.
+   */
+  static fittingRow(
+    spans: readonly number[],
+    maxWidth: number,
+    maxSize: number,
+    gap: number,
+  ): number {
+    const cells = spans.reduce((sum, span) => sum + span + SQRT3, 0) + gap * (spans.length - 1);
+    return Math.min(maxSize, (maxWidth - 2 * OUTLINE_ROOM * spans.length) / cells);
   }
 
   /** The 6 corners of the cell centred at `center`, starting at 30° (pointy-top). */
@@ -105,17 +126,48 @@ export class HexLayout {
    * The size of the box that holds every cell of `coords`, and the shift that puts it at (0, 0). With `stacked`,
    * it also keeps room for stacks of tokens: the most a stack rises on top and one token's side at the bottom. The
    * room is the same however tall the stacks are now, so a board or a piece never moves when a stack grows.
+   * Every side also keeps OUTLINE_ROOM, so the outline of the outer cells is drawn whole.
    */
   bounds(coords: Iterable<HexCoord>, stacked = false): Bounds {
     const halfWidth = (SQRT3 / 2) * this.size;
     const centers = [...coords].map((c) => this.toPixel(c));
-    const minX = Math.min(...centers.map((p) => p.x)) - halfWidth;
-    const maxX = Math.max(...centers.map((p) => p.x)) + halfWidth;
-    const above = stacked ? MAX_STACK_LIFT * this.size : 0;
-    const below = stacked ? TOKEN_THICKNESS * this.size : 0;
-    const minY = Math.min(...centers.map((p) => p.y)) - this.size - above;
-    const maxY = Math.max(...centers.map((p) => p.y)) + this.size + below;
+    const minX = Math.min(...centers.map((p) => p.x)) - halfWidth - OUTLINE_ROOM;
+    const maxX = Math.max(...centers.map((p) => p.x)) + halfWidth + OUTLINE_ROOM;
+    const minY = Math.min(...centers.map((p) => p.y)) - this.size - this.above(stacked);
+    const maxY = Math.max(...centers.map((p) => p.y)) + this.size + this.below(stacked);
     return { width: maxX - minX, height: maxY - minY, origin: { x: -minX, y: -minY } };
+  }
+
+  /**
+   * The longest distance between the centres of two cells of `coords`, in pixels. Turning the piece does not
+   * change it, which is what makes `turningBox` the same for every way a piece faces.
+   */
+  span(coords: readonly HexCoord[]): number {
+    const centers = coords.map((c) => this.toPixel(c));
+    return Math.max(
+      0,
+      ...centers.flatMap((a) => centers.map((b) => Math.hypot(a.x - b.x, a.y - b.y))),
+    );
+  }
+
+  /**
+   * The size of a box that holds a piece whose `span` is given whichever way it is turned: no piece is wider
+   * or taller than its span plus one cell. A slot of this size never changes when its piece turns, so nothing
+   * around it moves. `stacked` and the outline's room are as in `bounds`.
+   */
+  turningBox(span: number, stacked = false): { width: number; height: number } {
+    return {
+      width: span + SQRT3 * this.size + 2 * OUTLINE_ROOM,
+      height: span + 2 * this.size + this.above(stacked) + this.below(stacked),
+    };
+  }
+
+  private above(stacked: boolean): number {
+    return OUTLINE_ROOM + (stacked ? MAX_STACK_LIFT * this.size : 0);
+  }
+
+  private below(stacked: boolean): number {
+    return OUTLINE_ROOM + (stacked ? TOKEN_THICKNESS * this.size : 0);
   }
 }
 

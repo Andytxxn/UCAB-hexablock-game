@@ -5,10 +5,9 @@ import {
   usePanGesture,
   useTapGesture,
 } from 'react-native-gesture-handler';
-import Svg, { G, Text as SvgText } from 'react-native-svg';
+import Svg from 'react-native-svg';
 
 import { COLORS } from '@/presentation/theme/colors';
-import { FONTS } from '@/presentation/theme/fonts';
 import type { GameView } from '@/presentation/viewmodel/game-view';
 import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
 
@@ -63,33 +62,18 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
           {cells.map((cell) => {
             const pixel = layout.toPixel(cell.coord);
             const center = { x: pixel.x + origin.x, y: pixel.y + origin.y };
-            // The label goes on the top face: the cell itself when it is no stack.
-            const top = layout.stack(center, cell.layers?.length || 1).at(-1) ?? center;
             return (
-              <G key={cell.coord.key}>
-                <HexCell
-                  layout={layout}
-                  center={center}
-                  color={cell.color}
-                  layers={cell.layers}
-                  raised={cell.raised}
-                  stroke={COLORS.cellBorder}
-                  strokeWidth={2}
-                />
-                {cell.label !== '' && (
-                  <SvgText
-                    x={top.x}
-                    y={top.y}
-                    fill={COLORS.ink}
-                    fontSize={cellSize * 0.5}
-                    fontFamily={FONTS.number}
-                    textAnchor="middle"
-                    alignmentBaseline="central"
-                  >
-                    {cell.label}
-                  </SvgText>
-                )}
-              </G>
+              <HexCell
+                key={cell.coord.key}
+                layout={layout}
+                center={center}
+                color={cell.color}
+                layers={cell.layers}
+                raised={cell.raised}
+                label={cell.label}
+                stroke={COLORS.cellBorder}
+                strokeWidth={2}
+              />
             );
           })}
         </Svg>
