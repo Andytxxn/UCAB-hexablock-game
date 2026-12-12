@@ -16,13 +16,13 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
 | 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
-| 2. Unit, application | 9 | 39 | TST-01, TST-04 |
+| 2. Unit, application | 10 | 41 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 19 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
 | 5. UI | 8 | 25 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **37** | **305** | |
+| **Total** | **38** | **307** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -378,6 +378,14 @@ The last three were added while implementing: `SyncAfterSaveDecorator` came afte
 - [x] **each** `should_play_the_sound_of_a_move_when_the_match_announces_%s` — with the app's own table; cases: a
       piece placed in Hexa Lines, a piece placed, removed and rotated in Hexa Fit, a stack placed in Hexa Sort, a
       slide in Hexa Merge
+
+### 2.10 Signing out
+
+`tests/unit/application/signing-out.test.ts` · `SigningOutTestAPI` · `SignOutUseCase` over real
+`ResetProgressUseCase`s, with the fake variant (SPEC §10, FUN-09)
+
+- [x] `should_leave_every_game_without_progress_and_sign_the_player_out_when_signing_out`
+- [x] `should_keep_the_player_signed_in_when_the_progress_cannot_be_emptied`
 
 ---
 
