@@ -23,4 +23,10 @@ export interface IVariantModule {
   outcome(): MatchOutcome;
   /** The saved result of the match once it is over; `undefined` while playing, or if saving failed. */
   summary(): MatchSummary | undefined;
+  /**
+   * Saves a match without a level that is still being played and has had a move since the last `start()`,
+   * so leaving it keeps its score. Otherwise it does nothing. Safe to call more than once: the progress keeps
+   * the best result. A failed save is ignored, as at the end of a match.
+   */
+  saveUnfinished(): Promise<void>;
 }

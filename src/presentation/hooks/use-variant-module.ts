@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { LevelDefinition } from '@/domain/levels/level-definition';
 import { Gesture } from '@/presentation/viewmodel/gesture';
@@ -13,7 +14,9 @@ export type FindLevel = (number: number) => Promise<LevelDefinition | null>;
  * action. The module keeps the match; this hook only counts versions so React knows something changed.
  * With `level` and `findLevel` the match starts on that level, and playing again repeats it. A new `level`
  * starts a new match even if the screen stays mounted (opening the next level replaces the route).
- * Once a level is won it also tells whether the game has a next one.
+ * Once a level is won it also tells whether the game has a next one. When the screen closes, or the app goes
+ * to the background (where the system may close it), it asks the module to save the unfinished match; the
+ * module decides whether there is anything to save.
  */
 export function useVariantModule(variant: IVariantModule, level?: number, findLevel?: FindLevel) {
   const [, setVersion] = useState(0);
@@ -45,6 +48,16 @@ export function useVariantModule(variant: IVariantModule, level?: number, findLe
       active = false;
     };
   }, [variant, level, findLevel]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void variant.saveUnfinished();
+    });
+    return () => {
+      subscription.remove();
+      void variant.saveUnfinished();
+    };
+  }, [variant]);
 
   const outcome = variant.outcome();
 

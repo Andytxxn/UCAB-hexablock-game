@@ -26,7 +26,10 @@ import { IVariantModule } from './variant-module';
  * It learns the match is over from the GameWon or GameLost of the played turn, never by asking the variant,
  * and then saves it once, keeping the final stats the save returns for the end-of-match summary. A save that
  * fails (no storage, e.g. SQLite on web) still ends the match, only with no summary: the logging aspect around
- * the save records the error. The use cases come in through their port, so an aspect (logging) can wrap them.
+ * the save records the error. A match without a level (the endless games) that the player leaves while it
+ * is still being played is saved too, through `saveUnfinished`, so its score is not lost; a match on a level
+ * is not, since only finishing a level counts. The use cases come in through their port, so an aspect
+ * (logging) can wrap them.
  */
 export class GameViewModel<
   TMove extends IMove,
@@ -38,6 +41,8 @@ export class GameViewModel<
   private level?: TLevel;
   private currentOutcome = MatchOutcome.Playing;
   private finalStats?: TStats;
+  /** Whether a move was played since the last `start()`. */
+  private moved = false;
 
   constructor(
     private readonly startGame: IUseCase<StartGameInput<TLevel>, IMatch<TMove, TState, TStats>>,
@@ -61,6 +66,7 @@ export class GameViewModel<
     this.level = level;
     this.currentOutcome = MatchOutcome.Playing;
     this.finalStats = undefined;
+    this.moved = false;
   }
 
   async play(gesture: Gesture): Promise<void> {
@@ -69,8 +75,9 @@ export class GameViewModel<
     if (!move) return;
     const turn = await this.applyMove.execute({ match: this.match, move });
     if (!turn || this.currentOutcome !== MatchOutcome.Playing) return;
+    this.moved = true;
     this.currentOutcome = this.outcomeAfter(turn.events);
-    if (this.currentOutcome !== MatchOutcome.Playing) await this.save(this.match);
+    if (this.currentOutcome !== MatchOutcome.Playing) this.finalStats = await this.save(this.match);
   }
 
   async undo(): Promise<void> {
@@ -101,11 +108,19 @@ export class GameViewModel<
     return this.finalStats === undefined ? undefined : this.presenter.summarize(this.finalStats);
   }
 
-  private async save(match: IMatch<TMove, TState, TStats>): Promise<void> {
+  async saveUnfinished(): Promise<void> {
+    if (!this.match || this.level !== undefined || !this.moved) return;
+    if (this.currentOutcome !== MatchOutcome.Playing) return;
+    await this.save(this.match);
+  }
+
+  /** The saved stats, or `undefined` if saving failed. */
+  private async save(match: IMatch<TMove, TState, TStats>): Promise<TStats | undefined> {
     try {
-      this.finalStats = await this.saveProgress.execute({ match });
+      return await this.saveProgress.execute({ match });
     } catch {
-      // The match is over all the same; the panel shows no summary.
+      // The match is over (or left) all the same; the end-of-match panel shows no summary.
+      return undefined;
     }
   }
 
