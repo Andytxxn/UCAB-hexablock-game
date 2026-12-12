@@ -26,15 +26,15 @@ export class LinesRules implements IGameRules<Color, PlacePieceMove, LinesState>
     const board = state.board.copy();
     const cells = piece.placedAt(move.origin);
     for (const c of cells) board.set(c, piece.color);
-    const lines = this.clearFullLines(board);
+    const cleared = this.clearFullLines(board);
 
     let tray = state.tray.use(move.slot);
     let cursor = state.cursor;
     if (tray.isUsedUp) ({ tray, next: cursor } = this.dealer.deal(cursor));
 
     const newState = new LinesState(board, state.turn + 1, tray, cursor);
-    const events: GameEvent[] = [new PiecePlaced(cells.length)];
-    if (lines > 0) events.push(new LinesCleared(lines));
+    const events: GameEvent[] = [new PiecePlaced(cells, piece.color)];
+    if (cleared.lines > 0) events.push(cleared);
     if (!this.canContinue(newState)) events.push(new GameLost());
     return { newState, events };
   }
@@ -49,13 +49,14 @@ export class LinesRules implements IGameRules<Color, PlacePieceMove, LinesState>
     return piece.placedAt(origin).every((c) => board.contains(c) && board.isEmpty(c));
   }
 
-  /** Empties every full line of the 3 axes on `board` (a copy the caller owns) and returns how many. */
-  private clearFullLines(board: HexBoard<Color>): number {
+  /** Empties every full line of the 3 axes on `board` (a copy the caller owns) and tells which they were. */
+  private clearFullLines(board: HexBoard<Color>): LinesCleared {
     // Find them all before emptying any: a cell where two full lines cross belongs to both.
     const full = HexDirection.AXES.flatMap((axis) => board.linesAlong(axis)).filter((line) =>
       line.every((c) => !board.isEmpty(c)),
     );
-    for (const c of full.flat()) board.set(c, undefined);
-    return full.length;
+    const cells = [...new Map(full.flat().map((c) => [c.key, c])).values()];
+    for (const c of cells) board.set(c, undefined);
+    return new LinesCleared(full.length, cells);
   }
 }

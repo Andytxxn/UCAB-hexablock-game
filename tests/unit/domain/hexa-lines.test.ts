@@ -111,6 +111,28 @@ describe('Hexa Lines (LIN-01 to LIN-08, FUN-04, FUN-06, ENG-09)', () => {
     game.thenLinesClearedAre(3).thenTheBoardIsEmpty().thenTheScoreIs(91);
   });
 
+  it('should_announce_the_colour_of_the_piece_and_the_cells_it_covers_when_a_piece_is_placed', () => {
+    // Arrange: the pieces of the tray are red
+    const game = new HexaLinesTestAPI().givenTheTrayOffers('single', 'bar of 2', 'bar of 3');
+
+    // Act
+    game.whenThePlayerPlacesPiece(1, CENTRE);
+
+    // Assert
+    game.thenThePieceAnnouncedIs('red', [0, 0], [1, 0]);
+  });
+
+  it('should_announce_every_emptied_cell_once_when_the_lines_cleared_cross', () => {
+    // Arrange: three lines of 5 cells that share the centre
+    const game = new HexaLinesTestAPI().givenThreeLinesMissOnlyTheCentre();
+
+    // Act
+    game.whenThePlayerPlacesPiece(0, CENTRE);
+
+    // Assert
+    game.thenTheCellsAnnouncedAsEmptiedAre(13);
+  });
+
   it('should_clear_nothing_when_the_piece_completes_no_line', () => {
     // Arrange
     const game = new HexaLinesTestAPI().givenTheseCellsAreFilled([-2, 0], [-1, 0]);

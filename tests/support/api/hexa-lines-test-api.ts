@@ -10,6 +10,7 @@ import { LinesCleared } from '@/domain/variants/hexa-lines/lines-cleared';
 import { DEFAULT_LINES_CONFIG, LinesConfig } from '@/domain/variants/hexa-lines/lines-config';
 import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
+import { PiecePlaced } from '@/domain/variants/hexa-lines/piece-placed';
 import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
 import { TrayPiece } from '@/domain/variants/hexa-lines/tray-piece';
 import { FakeRandom } from '@tests/support/doubles/fake-random';
@@ -181,7 +182,24 @@ export class HexaLinesTestAPI {
   }
 
   thenLinesClearedAre(lines: number): this {
-    expect(this.listener.ofType(LinesCleared)).toEqual([new LinesCleared(lines)]);
+    expect(this.listener.ofType(LinesCleared).map((cleared) => cleared.lines)).toEqual([lines]);
+    return this;
+  }
+
+  /** The piece the move announced as placed: its colour and the cells it covers. */
+  thenThePieceAnnouncedIs(color: string, ...cells: Cell[]): this {
+    const announced = this.listener
+      .ofType(PiecePlaced)
+      .map((placed) => [placed.color, sorted(placed.cells.map(({ q, r }): Cell => [q, r]))]);
+    expect(announced).toEqual([[color, sorted(cells)]]);
+    return this;
+  }
+
+  /** How many cells the move announced as emptied, each counted once. */
+  thenTheCellsAnnouncedAsEmptiedAre(cells: number): this {
+    const emptied = this.listener.ofType(LinesCleared).flatMap((cleared) => cleared.cells);
+    expect(emptied).toHaveLength(cells);
+    expect(new Set(emptied.map((cell) => cell.key)).size).toBe(cells);
     return this;
   }
 

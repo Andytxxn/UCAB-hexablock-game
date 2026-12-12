@@ -23,7 +23,7 @@ export class LinesScoring implements IScoringPolicy<LinesStats> {
     // The turn's events mix kinds; each kind scores its own way.
     const cells = events
       .filter((e): e is PiecePlaced => e instanceof PiecePlaced)
-      .reduce((sum, e) => sum + e.cells, 0);
+      .reduce((sum, e) => sum + e.cells.length, 0);
     const lines = events
       .filter((e): e is LinesCleared => e instanceof LinesCleared)
       .reduce((sum, e) => sum + e.lines, 0);
