@@ -1,4 +1,5 @@
 import { IProgressGateway } from '@/application/ports/out/progress-gateway';
+import { GetBestResultUseCase } from '@/application/use-cases/get-best-result';
 import { SaveProgressUseCase } from '@/application/use-cases/save-progress';
 import { SyncProgressUseCase } from '@/application/use-cases/sync-progress';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
@@ -27,6 +28,8 @@ export class StoredProgressTestAPI {
   private returned?: FakeStats;
   private received: FakeProgress[] = [];
   private error?: unknown;
+  /** The points of the best result a new match was told to beat; `null` when there is none. */
+  private toBeat?: number | null;
 
   givenAStoredHighScoreOf(points: number): this {
     this.onTheDevice = FakeProgressMother.withAHighScoreOf(points);
@@ -58,6 +61,15 @@ export class StoredProgressTestAPI {
 
     this.returned = await new SaveProgressUseCase(factory, repository).execute({ match });
     this.stored = await repository.load(FakeProgressMother.GAME);
+    return this;
+  }
+
+  /** A match that has just started asks for the best result on the device. */
+  async whenANewMatchAsksForTheBestResult(): Promise<this> {
+    const factory = new FakeVariantFactory(0, 0, this.clock);
+    const match = factory.createMatch(new GameEventBus());
+    const best = await new GetBestResultUseCase(factory, this.repository()).execute({ match });
+    this.toBeat = best?.points ?? null;
     return this;
   }
 
@@ -98,6 +110,16 @@ export class StoredProgressTestAPI {
 
   thenTheBackendReceivedAHighScoreOf(points: number): this {
     expect(this.received.map((progress) => progress.best?.points)).toEqual([points]);
+    return this;
+  }
+
+  thenTheBestResultGivenScored(points: number): this {
+    expect(this.toBeat).toBe(points);
+    return this;
+  }
+
+  thenNoBestResultIsGiven(): this {
+    expect(this.toBeat).toBeNull();
     return this;
   }
 

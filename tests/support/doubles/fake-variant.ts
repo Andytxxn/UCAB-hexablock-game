@@ -132,6 +132,10 @@ export class FakeProgressModel implements IProgressModel<EndlessProgress<FakeSta
     const { best } = progress;
     return best && best.points >= stats.points ? progress : { ...progress, best: stats };
   }
+
+  bestFor(progress: EndlessProgress<FakeStats>): FakeStats | undefined {
+    return progress.best;
+  }
 }
 
 /** The seed comes through the constructor and is the initial total, so a test can see it was used. */

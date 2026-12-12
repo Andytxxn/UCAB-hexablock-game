@@ -16,7 +16,12 @@ export class HighScoreProgressModel<TStats extends IComparable<TStats>> implemen
   }
 
   record(progress: EndlessProgress<TStats>, stats: TStats): EndlessProgress<TStats> {
-    const { best } = progress;
+    const best = this.bestFor(progress);
     return best && !stats.isBetterThan(best) ? progress : { ...progress, best: stats };
+  }
+
+  /** The one best match of the game, whatever the match that asks. */
+  bestFor(progress: EndlessProgress<TStats>, _stats?: TStats): TStats | undefined {
+    return progress.best;
   }
 }
