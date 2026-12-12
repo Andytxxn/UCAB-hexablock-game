@@ -87,6 +87,12 @@
     "stars": "Stars",
     "retry": "Retry",
     "newMatch": "New match",
+    "leave": "Leave",
+    "leaveTitle": "Leave the match?",
+    "leaveEndless": "Your score so far will be saved.",
+    "leaveLevel": "You will lose your progress on this level.",
+    "keepPlaying": "Keep playing",
+    "leaveMatch": "Leave match",
     "comingSoon": "Coming soon"
   },
   "games": {
@@ -100,6 +106,12 @@
     "hexa-fit": "Fit the pieces together to fill the figure",
     "hexa-sort": "Stack the tokens and group them by colour",
     "hexa-merge": "Slide and merge equal numbers"
+  },
+  "gameHints": {
+    "hexa-lines": "Drag a piece onto the board and fill whole lines",
+    "hexa-fit": "Drag the pieces onto the figure. Tap one to turn it",
+    "hexa-sort": "Drag the stack onto an empty cell",
+    "hexa-merge": "Swipe to slide every tile. Equal tiles merge"
   },
   "ranking": {
     "title": "Ranking",

@@ -615,6 +615,10 @@ variant, so no screen is tested per game.
 - [ ] `should_leave_the_piece_in_the_tray_when_it_is_touched_without_moving`
 - [ ] `should_offer_undo_and_redo_only_when_there_is_a_move_to_undo_or_redo`
 - [x] `should_save_the_unfinished_match_when_the_match_screen_closes`
+- [x] `should_ask_whether_to_leave_when_the_player_goes_back_during_the_match`
+- [x] `should_stay_in_the_match_when_the_player_chooses_to_keep_playing`
+- [x] `should_be_out_of_the_match_when_the_player_confirms_leaving`
+- [x] `should_keep_redo_in_its_place_disabled_when_only_undo_is_possible`
 
 ### 5.4 End of match
 

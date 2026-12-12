@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
+import { Text } from 'react-native';
 
 import { GetPreferencesUseCase } from '@/application/use-cases/get-preferences';
 import { LoginUseCase } from '@/application/use-cases/login';
@@ -66,6 +67,12 @@ export class AppTestAPI {
     return this;
   }
 
+  /** The match has a move to undo and none to redo. */
+  givenAMoveCanBeUndoneButNoneRedone(): this {
+    this.match.undoable = true;
+    return this;
+  }
+
   async whenTheAppOpens(): Promise<this> {
     await this.openTheAppAt('/');
     return this;
@@ -100,14 +107,35 @@ export class AppTestAPI {
 
   /** The match screen of an endless game opens, then closes, as when the player goes back. */
   async whenThePlayerClosesTheMatchScreen(): Promise<this> {
-    initI18n(Language.English);
-    await renderRouter(
-      { index: () => <MatchScreen gameId="hexa-merge" variant={this.match} /> },
-      { initialUrl: '/' },
-    );
+    await this.openTheMatch();
+    await screen.unmount();
     await this.settle();
-    screen.unmount();
-    await this.settle();
+    return this;
+  }
+
+  async whenTheMatchOpens(): Promise<this> {
+    await this.openTheMatch();
+    return this;
+  }
+
+  /** With the button of the match screen, while the match is being played. */
+  async whenThePlayerGoesBackDuringTheMatch(): Promise<this> {
+    await this.openTheMatch();
+    await this.press('Leave');
+    return this;
+  }
+
+  /** The player goes back and, asked whether to leave, chooses to keep playing. */
+  async whenThePlayerGoesBackAndKeepsPlaying(): Promise<this> {
+    await this.whenThePlayerGoesBackDuringTheMatch();
+    await this.press('Keep playing');
+    return this;
+  }
+
+  /** The player goes back and, asked whether to leave, leaves. */
+  async whenThePlayerGoesBackAndLeaves(): Promise<this> {
+    await this.whenThePlayerGoesBackDuringTheMatch();
+    await this.press('Leave match');
     return this;
   }
 
@@ -134,6 +162,34 @@ export class AppTestAPI {
 
   thenTheBackendReceivedOnly(...emails: string[]): this {
     expect(this.backend.emailsReceived).toEqual(emails);
+    return this;
+  }
+
+  thenThePlayerIsAskedWhetherToLeave(): this {
+    expect(screen.getByText('Leave the match?')).toBeOnTheScreen();
+    return this;
+  }
+
+  thenThePlayerIsInTheMatchAndNotAsked(): this {
+    expect(screen.getByRole('header', { name: 'Hexa Merge' })).toBeOnTheScreen();
+    expect(screen.queryByText('Leave the match?')).not.toBeOnTheScreen();
+    return this;
+  }
+
+  thenThePlayerIsOutOfTheMatch(): this {
+    expect(screen.getByText('The games')).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Hexa Merge' })).not.toBeOnTheScreen();
+    return this;
+  }
+
+  thenTheButtonCanBePressed(button: string): this {
+    expect(screen.getByRole('button', { name: button })).toBeEnabled();
+    return this;
+  }
+
+  /** The button is on the screen, in its place, but does nothing. */
+  thenTheButtonIsShownDisabled(button: string): this {
+    expect(screen.getByRole('button', { name: button })).toBeDisabled();
     return this;
   }
 
@@ -179,6 +235,19 @@ export class AppTestAPI {
         ),
       },
       { initialUrl },
+    );
+    await this.settle();
+  }
+
+  /** The match screen of an endless game, opened from a screen that stands for the games. */
+  private async openTheMatch(): Promise<void> {
+    initI18n(Language.English);
+    await renderRouter(
+      {
+        index: () => <Text>The games</Text>,
+        match: () => <MatchScreen gameId="hexa-merge" variant={this.match} />,
+      },
+      { initialUrl: '/match' },
     );
     await this.settle();
   }

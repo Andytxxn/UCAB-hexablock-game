@@ -87,6 +87,12 @@
     "stars": "Estrellas",
     "retry": "Reintentar",
     "newMatch": "Nueva partida",
+    "leave": "Salir",
+    "leaveTitle": "¿Salir de la partida?",
+    "leaveEndless": "Se guardará el puntaje que llevas.",
+    "leaveLevel": "Perderás lo que llevas de este nivel.",
+    "keepPlaying": "Seguir jugando",
+    "leaveMatch": "Salir de la partida",
     "comingSoon": "Próximamente"
   },
   "games": {
@@ -100,6 +106,12 @@
     "hexa-fit": "Encaja las piezas hasta llenar la figura",
     "hexa-sort": "Apila las fichas y junta las del mismo color",
     "hexa-merge": "Desliza y une los números iguales"
+  },
+  "gameHints": {
+    "hexa-lines": "Arrastra una pieza al tablero y completa líneas",
+    "hexa-fit": "Arrastra las piezas a la figura. Toca una para girarla",
+    "hexa-sort": "Arrastra la pila a una casilla vacía",
+    "hexa-merge": "Desliza para mover todas las fichas. Las iguales se unen"
   },
   "ranking": {
     "title": "Ranking",
