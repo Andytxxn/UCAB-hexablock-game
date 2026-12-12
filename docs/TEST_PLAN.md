@@ -222,6 +222,8 @@ Merging
 
 - [x] `should_merge_two_equal_tiles_into_their_double_when_they_collide`
 - [x] `should_keep_both_tiles_when_the_tiles_that_collide_are_different`
+- [x] `should_announce_only_the_tile_that_changed_cell_when_a_slide_moves_one_of_two_tiles`
+- [x] `should_announce_both_tiles_reaching_the_same_cell_when_they_merge`
 - [x] `should_merge_the_two_tiles_nearest_the_edge_when_three_equal_tiles_collide`
 - [x] `should_merge_each_tile_only_once_when_four_equal_tiles_collide`
 - [x] `should_not_merge_a_tile_again_when_the_tile_a_merge_made_meets_its_equal` (added while implementing:
