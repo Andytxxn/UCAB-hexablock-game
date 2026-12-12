@@ -20,8 +20,10 @@ import { startOver } from './start-over';
 type Props = {
   getPreferences: IUseCase<void, Preferences>;
   savePreferences: IUseCase<Preferences, void>;
-  /** The device's session: who is signed in, and signing out. */
+  /** The device's session: who is signed in. */
   session: IAuthSession;
+  /** Empties the progress on the device, then clears the session. */
+  signOut: IUseCase<void, void>;
   /** The version of the app, when it is known. */
   version?: string;
 };
@@ -33,7 +35,13 @@ const LANGUAGES = Object.values(Language);
  * change of language or sound at once and saves it through the use case, which also mutes or unmutes the sound; it
  * never touches storage or audio.
  */
-export function SettingsScreen({ getPreferences, savePreferences, session, version }: Props) {
+export function SettingsScreen({
+  getPreferences,
+  savePreferences,
+  session,
+  signOut,
+  version,
+}: Props) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [preferences, setPreferences] = useState<Preferences>();
@@ -73,8 +81,13 @@ export function SettingsScreen({ getPreferences, savePreferences, session, versi
     if (preferences) change({ ...preferences, language });
   };
 
-  const signOut = async () => {
-    await session.clear();
+  const leave = async () => {
+    try {
+      await signOut.execute();
+    } catch {
+      // Logged by the aspect; the player stays signed in, with their progress, and can try again.
+      return;
+    }
     startOver(router, '/welcome');
   };
 
@@ -127,7 +140,7 @@ export function SettingsScreen({ getPreferences, savePreferences, session, versi
               <AppButton
                 kind="secondary"
                 label={t('settings.signOut')}
-                onPress={() => void signOut()}
+                onPress={() => void leave()}
               />
             </>
           ) : (
