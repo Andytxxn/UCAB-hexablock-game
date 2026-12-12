@@ -1,12 +1,21 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { NotAuthenticatedError } from '@/application/aspects/not-authenticated-error';
+import { SessionExpiredError } from '@/application/ports/out/auth-errors';
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
+import { NetworkError } from '@/application/ports/out/network-error';
+import { LoginUseCase } from '@/application/use-cases/login';
+import { RegisterUseCase } from '@/application/use-cases/register';
 import { GAMES } from '@/main/games';
 import { initI18n } from '@/presentation/i18n/i18n';
 import { Language } from '@/presentation/i18n/language';
+import { AccountScreen } from '@/presentation/screens/account-screen';
 import { RankingScreen } from '@/presentation/screens/ranking-screen';
+import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
 import { FakeGetLeaderboard } from '@tests/support/doubles/fake-get-leaderboard';
+import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
+import { RecordingSyncProgress } from '@tests/support/doubles/recording-sync-progress';
 
 /**
  * Testing API of the ranking screen (TST-10, SPEC §10): the real screen, used the way the player uses it, over a
@@ -15,6 +24,7 @@ import { FakeGetLeaderboard } from '@tests/support/doubles/fake-get-leaderboard'
  */
 export class RankingTestAPI {
   private readonly leaderboard = new FakeGetLeaderboard();
+  private language = Language.English;
   private releaseLateAnswers = () => {};
 
   givenTheRankingOf(gameId: string, ...usernames: string[]): this {
@@ -35,6 +45,27 @@ export class RankingTestAPI {
     return this;
   }
 
+  givenThePlayerHasNoSession(): this {
+    this.leaderboard.failOnce(new NotAuthenticatedError());
+    return this;
+  }
+
+  /** The backend no longer accepts the session the device keeps. */
+  givenTheSessionHasExpired(): this {
+    this.leaderboard.failOnce(new SessionExpiredError());
+    return this;
+  }
+
+  givenTheNetworkFailsOnce(): this {
+    this.leaderboard.failOnce(new NetworkError('no network'));
+    return this;
+  }
+
+  givenTheAppIsInSpanish(): this {
+    this.language = Language.Spanish;
+    return this;
+  }
+
   async whenTheRankingOpens(): Promise<this> {
     await this.openTheAppAt('/ranking');
     return this;
@@ -47,6 +78,28 @@ export class RankingTestAPI {
     await this.settle();
     this.releaseLateAnswers();
     await this.settle();
+    return this;
+  }
+
+  async whenThePlayerAsksToSignIn(): Promise<this> {
+    await this.openTheAppAt('/ranking');
+    await this.press('Sign in');
+    return this;
+  }
+
+  async whenThePlayerRetries(): Promise<this> {
+    await this.openTheAppAt('/ranking');
+    await this.press('Try again');
+    return this;
+  }
+
+  thenThePlayerReads(text: string): this {
+    expect(screen.getByText(text)).toBeOnTheScreen();
+    return this;
+  }
+
+  thenThePlayerIsOnTheAccount(): this {
+    expect(screen.getByLabelText('Email')).toBeOnTheScreen();
     return this;
   }
 
@@ -78,11 +131,28 @@ export class RankingTestAPI {
   }
 
   private async openTheAppAt(initialUrl: string): Promise<void> {
-    initI18n(Language.English);
+    initI18n(this.language);
+    const auth = new FakeAuthGateway();
+    const session = new InMemoryAuthSession();
     await renderRouter(
-      { ranking: () => <RankingScreen games={GAMES} getLeaderboard={this.leaderboard} /> },
+      {
+        ranking: () => <RankingScreen games={GAMES} getLeaderboard={this.leaderboard} />,
+        account: () => (
+          <AccountScreen
+            login={new LoginUseCase(auth, session)}
+            register={new RegisterUseCase(auth, session)}
+            syncProgress={new RecordingSyncProgress()}
+            games={[]}
+          />
+        ),
+      },
       { initialUrl },
     );
+    await this.settle();
+  }
+
+  private async press(button: string): Promise<void> {
+    await fireEvent.press(screen.getByRole('button', { name: button }));
     await this.settle();
   }
 

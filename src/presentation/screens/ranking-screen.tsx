@@ -1,10 +1,15 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { NotAuthenticatedError } from '@/application/aspects/not-authenticated-error';
 import { IUseCase } from '@/application/ports/in/use-case';
+import { SessionExpiredError } from '@/application/ports/out/auth-errors';
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
+import { NetworkError } from '@/application/ports/out/network-error';
 import { GetLeaderboardInput } from '@/application/use-cases/get-leaderboard';
+import { AppButton } from '@/presentation/components/app-button';
 import { Card } from '@/presentation/components/card';
 import { Podium } from '@/presentation/components/podium';
 import { Screen } from '@/presentation/components/screen';
@@ -19,34 +24,60 @@ type Props = {
   getLeaderboard: IUseCase<GetLeaderboardInput, readonly LeaderboardEntry[]>;
 };
 
+/** The ranking of the chosen game: on its way, here, or why it did not come. */
+type Ranking =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly entries: readonly LeaderboardEntry[] }
+  | { readonly status: 'failed'; readonly error: unknown };
+
+const LOADING: Ranking = { status: 'loading' };
+
 /** How many players a ranking shows. */
 const LIMIT = 20;
 
 /** How many of them stand on the podium; the rest go on the list. */
 const ON_PODIUM = 3;
 
+/** No session, or one the backend no longer accepts: the ranking needs the player to sign in. */
+const needsSignIn = (error: unknown): boolean =>
+  error instanceof NotAuthenticatedError || error instanceof SessionExpiredError;
+
 /** The best players of each game (SPEC §10). Knows no variant: it only gets the list of games. */
 export function RankingScreen({ games, getLeaderboard }: Props) {
   const { t } = useTranslation();
   const [{ gameId, tones }, setGame] = useState(games[0]);
-  const [entries, setEntries] = useState<readonly LeaderboardEntry[]>([]);
+  const router = useRouter();
+  const [ranking, setRanking] = useState<Ranking>(LOADING);
+  /** Goes up with each retry, which asks for the same ranking again. */
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    void getLeaderboard.execute({ gameId, limit: LIMIT }).then((loaded) => {
-      // An answer that arrives after the player chose another game is not for this tab.
-      if (active) setEntries(loaded);
-    });
+    // An answer that arrives after the player chose another game is not for this tab.
+    const show = (answer: Ranking) => {
+      if (active) setRanking(answer);
+    };
+    getLeaderboard.execute({ gameId, limit: LIMIT }).then(
+      (entries) => show({ status: 'ready', entries }),
+      (error: unknown) => show({ status: 'failed', error }),
+    );
     return () => {
       active = false;
     };
-  }, [gameId, getLeaderboard]);
+  }, [gameId, getLeaderboard, attempt]);
 
   const choose = (game: GameOption) => {
     if (game.gameId === gameId) return;
     setGame(game);
-    setEntries([]);
+    setRanking(LOADING);
   };
+
+  const retry = () => {
+    setRanking(LOADING);
+    setAttempt(attempt + 1);
+  };
+
+  const entries = ranking.status === 'ready' ? ranking.entries : [];
 
   const listed = entries.slice(ON_PODIUM);
 
@@ -74,8 +105,46 @@ export function RankingScreen({ games, getLeaderboard }: Props) {
             );
           })}
         </View>
-        {entries.length > 0 && <Podium entries={entries} tones={tones} />}
+        {entries.length > 0 ? (
+          <Podium entries={entries} tones={tones} />
+        ) : (
+          <View style={styles.noPodium} />
+        )}
       </View>
+      {ranking.status === 'loading' && (
+        <Card>
+          <View style={styles.message}>
+            <ActivityIndicator size="large" color={tones.main} />
+            <Text style={styles.messageText}>{t('ranking.loading')}</Text>
+          </View>
+        </Card>
+      )}
+      {ranking.status === 'ready' && entries.length === 0 && (
+        <Card>
+          <Text style={styles.messageText}>{t('ranking.empty')}</Text>
+        </Card>
+      )}
+      {ranking.status === 'failed' && (
+        <Card>
+          {needsSignIn(ranking.error) ? (
+            <View style={styles.message}>
+              <Text style={styles.messageText}>{t('ranking.signInNeeded')}</Text>
+              <AppButton label={t('ranking.signIn')} onPress={() => router.push('/account')} />
+            </View>
+          ) : (
+            <View style={styles.message}>
+              <Text style={styles.messageText}>
+                {t(
+                  ranking.error instanceof NetworkError
+                    ? 'ranking.errors.offline'
+                    : 'ranking.errors.unexpected',
+                )}
+              </Text>
+              <AppButton label={t('ranking.retry')} onPress={retry} />
+            </View>
+          )}
+        </Card>
+      )}
       {listed.length > 0 && (
         <Card>
           <View testID="ranking-list">
@@ -117,6 +186,15 @@ const styles = StyleSheet.create({
   },
   selectedTab: { backgroundColor: COLORS.white },
   tabName: { fontFamily: FONTS.button, fontSize: 16, color: COLORS.ink },
+  /** The steps touch the bottom of the coloured part; without them it keeps some space under the tabs. */
+  noPodium: { height: SPACING.xs },
+  message: { gap: SPACING.lg },
+  messageText: {
+    fontFamily: FONTS.textSemiBold,
+    fontSize: 16,
+    color: COLORS.ink,
+    textAlign: 'center',
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, paddingVertical: SPACING.sm },
   rank: { minWidth: 28, fontFamily: FONTS.number, fontSize: 16, color: COLORS.inkSoft },
   username: { flex: 1, fontFamily: FONTS.textSemiBold, fontSize: 16, color: COLORS.ink },

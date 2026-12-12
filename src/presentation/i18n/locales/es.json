@@ -106,6 +106,15 @@
       "hexa-fit": "Fit",
       "hexa-sort": "Sort",
       "hexa-merge": "Merge"
+    },
+    "loading": "Cargando el ranking… Si el servidor estaba dormido, puede tardar hasta un minuto en despertar.",
+    "empty": "Todavía no hay nadie en este ranking. ¡Sé el primero!",
+    "signInNeeded": "Inicia sesión para ver el ranking",
+    "signIn": "Iniciar sesión",
+    "retry": "Reintentar",
+    "errors": {
+      "offline": "No se pudo llegar al ranking. Revisa tu conexión.",
+      "unexpected": "Algo salió mal con el ranking"
     }
   }
 }
