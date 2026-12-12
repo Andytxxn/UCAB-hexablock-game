@@ -181,11 +181,13 @@ Transfer cascade
 - [x] `should_move_only_the_top_tokens_of_the_colour_when_other_colours_lie_below`
 - [x] `should_leave_the_cell_empty_when_all_its_tokens_are_transferred`
 - [x] `should_keep_transferring_in_cascade_when_a_transfer_uncovers_another_match`
+- [x] `should_announce_each_transfer_in_order_with_its_cells_when_a_cascade_transfers_twice`
 - [x] `should_transfer_nothing_when_no_neighbour_shares_the_top_colour`
 
 Goals
 
 - [x] `should_remove_the_tokens_and_meet_a_goal_when_a_stack_reaches_ten_tokens_of_one_colour`
+- [x] `should_announce_the_cell_of_the_stack_when_its_ten_tokens_on_top_are_removed`
 - [x] `should_keep_the_tokens_below_when_the_ten_tokens_on_top_are_removed`
 - [x] `should_go_on_in_cascade_when_the_removed_tokens_uncover_a_matching_colour`
 

@@ -1,11 +1,16 @@
+import { GameEvent } from '../../engine/game-event';
 import { HexBoard } from '../../hex/hex-board';
 import { HexCoord } from '../../hex/hex-coord';
 import { ColorStack } from './color-stack';
+import { StackCleared } from './stack-cleared';
+import { TokensTransferred } from './tokens-transferred';
 
-/** What a cascade did: the tokens it moved and the size of each run it cleared. */
+/** What a cascade did. */
 export interface CascadeResult {
-  readonly transferred: number;
-  readonly cleared: readonly number[];
+  /** Every transfer and every clear, in the order they happened. */
+  readonly events: readonly GameEvent[];
+  /** How many top runs it cleared: the goals the move met (SRT-05). */
+  readonly cleared: number;
 }
 
 /**
@@ -21,26 +26,27 @@ export class TransferCascade {
 
   /** Runs the cascade on `board` (a copy the caller owns) from `start`. */
   resolve(board: HexBoard<ColorStack>, start: HexCoord): CascadeResult {
-    let transferred = 0;
-    const cleared: number[] = [];
+    const events: GameEvent[] = [];
+    let cleared = 0;
     const pending = [start];
     while (pending.length > 0) {
       const cell = pending.shift()!;
       const pair = this.transferAt(board, cell);
       if (!pair) continue;
       const { from, to, moved } = board.get(pair.from)!.transferTopRunTo(board.get(pair.to)!);
-      transferred += moved;
+      events.push(new TokensTransferred(pair.from, pair.to, moved));
       board.set(pair.from, from.isEmpty ? undefined : from);
       let receiver = to;
       if (receiver.topRun >= this.clearAt) {
-        cleared.push(receiver.topRun);
+        events.push(new StackCleared(pair.to, receiver.topRun));
+        cleared++;
         receiver = receiver.withoutTopRun();
       }
       board.set(pair.to, receiver.isEmpty ? undefined : receiver);
       // Both stacks changed: a new top, or one uncovered by a clear, may match a neighbour.
       pending.unshift(pair.from, pair.to);
     }
-    return { transferred, cleared };
+    return { events, cleared };
   }
 
   /** The first transfer the stack on `cell` takes part in, as the cells it goes from and to. */

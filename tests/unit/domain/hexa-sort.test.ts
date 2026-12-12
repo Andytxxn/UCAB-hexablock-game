@@ -188,6 +188,20 @@ describe('Hexa Sort (SRT-01 to SRT-06, FUN-06)', () => {
       .thenTheCellIsEmpty(CENTRE);
   });
 
+  it('should_announce_each_transfer_in_order_with_its_cells_when_a_cascade_transfers_twice', () => {
+    // Arrange: red goes east, which uncovers the blue that goes west
+    const game = new HexaSortTestAPI()
+      .givenAStackOn(NEIGHBOUR, [3, 'red'])
+      .givenAStackOn([-1, 0], [3, 'blue'])
+      .givenTheOfferedStackIs([2, 'blue'], [1, 'red']);
+
+    // Act
+    game.whenThePlayerPlacesTheStackOn(CENTRE);
+
+    // Assert
+    game.thenTheTransfersAnnouncedAre([CENTRE, NEIGHBOUR, 1], [CENTRE, [-1, 0], 2]);
+  });
+
   it('should_transfer_nothing_when_no_neighbour_shares_the_top_colour', () => {
     // Arrange
     const game = new HexaSortTestAPI()
@@ -215,6 +229,19 @@ describe('Hexa Sort (SRT-01 to SRT-06, FUN-06)', () => {
 
     // Assert
     game.thenTheCellIsEmpty(NEIGHBOUR).thenTheGoalsMetAre(1);
+  });
+
+  it('should_announce_the_cell_of_the_stack_when_its_ten_tokens_on_top_are_removed', () => {
+    // Arrange
+    const game = new HexaSortTestAPI()
+      .givenAStackOn(NEIGHBOUR, [8, 'red'])
+      .givenTheOfferedStackIs([2, 'red']);
+
+    // Act
+    game.whenThePlayerPlacesTheStackOn(CENTRE);
+
+    // Assert
+    game.thenTheRunsAnnouncedAsRemovedAre([NEIGHBOUR, 10]);
   });
 
   it('should_keep_the_tokens_below_when_the_ten_tokens_on_top_are_removed', () => {

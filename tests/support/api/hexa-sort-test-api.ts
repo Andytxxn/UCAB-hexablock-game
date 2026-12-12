@@ -15,6 +15,8 @@ import { SortLevel } from '@/domain/variants/hexa-sort/sort-level';
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
 import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
 import { FakeRandom } from '@tests/support/doubles/fake-random';
+import { StackCleared } from '@/domain/variants/hexa-sort/stack-cleared';
+import { TokensTransferred } from '@/domain/variants/hexa-sort/tokens-transferred';
 import { RecordingListener } from '@tests/support/doubles/recording-listener';
 import { SeededFakeRandom } from '@tests/support/doubles/seeded-fake-random';
 
@@ -225,6 +227,28 @@ export class HexaSortTestAPI {
   thenEveryStackDealtHasOnTopFewerThan(tokens: number): this {
     expect(this.dealtTopRuns.length).toBeGreaterThan(0);
     expect(Math.max(...this.dealtTopRuns)).toBeLessThan(tokens);
+    return this;
+  }
+
+  /** Every transfer the move announced, in the order they happened: the cells it went from and to, and its tokens. */
+  thenTheTransfersAnnouncedAre(
+    ...transfers: (readonly [from: Cell, to: Cell, tokens: number])[]
+  ): this {
+    const announced = this.listener
+      .ofType(TokensTransferred)
+      .map(({ from, to, tokens }) => [from.key, to.key, tokens]);
+    expect(announced).toEqual(
+      transfers.map(([from, to, tokens]) => [coordOf(from).key, coordOf(to).key, tokens]),
+    );
+    return this;
+  }
+
+  /** Every top run the move announced as removed: its cell and its tokens. */
+  thenTheRunsAnnouncedAsRemovedAre(...runs: (readonly [cell: Cell, tokens: number])[]): this {
+    const announced = this.listener
+      .ofType(StackCleared)
+      .map(({ cell, tokens }) => [cell.key, tokens]);
+    expect(announced).toEqual(runs.map(([cell, tokens]) => [coordOf(cell).key, tokens]));
     return this;
   }
 
