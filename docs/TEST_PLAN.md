@@ -15,14 +15,14 @@ Tick a test when it is implemented in the new architecture and seen failing once
 
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
-| 1. Unit, domain | 6 | 125 | TST-01, TST-02, TST-03 |
+| 1. Unit, domain | 6 | 127 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 10 | 41 | TST-01, TST-04 |
-| 3. Unit, presentation | 3 | 29 | TST-01 |
+| 3. Unit, presentation | 3 | 30 | TST-01 |
 | 4. Integration | 8 | 69 | TST-08, TST-09 |
 | 5. UI | 9 | 47 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **40** | **345** | |
+| **Total** | **40** | **348** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -92,6 +92,8 @@ Clearing lines
 
 - [x] **each** `should_clear_the_line_when_the_piece_completes_it_on_the_$axis_axis` — cases: the 3 axes
 - [x] `should_clear_three_lines_when_piece_completes_all_axes`
+- [x] `should_announce_the_colour_of_the_piece_and_the_cells_it_covers_when_a_piece_is_placed`
+- [x] `should_announce_every_emptied_cell_once_when_the_lines_cleared_cross`
 - [x] `should_clear_nothing_when_the_piece_completes_no_line`
 
 End of match
@@ -445,6 +447,7 @@ FUN-06)
 - [x] `should_show_the_tile_travelling_and_its_cell_empty_when_a_hexa_merge_slide_moved_it`
 - [x] `should_show_the_run_travelling_before_the_other_stack_has_it_when_a_hexa_sort_run_was_transferred`
 - [x] `should_show_the_run_leaving_the_board_in_a_second_frame_when_a_hexa_sort_run_was_removed`
+- [x] `should_show_the_emptied_cells_leaving_and_the_rest_of_the_piece_in_place_when_a_hexa_lines_line_was_cleared`
 
 ---
 
