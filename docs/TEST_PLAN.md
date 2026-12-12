@@ -15,14 +15,14 @@ Tick a test when it is implemented in the new architecture and seen failing once
 
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
-| 1. Unit, domain | 6 | 127 | TST-01, TST-02, TST-03 |
-| 2. Unit, application | 10 | 41 | TST-01, TST-04 |
-| 3. Unit, presentation | 3 | 30 | TST-01 |
+| 1. Unit, domain | 6 | 130 | TST-01, TST-02, TST-03 |
+| 2. Unit, application | 10 | 44 | TST-01, TST-04 |
+| 3. Unit, presentation | 3 | 33 | TST-01 |
 | 4. Integration | 8 | 69 | TST-08, TST-09 |
-| 5. UI | 9 | 47 | TST-10, TST-11 |
+| 5. UI | 9 | 48 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **40** | **348** | |
+| **Total** | **40** | **358** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -284,6 +284,9 @@ Unlocking levels
 - [x] `should_unlock_the_next_level_when_the_previous_one_is_completed`
 - [x] `should_keep_the_next_level_locked_when_the_previous_one_was_played_but_not_completed`
 - [x] `should_keep_the_level_completed_when_it_was_completed_before`
+- [x] `should_give_the_high_score_as_the_result_to_beat_when_a_match_of_an_endless_game_asks`
+- [x] `should_give_the_record_of_its_own_level_as_the_result_to_beat_when_a_match_on_a_level_asks`
+- [x] `should_give_nothing_to_beat_when_the_level_of_the_match_was_never_played`
 
 ---
 
@@ -316,6 +319,8 @@ fake variant over an in-memory repository (FUN-04, FUN-09)
 - [x] `should_replace_the_stored_best_when_the_new_match_is_better`
 - [x] `should_keep_the_stored_best_when_the_new_match_is_not_better`
 - [x] `should_return_exactly_the_result_it_stored_when_the_match_is_saved`
+- [x] `should_give_the_stored_best_when_a_new_match_asks_for_the_best_result`
+- [x] `should_give_no_best_result_when_the_game_was_never_played`
 
 ### 2.3 Syncing progress
 
@@ -408,6 +413,9 @@ FUN-07, FUN-09)
 - [x] `should_show_the_new_board_when_the_player_makes_a_move`
 - [x] `should_show_the_film_of_the_turn_from_the_board_before_it_when_the_player_makes_a_move`
 - [x] `should_show_no_film_when_the_player_undoes_the_move`
+- [x] `should_show_the_best_score_on_record_when_the_game_was_played_before`
+- [x] `should_show_a_dash_as_the_best_score_when_the_game_was_never_played`
+- [x] `should_show_the_score_of_the_match_as_the_best_when_the_match_ends_above_the_record`
 - [x] `should_show_the_same_board_when_the_gesture_is_not_a_move`
 - [x] `should_report_the_match_won_when_the_move_wins`
 - [x] `should_report_the_match_lost_when_the_move_loses`
