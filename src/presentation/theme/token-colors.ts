@@ -37,20 +37,24 @@ export const TOKEN_PALETTE: readonly string[] = [
   PINK,
 ];
 
-/** From pale to intense, for values that grow step by step; every one is light enough for dark text. */
-export const WARM_SCALE: readonly string[] = [
+/**
+ * One colour per step of a value that grows step by step, each a different hue from the one before so two steps
+ * are never mistaken: cream, yellow, orange, coral, pink, orchid, violet, blue, cyan, mint and gold. Every one is
+ * light enough for dark text.
+ */
+export const VALUE_SCALE: readonly string[] = [
   '#FFF0C9',
-  '#FFE39A',
-  '#FFD466',
-  '#FFC03F',
-  '#FFA936',
-  '#FF9340',
-  '#FF7F50',
-  '#FF7168',
-  '#FF6F8B',
-  '#FF7FB0',
+  '#FFDD7A',
+  '#FFB65C',
+  '#FF8F70',
+  '#FF85AE',
+  '#E592EE',
+  '#B9A0FF',
+  '#8DB8FF',
+  '#62D2EA',
+  '#63DDA3',
   '#FFE500',
 ];
 
-/** Values above the last step of WARM_SCALE. */
-export const WARM_SCALE_TOP = '#E8C400';
+/** Values above the last step of VALUE_SCALE. */
+export const VALUE_SCALE_TOP = '#E8C400';

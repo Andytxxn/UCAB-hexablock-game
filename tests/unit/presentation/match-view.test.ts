@@ -63,4 +63,26 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
     // Assert
     screen.thenTheTrayShowsOneStackOf('blue', 'red');
   });
+
+  it('should_show_the_size_of_its_top_run_on_the_offered_stack_when_a_hexa_sort_match_is_shown', () => {
+    // Arrange
+    const screen = new MatchViewTestAPI().givenAHexaSortMatchOffering([1, 'blue'], [2, 'red']);
+
+    // Act
+    screen.whenTheMatchIsShown();
+
+    // Assert
+    screen.thenTheOfferedStackReads('2');
+  });
+
+  it('should_show_the_tile_to_reach_when_a_hexa_merge_match_is_shown', () => {
+    // Arrange
+    const screen = new MatchViewTestAPI().givenAHexaMergeMatchWonByMakingThe(2048);
+
+    // Act
+    screen.whenTheMatchIsShown();
+
+    // Assert
+    screen.thenTheGoalShownIs('2048');
+  });
 });

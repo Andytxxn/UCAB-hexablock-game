@@ -3,9 +3,11 @@ import { HexaFitFactory } from '@/domain/variants/hexa-fit/hexa-fit-factory';
 import { PlaceFitPieceMove } from '@/domain/variants/hexa-fit/place-fit-piece-move';
 import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
 import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
+import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
 import { FitPresenter } from '@/presentation/variants/hexa-fit/fit-presenter';
 import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
+import { MergePresenter } from '@/presentation/variants/hexa-merge/merge-presenter';
 import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
 import { GameView } from '@/presentation/viewmodel/game-view';
 import { MatchSummary } from '@/presentation/viewmodel/match-summary';
@@ -15,6 +17,7 @@ import { FakeRandom } from '@tests/support/doubles/fake-random';
 import { Cell, coordOf } from '../cell';
 import { FitLevelMother } from '../mothers/fit-level-mother';
 import { MatchResultMother } from '../mothers/match-result-mother';
+import { MergeBoardMother } from '../mothers/merge-board-mother';
 import { Run, SortBoardMother } from '../mothers/sort-board-mother';
 import { SortLevelMother } from '../mothers/sort-level-mother';
 
@@ -76,6 +79,18 @@ export class MatchViewTestAPI {
     return this;
   }
 
+  /** A match with one tile on the board, won by making the `goal` tile. */
+  givenAHexaMergeMatchWonByMakingThe(goal: number): this {
+    this.show = () => {
+      const board = MergeBoardMother.alsoWith(MergeBoardMother.empty(), 2, [0, 0]);
+      const state = new MergeState(board, 0, { seed: 1, draw: 0 });
+      const stats = MatchResultMother.mergeScoring(0);
+      const presenter = new MergePresenter(goal);
+      return { view: presenter.present(state, stats), summary: presenter.summarize(stats) };
+    };
+    return this;
+  }
+
   whenTheMatchIsShown(): this {
     this.shown = this.show();
     return this;
@@ -104,6 +119,19 @@ export class MatchViewTestAPI {
   thenTheTrayShowsOneStackOf(...tokens: ('red' | 'blue')[]): this {
     const layers = this.shown?.view.pieces.map((piece) => piece?.layers);
     expect(layers).toEqual([tokens.map((token) => TOKEN_ON_SCREEN[token])]);
+    return this;
+  }
+
+  /** The number written on the stack the tray offers. */
+  thenTheOfferedStackReads(label: string): this {
+    expect(this.shown?.view.pieces.map((piece) => piece?.label)).toEqual([label]);
+    return this;
+  }
+
+  /** The goal the score panel shows next to the score. */
+  thenTheGoalShownIs(goal: string): this {
+    const line = this.shown?.view.score.find(({ label }) => label === 'match.goal');
+    expect(line?.value).toBe(goal);
     return this;
   }
 

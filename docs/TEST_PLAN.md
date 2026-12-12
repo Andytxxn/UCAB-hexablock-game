@@ -434,6 +434,8 @@ FUN-06)
 - [x] `should_show_the_stars_when_a_hexa_fit_level_is_completed`
 - [x] `should_show_the_tokens_of_a_stack_from_bottom_to_top_when_a_hexa_sort_cell_holds_a_stack`
 - [x] `should_show_the_offered_stack_in_the_tray_when_a_hexa_sort_match_is_shown`
+- [x] `should_show_the_size_of_its_top_run_on_the_offered_stack_when_a_hexa_sort_match_is_shown`
+- [x] `should_show_the_tile_to_reach_when_a_hexa_merge_match_is_shown`
 
 ---
 

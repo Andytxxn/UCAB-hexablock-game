@@ -21,7 +21,7 @@ const stackLook = (stack: ColorStack) => ({
 
 /**
  * Shows Hexa Sort: every stack with all its tokens and its top run as label, the one stack on offer as a
- * one-cell piece in slot 0 (SRT-02), the score (FUN-06), and the goals met against the level's goals as the
+ * one-cell piece in slot 0 with the same label (SRT-02), the score (FUN-06), and the goals met against the level's goals as the
  * progress bar (SRT-04, SRT-05). The goal count is the level's, not SortState's, so it comes with the level.
  */
 export class SortPresenter implements IStatePresenter<SortState, SortStats, SortLevel> {
@@ -30,8 +30,7 @@ export class SortPresenter implements IStatePresenter<SortState, SortStats, Sort
       const stack = state.board.get(coord);
       return stack ? { coord, ...stackLook(stack) } : { coord, label: '', color: COLORS.cellEmpty };
     });
-    const { color, layers } = stackLook(state.offered);
-    const offered: PieceView = { cells: [HexCoord.of(0, 0)], color, layers };
+    const offered: PieceView = { cells: [HexCoord.of(0, 0)], ...stackLook(state.offered) };
     return {
       cells,
       score: [{ label: 'match.score', value: String(stats.score) }],

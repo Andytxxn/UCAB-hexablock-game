@@ -38,6 +38,8 @@ export interface ProgressView {
 export interface PieceView {
   readonly cells: readonly HexCoord[];
   readonly color: string;
+  /** The text on each of its cells, as in CellView; absent for a piece with none. */
+  readonly label?: string;
   /** As in CellView: every cell of the piece drawn as a stack of these tokens, bottom to top, instead of `color`. */
   readonly layers?: readonly string[];
 }
