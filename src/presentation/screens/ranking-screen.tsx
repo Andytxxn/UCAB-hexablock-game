@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IUseCase } from '@/application/ports/in/use-case';
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
@@ -28,12 +28,25 @@ const ON_PODIUM = 3;
 /** The best players of each game (SPEC §10). Knows no variant: it only gets the list of games. */
 export function RankingScreen({ games, getLeaderboard }: Props) {
   const { t } = useTranslation();
-  const [{ gameId, tones }] = games;
+  const [{ gameId, tones }, setGame] = useState(games[0]);
   const [entries, setEntries] = useState<readonly LeaderboardEntry[]>([]);
 
   useEffect(() => {
-    void getLeaderboard.execute({ gameId, limit: LIMIT }).then(setEntries);
+    let active = true;
+    void getLeaderboard.execute({ gameId, limit: LIMIT }).then((loaded) => {
+      // An answer that arrives after the player chose another game is not for this tab.
+      if (active) setEntries(loaded);
+    });
+    return () => {
+      active = false;
+    };
   }, [gameId, getLeaderboard]);
+
+  const choose = (game: GameOption) => {
+    if (game.gameId === gameId) return;
+    setGame(game);
+    setEntries([]);
+  };
 
   const listed = entries.slice(ON_PODIUM);
 
@@ -43,6 +56,24 @@ export function RankingScreen({ games, getLeaderboard }: Props) {
         <Text style={styles.title} accessibilityRole="header">
           {t('ranking.title')}
         </Text>
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {games.map((game) => {
+            const selected = game.gameId === gameId;
+            return (
+              <Pressable
+                key={game.gameId}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                style={[styles.tab, selected && styles.selectedTab]}
+                onPress={() => choose(game)}
+              >
+                <Text style={[styles.tabName, selected && { color: tones.dark }]}>
+                  {t(`ranking.tabs.${game.gameId}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
         {entries.length > 0 && <Podium entries={entries} tones={tones} />}
       </View>
       {listed.length > 0 && (
@@ -76,6 +107,16 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: RADIUS.card,
   },
   title: { fontFamily: FONTS.title, fontSize: 28, color: COLORS.ink, textAlign: 'center' },
+  tabs: { flexDirection: 'row', gap: SPACING.xs },
+  tab: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS.pill,
+  },
+  selectedTab: { backgroundColor: COLORS.white },
+  tabName: { fontFamily: FONTS.button, fontSize: 16, color: COLORS.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, paddingVertical: SPACING.sm },
   rank: { minWidth: 28, fontFamily: FONTS.number, fontSize: 16, color: COLORS.inkSoft },
   username: { flex: 1, fontFamily: FONTS.textSemiBold, fontSize: 16, color: COLORS.ink },

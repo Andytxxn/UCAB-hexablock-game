@@ -42,4 +42,31 @@ describe('Ranking screen (SPEC §10, TST-10)', () => {
     // Assert
     ranking.thenTheLastPlayerListedIs('20 player_20 600');
   });
+
+  it('should_show_the_ranking_of_the_other_game_when_its_tab_is_pressed', async () => {
+    // Arrange
+    const ranking = new RankingTestAPI()
+      .givenTheRankingOf('hexa-lines', 'ana', 'luis')
+      .givenTheRankingOf('hexa-sort', 'eva');
+
+    // Act
+    await ranking.whenThePlayerChoosesTheTab('Sort');
+
+    // Assert
+    ranking.thenTheChosenTabIs('Sort').thenThePodiumShows('1 eva 100');
+  });
+
+  it('should_keep_the_ranking_of_the_chosen_game_when_an_earlier_answer_arrives_late', async () => {
+    // Arrange
+    const ranking = new RankingTestAPI()
+      .givenTheRankingOf('hexa-lines', 'ana', 'luis')
+      .givenTheRankingOf('hexa-merge', 'eva')
+      .givenTheRankingArrivesLate('hexa-lines');
+
+    // Act
+    await ranking.whenThePlayerChoosesTheTab('Merge');
+
+    // Assert
+    ranking.thenThePodiumShows('1 eva 100');
+  });
 });

@@ -100,6 +100,12 @@
     "hexa-merge": "Slide and merge equal numbers"
   },
   "ranking": {
-    "title": "Ranking"
+    "title": "Ranking",
+    "tabs": {
+      "hexa-lines": "Lines",
+      "hexa-fit": "Fit",
+      "hexa-sort": "Sort",
+      "hexa-merge": "Merge"
+    }
   }
 }

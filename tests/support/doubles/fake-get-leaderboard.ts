@@ -9,9 +9,17 @@ export class FakeGetLeaderboard implements IUseCase<
   readonly LeaderboardEntry[]
 > {
   private readonly rankings = new Map<GameId, readonly LeaderboardEntry[]>();
+  private readonly held = new Map<GameId, Promise<void>>();
 
   seed(gameId: GameId, entries: readonly LeaderboardEntry[]): void {
     this.rankings.set(gameId, entries);
+  }
+
+  /** The answers of this game wait until the function returned is called. */
+  hold(gameId: GameId): () => void {
+    let release = () => {};
+    this.held.set(gameId, new Promise((resolve) => (release = resolve)));
+    return release;
   }
 
   async execute({
@@ -19,6 +27,7 @@ export class FakeGetLeaderboard implements IUseCase<
     level,
     limit,
   }: GetLeaderboardInput): Promise<readonly LeaderboardEntry[]> {
+    await this.held.get(gameId);
     // Only game-wide rankings are seeded: a level has none.
     return level === undefined ? (this.rankings.get(gameId) ?? []).slice(0, limit) : [];
   }

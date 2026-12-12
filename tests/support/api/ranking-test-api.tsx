@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
@@ -15,6 +15,7 @@ import { FakeGetLeaderboard } from '@tests/support/doubles/fake-get-leaderboard'
  */
 export class RankingTestAPI {
   private readonly leaderboard = new FakeGetLeaderboard();
+  private releaseLateAnswers = () => {};
 
   givenTheRankingOf(gameId: string, ...usernames: string[]): this {
     this.leaderboard.seed(gameId, ranked(usernames));
@@ -28,8 +29,29 @@ export class RankingTestAPI {
     );
   }
 
+  /** Its answer arrives only after everything the player does. */
+  givenTheRankingArrivesLate(gameId: string): this {
+    this.releaseLateAnswers = this.leaderboard.hold(gameId);
+    return this;
+  }
+
   async whenTheRankingOpens(): Promise<this> {
     await this.openTheAppAt('/ranking');
+    return this;
+  }
+
+  /** From the ranking, which opens on the first game. */
+  async whenThePlayerChoosesTheTab(name: string): Promise<this> {
+    await this.openTheAppAt('/ranking');
+    await fireEvent.press(screen.getByRole('tab', { name }));
+    await this.settle();
+    this.releaseLateAnswers();
+    await this.settle();
+    return this;
+  }
+
+  thenTheChosenTabIs(name: string): this {
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent(name);
     return this;
   }
 
