@@ -13,7 +13,8 @@
     "greeting": "Hi, {{username}}!",
     "greetingGuest": "Hi, player!",
     "question": "What shall we play today?",
-    "guest": "You're playing as a guest"
+    "guest": "You're playing as a guest",
+    "ranking": "Ranking"
   },
   "settings": {
     "title": "Settings",

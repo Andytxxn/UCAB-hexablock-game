@@ -150,4 +150,15 @@ describe('Ranking screen (SPEC §10, TST-10)', () => {
     // Assert
     ranking.thenThePlayerReads('Todavía no hay nadie en este ranking. ¡Sé el primero!');
   });
+
+  it('should_open_the_ranking_when_its_button_is_pressed_on_home', async () => {
+    // Arrange
+    const ranking = new RankingTestAPI().givenTheRankingOf('hexa-lines', 'ana');
+
+    // Act
+    await ranking.whenThePlayerOpensTheRankingFromHome();
+
+    // Assert
+    ranking.thenTheChosenTabIs('Lines').thenThePodiumShows('1 ana 100');
+  });
 });

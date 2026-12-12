@@ -94,6 +94,11 @@ export function HomeScreen({ games, session }: Props) {
           onPress={() => openGame(game)}
         />
       ))}
+      <AppButton
+        kind="secondary"
+        label={t('home.ranking')}
+        onPress={() => router.push('/ranking')}
+      />
     </Screen>
   );
 }

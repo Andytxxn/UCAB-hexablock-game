@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -83,6 +83,10 @@ export function RankingScreen({ games, getLeaderboard }: Props) {
 
   return (
     <Screen scroll>
+      {/* The bar with the back button takes the game's colour too, as one piece with the top of the screen. */}
+      <Stack.Screen
+        options={{ headerStyle: { backgroundColor: tones.main }, headerTintColor: COLORS.ink }}
+      />
       <View style={[styles.top, { backgroundColor: tones.main }]}>
         <Text style={styles.title} accessibilityRole="header">
           {t('ranking.title')}

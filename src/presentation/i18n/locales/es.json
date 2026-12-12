@@ -13,7 +13,8 @@
     "greeting": "¡Hola, {{username}}!",
     "greetingGuest": "¡Hola, jugador!",
     "question": "¿A qué jugamos hoy?",
-    "guest": "Juegas como invitado"
+    "guest": "Juegas como invitado",
+    "ranking": "Ranking"
   },
   "settings": {
     "title": "Ajustes",

@@ -11,6 +11,7 @@ import { GAMES } from '@/main/games';
 import { initI18n } from '@/presentation/i18n/i18n';
 import { Language } from '@/presentation/i18n/language';
 import { AccountScreen } from '@/presentation/screens/account-screen';
+import { HomeScreen } from '@/presentation/screens/home-screen';
 import { RankingScreen } from '@/presentation/screens/ranking-screen';
 import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
 import { FakeGetLeaderboard } from '@tests/support/doubles/fake-get-leaderboard';
@@ -68,6 +69,13 @@ export class RankingTestAPI {
 
   async whenTheRankingOpens(): Promise<this> {
     await this.openTheAppAt('/ranking');
+    return this;
+  }
+
+  /** From home, as a guest. */
+  async whenThePlayerOpensTheRankingFromHome(): Promise<this> {
+    await this.openTheAppAt('/?guest=1');
+    await this.press('Ranking');
     return this;
   }
 
@@ -136,6 +144,7 @@ export class RankingTestAPI {
     const session = new InMemoryAuthSession();
     await renderRouter(
       {
+        index: () => <HomeScreen games={GAMES} session={session} />,
         ranking: () => <RankingScreen games={GAMES} getLeaderboard={this.leaderboard} />,
         account: () => (
           <AccountScreen
