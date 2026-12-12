@@ -138,4 +138,23 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
       [{ from: [1, 0], reads: '10' }],
     );
   });
+
+  it('should_show_the_emptied_cells_leaving_and_the_rest_of_the_piece_in_place_when_a_hexa_lines_line_was_cleared', () => {
+    // Arrange: a piece of two cells, one of them on the line that was cleared
+    const screen = new MatchViewTestAPI().givenAHexaLinesPieceWasPlacedAndALineEmptied(
+      [
+        [0, 0],
+        [0, 1],
+      ],
+      [[0, 0]],
+    );
+
+    // Act
+    screen.whenTheMatchIsShown();
+
+    // Assert
+    screen
+      .thenTheFilmShowsTravelling([{ from: [0, 0], reads: '' }])
+      .thenTheFrameShowsFilled(1, [0, 1]);
+  });
 });

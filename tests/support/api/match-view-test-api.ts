@@ -3,6 +3,8 @@ import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { HexaFitFactory } from '@/domain/variants/hexa-fit/hexa-fit-factory';
 import { PlaceFitPieceMove } from '@/domain/variants/hexa-fit/place-fit-piece-move';
 import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
+import { LinesCleared } from '@/domain/variants/hexa-lines/lines-cleared';
+import { PiecePlaced } from '@/domain/variants/hexa-lines/piece-placed';
 import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
 import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { TilesSlid } from '@/domain/variants/hexa-merge/tiles-slid';
@@ -19,7 +21,7 @@ import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { FakeClock } from '@tests/support/doubles/fake-clock';
 import { FakeRandom } from '@tests/support/doubles/fake-random';
 
-import { Cell, coordOf } from '../cell';
+import { Cell, coordOf, sorted } from '../cell';
 import { DIRECTIONS } from '../direction';
 import { FitLevelMother } from '../mothers/fit-level-mother';
 import { MatchResultMother } from '../mothers/match-result-mother';
@@ -104,6 +106,29 @@ export class MatchViewTestAPI {
       const stats = MatchResultMother.mergeScoring(0);
       const presenter = new MergePresenter(goal);
       return { view: presenter.present(state, stats), summary: presenter.summarize(stats) };
+    };
+    return this;
+  }
+
+  /**
+   * A Hexa Lines turn on an empty board: a red piece went on `placed` and the line it completed emptied `emptied`.
+   */
+  givenAHexaLinesPieceWasPlacedAndALineEmptied(
+    placed: readonly Cell[],
+    emptied: readonly Cell[],
+  ): this {
+    this.show = () => {
+      const factory = new HexaLinesFactory(new FakeRandom([0]), { next: () => 1 });
+      const match = factory.createMatch(new GameEventBus());
+      const presenter = new LinesPresenter();
+      return {
+        view: presenter.present(match.state, match.stats),
+        summary: presenter.summarize(match.finalStats()),
+        film: presenter.frames(match.state, [
+          new PiecePlaced(placed.map(coordOf), 'red'),
+          new LinesCleared(1, emptied.map(coordOf)),
+        ]),
+      };
     };
     return this;
   }
@@ -234,6 +259,15 @@ export class MatchViewTestAPI {
       ([cell]) => shown.find(({ coord }) => coord.equals(coordOf(cell)))?.label,
     );
     expect(read).toEqual(cells.map(([, reads]) => reads));
+    return this;
+  }
+
+  /** The cells drawn as holding something in the given frame of the film (the first is 1). */
+  thenTheFrameShowsFilled(frame: number, ...cells: Cell[]): this {
+    const filled = (this.shown?.film?.[frame - 1]?.cells ?? [])
+      .filter((cell) => cell.raised)
+      .map(({ coord }): Cell => [coord.q, coord.r]);
+    expect(sorted(filled)).toEqual(sorted(cells));
     return this;
   }
 
