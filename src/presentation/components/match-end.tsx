@@ -10,7 +10,7 @@ import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
 import type { MatchSummary } from '@/presentation/viewmodel/match-summary';
 
 import { AppButton } from './app-button';
-import { Icon } from './icon';
+import { Stars } from './stars';
 
 type Props = {
   /** How the match ended: Won or Lost. */
@@ -27,8 +27,6 @@ type Props = {
   onExit: () => void;
 };
 
-/** The most stars a level awards (FIT-06): the panel draws that many, the ones earned in yellow. */
-const MAX_STARS = 3;
 /** The panel waits this long, in milliseconds, so the last move is seen before it covers the board. */
 const ENTRANCE_DELAY = 350;
 const ENTRANCE_MS = 260;
@@ -74,20 +72,7 @@ export function MatchEnd({ outcome, onLevel, summary, onRestart, onNextLevel, on
           {t(title)}
         </Text>
         {stars !== undefined && (
-          <View
-            style={styles.stars}
-            accessible
-            accessibilityLabel={`${t('match.stars')}: ${stars}`}
-          >
-            {Array.from({ length: MAX_STARS }, (_, i) => (
-              <Icon
-                key={i}
-                name="star"
-                size={44}
-                color={i < stars ? COLORS.yellow : COLORS.disabled}
-              />
-            ))}
-          </View>
+          <Stars earned={stars} label={`${t('match.stars')}: ${stars}`} size={44} />
         )}
         {summary && (
           <View style={styles.score}>
@@ -126,7 +111,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   title: { fontFamily: FONTS.title, fontSize: 32, color: COLORS.ink, textAlign: 'center' },
-  stars: { flexDirection: 'row', gap: SPACING.sm },
   score: { alignItems: 'center' },
   scoreLabel: { fontFamily: FONTS.textSemiBold, fontSize: 14, color: COLORS.inkSoft },
   scoreValue: { fontFamily: FONTS.number, fontSize: 44, color: COLORS.violet },

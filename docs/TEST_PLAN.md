@@ -332,6 +332,7 @@ fake variant over an in-memory repository (FUN-04, FUN-09)
 - [x] `should_list_every_level_of_the_game_with_its_state_for_the_player_when_levels_are_asked`
 - [x] `should_list_only_the_first_level_unlocked_when_the_player_has_no_progress`
 - [x] `should_apply_another_unlock_rule_when_the_game_is_given_one`
+- [x] `should_give_the_best_result_of_each_level_played_when_levels_are_asked`
 
 ### 2.5 Account
 
@@ -617,6 +618,7 @@ variant, so no screen is tested per game.
 - [ ] `should_show_how_many_levels_are_completed_when_the_levels_are_listed`
 - [ ] `should_open_the_match_of_the_level_when_an_unlocked_level_is_pressed`
 - [ ] `should_stay_on_level_selection_when_a_locked_level_is_pressed`
+- [x] `should_show_the_stars_earned_and_the_best_score_when_a_level_is_completed`
 
 ### 5.3 Match
 

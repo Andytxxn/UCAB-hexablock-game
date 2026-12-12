@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import { GetLevelsUseCase } from '@/application/use-cases/get-levels';
 import { GetPreferencesUseCase } from '@/application/use-cases/get-preferences';
 import { LoginUseCase } from '@/application/use-cases/login';
 import { RegisterUseCase } from '@/application/use-cases/register';
@@ -9,23 +10,33 @@ import { ResetProgressUseCase } from '@/application/use-cases/reset-progress';
 import { SavePreferencesUseCase } from '@/application/use-cases/save-preferences';
 import { SignOutUseCase } from '@/application/use-cases/sign-out';
 import { EndlessProgress } from '@/domain/progress/endless-progress';
+import { LevelProgress } from '@/domain/progress/level-progress';
+import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-completed-unlock';
+import { FitStats } from '@/domain/variants/hexa-fit/fit-stats';
+import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { GAMES } from '@/main/games';
 import { initI18n } from '@/presentation/i18n/i18n';
 import { Language } from '@/presentation/i18n/language';
 import { AccountScreen } from '@/presentation/screens/account-screen';
 import { HomeScreen } from '@/presentation/screens/home-screen';
+import { LevelsScreen } from '@/presentation/screens/levels-screen';
 import { MatchScreen } from '@/presentation/screens/match-screen';
 import { SettingsScreen } from '@/presentation/screens/settings-screen';
 import { WelcomeScreen } from '@/presentation/screens/welcome-screen';
+import { FitPresenter } from '@/presentation/variants/hexa-fit/fit-presenter';
+import { LevelList } from '@/presentation/viewmodel/level-list';
 import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
 import { FakeStats, FakeVariantFactory } from '@tests/support/doubles/fake-variant';
 import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
+import { InMemoryLevelRepository } from '@tests/support/doubles/in-memory-level-repository';
 import { InMemoryPreferencesRepository } from '@tests/support/doubles/in-memory-preferences-repository';
 import { InMemoryProgressRepository } from '@tests/support/doubles/in-memory-progress-repository';
 import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
 import { RecordingVariantModule } from '@tests/support/doubles/recording-variant-module';
 import { RecordingSyncProgress } from '@tests/support/doubles/recording-sync-progress';
 import { FakeProgressMother } from '@tests/support/mothers/fake-progress-mother';
+import { LevelMother } from '@tests/support/mothers/level-mother';
+import { MatchResultMother } from '@tests/support/mothers/match-result-mother';
 import { SessionMother } from '@tests/support/mothers/session-mother';
 
 type FakeProgress = EndlessProgress<FakeStats>;
@@ -45,6 +56,8 @@ export class AppTestAPI {
   );
   private stored?: FakeProgress;
   private readonly match = new RecordingVariantModule();
+  /** The records of the level game the level selection lists: Hexa Fit, with two levels. */
+  private levelRecords: FitStats[] = [];
 
   /** An earlier try on the same screen, which the backend refuses: it has no accounts. */
   givenThePlayerTriedToSignInWith(email: string): this {
@@ -64,6 +77,12 @@ export class AppTestAPI {
       () => FakeProgressMother.neverPlayed(),
       FakeProgressMother.withAHighScoreOf(points),
     );
+    return this;
+  }
+
+  /** The player completed level 1 of the level game with these stars and this score. */
+  givenTheFirstLevelWasCompletedWith(stars: number, score: number): this {
+    this.levelRecords = [MatchResultMother.fit({ stars, score }, 1)];
     return this;
   }
 
@@ -131,6 +150,29 @@ export class AppTestAPI {
     return this;
   }
 
+  /** The level selection of the level game opens, over its real use case and in-memory levels and progress. */
+  async whenTheLevelsAreListed(): Promise<this> {
+    initI18n(Language.English);
+    const progress = new InMemoryProgressRepository<LevelProgress<FitStats>>(
+      (gameId) => ({ gameId, levels: [] }),
+      { gameId: HEXA_FIT, levels: this.levelRecords },
+    );
+    const getLevels = new LevelList(
+      new GetLevelsUseCase(
+        new InMemoryLevelRepository(LevelMother.firstLevelsOf(HEXA_FIT, 2)),
+        progress,
+        new PreviousLevelCompletedUnlock(),
+      ),
+      new FitPresenter(),
+    );
+    await renderRouter(
+      { index: () => <LevelsScreen gameId={HEXA_FIT} getLevels={getLevels} /> },
+      { initialUrl: '/' },
+    );
+    await this.settle();
+    return this;
+  }
+
   async whenTheMatchOpens(): Promise<this> {
     await this.openTheMatch();
     return this;
@@ -180,6 +222,12 @@ export class AppTestAPI {
 
   thenTheBackendReceivedOnly(...emails: string[]): this {
     expect(this.backend.emailsReceived).toEqual(emails);
+    return this;
+  }
+
+  /** Something on the screen is described to a screen reader with this text, such as a row of stars. */
+  thenTheScreenDescribes(label: string): this {
+    expect(screen.getByLabelText(label)).toBeOnTheScreen();
     return this;
   }
 

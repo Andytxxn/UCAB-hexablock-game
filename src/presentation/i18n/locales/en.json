@@ -73,6 +73,7 @@
       "unlocked": "Unlocked",
       "completed": "Completed"
     },
+    "best": "Best: {{score}}",
     "notFound": "This level does not exist"
   },
   "match": {

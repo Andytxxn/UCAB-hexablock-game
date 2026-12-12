@@ -73,6 +73,7 @@
       "unlocked": "Desbloqueado",
       "completed": "Completado"
     },
+    "best": "Mejor: {{score}}",
     "notFound": "Este nivel no existe"
   },
   "match": {

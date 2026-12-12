@@ -31,7 +31,7 @@ export class LevelsTestAPI {
   private levels: LevelDefinition[] = [];
   private progress = LevelProgressMother.neverPlayed();
   private unlock: ILevelUnlockPolicy = new PreviousLevelCompletedUnlock();
-  private listed: readonly LevelWithState[] = [];
+  private listed: readonly LevelWithState<LevelDefinition, SortStats>[] = [];
 
   givenTheGameHasLevels(count: number): this {
     this.levels.push(...LevelMother.firstLevelsOf(HEXA_SORT, count));
@@ -66,6 +66,12 @@ export class LevelsTestAPI {
       progress,
       this.unlock,
     ).execute({ gameId: HEXA_SORT });
+    return this;
+  }
+
+  /** The score of the best result on record of each level listed, in order; `null` for a level never played. */
+  thenTheBestScoresAre(...scores: (number | null)[]): this {
+    expect(this.listed.map(({ record }) => record?.score ?? null)).toEqual(scores);
     return this;
   }
 
