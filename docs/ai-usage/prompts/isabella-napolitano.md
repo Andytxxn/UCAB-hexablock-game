@@ -723,3 +723,26 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 16:36:19 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
 
 > /open-pr
+
+## 2026-12-12 00:21:04 UTC-04:00 · `develop` · session `aa19a486`
+
+> /start-task fix clear local progress on sign out
+
+## 2026-12-12 00:21:29 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> <pasted_content id="daec">
+> Lee CLAUDE.md, docs/TESTING.md, la sección "Progress and sync" del README, src/application/use-cases/sync-progress.ts, src/presentation/screens/settings-screen.tsx, src/app/settings.tsx y src/presentation/screens/account-screen.tsx.
+>
+> Bug: el progreso local es uno solo por dispositivo (por gameId, sin usuario) y cerrar sesión solo borra la sesión. Si después entra otra cuenta, el login sincroniza los 4 juegos mandando el progreso local de la cuenta anterior: la API lo mezcla y la cuenta nueva se queda con ese progreso, también en el servidor.
+>
+> Quiero:
+> 1. Un solo caso de uso SignOut en application/use-cases (no uno por juego) que primero deje el progreso local de cada juego en su progreso vacío (IProgressModel.empty(gameId) de la fábrica de cada juego + IProgressRepository.save) y después borre la sesión (IAuthSession.clear). En ese orden: si vaciar el progreso falla, la sesión sigue abierta y no se filtra nada. Sin métodos nuevos en los puertos.
+> 2. Armarlo en main/ recorriendo los juegos registrados, como el sync de los 4 juegos al entrar, envuelto en logging.
+> 3. SettingsScreen recibe el caso de uso por props desde la ruta (como AccountScreen) y deja de llamar a session.clear().
+> Decisión: al cerrar sesión no se sincroniza antes; cada guardado ya se sincronizó en segundo plano. Documenta en el README que una partida jugada sin red y sin sincronizar se pierde al cerrar sesión.
+>
+> Reglas: nada de if o switch por variante, no tocar domain/ ni infrastructure/, no editar tests existentes para que pasen, nada de casts.
+> Tests (3, con el estilo de tests/ y sus Testing APIs): SignOut vacía el progreso de cada juego y borra la sesión; si vaciar el progreso falla, la sesión no se borra; en Ajustes, "Cerrar sesión" ejecuta el caso de uso y vuelve a la bienvenida. Súmalos a docs/TEST_PLAN.md.
+> Actualiza el README y la entrada de AI_USAGE.md de cuentas y sincronización (fechas hasta 2026-12-12). Las Team modifications me las preguntas, no las inventes.
+> Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="daec">
