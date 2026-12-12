@@ -98,5 +98,8 @@
     "hexa-fit": "Fit the pieces together to fill the figure",
     "hexa-sort": "Stack the tokens and group them by colour",
     "hexa-merge": "Slide and merge equal numbers"
+  },
+  "ranking": {
+    "title": "Ranking"
   }
 }

@@ -1,0 +1,32 @@
+# AI prompt log — andytxxn
+
+Raw, automatic log of every prompt sent to Claude Code in this repository
+(written by `.claude/hooks/log-prompt.mjs`). Do not edit by hand. Curated entries live in `AI_USAGE.md`.
+
+## 2026-12-12 13:06:41 UTC-04:00 · `develop` · session `6c28ee46`
+
+> /start-task feat leaderboard screen
+
+## 2026-12-12 13:16:47 UTC-04:00 · `feature/leaderboard-screen` · session `6c28ee46`
+
+> <pasted_content id="ec2d">
+> Quiero una pantalla de Ranking en el juego. La lógica ya existe: GetLeaderboardUseCase, HttpLeaderboardGateway y backend().getLeaderboard en src/main/backend.ts (con logging y autorización). Solo falta mostrarla. Es una función pequeña después del congelamiento, así que el alcance debe ser mínimo y no debe tocar el dominio, las variantes ni los casos de uso existentes.
+>
+> ANTES DE ESCRIBIR CÓDIGO: lee README.md, CLAUDE.md, src/main/backend.ts, src/app/, src/presentation/screens/ (sobre todo home-screen.tsx, levels-screen.tsx y account-screen.tsx), src/presentation/theme/, src/presentation/components/, los locales en y es, y cómo están hechas las pruebas de UI en tests/ui y tests/support. Muéstrame un plan con los archivos que vas a crear o cambiar, y espera mi aprobación.
+>
+> Lo que quiero:
+> 1. Una sola ruta nueva src/app/ranking.tsx y una pantalla src/presentation/screens/ranking-screen.tsx que reciba el caso de uso por props (como las demás pantallas), sin llamar a la API directamente.
+> 2. Cómo se llega: un botón "Ranking" en la pantalla de inicio, con el estilo actual.
+> 3. Qué muestra: arriba, 4 pestañas (Lines, Fit, Sort, Merge) para cambiar de juego. Cada juego muestra su ranking GENERAL, sin el parámetro level: en Lines y Merge el puntaje máximo, y en Fit y Sort el total de todos los niveles (la API ya lo suma). Pide limit=20. Muestra un podio con los 3 primeros y luego una lista del 4.º en adelante. Cada jugador muestra SOLO posición, nombre de usuario y puntaje: no agregues datos que la API no devuelve.
+> 4. Estados: cargando (la API en Render puede tardar unos 50 segundos en despertar, así que muestra un mensaje que lo explique), lista vacía, sin sesión (mensaje y botón para ir a la cuenta, porque el endpoint pide login) y error de red con un botón para reintentar.
+> 5. Textos en inglés y español en los dos archivos de locales.
+> 6. Pruebas de UI con el mismo estilo que las existentes (Testing API), usando un doble del caso de uso: muestra el podio y la lista, cambia de juego con las pestañas, la lista vacía, el caso sin sesión y el error con reintento.
+> 7. Actualiza el README (la parte de pantallas) y agrega la entrada de AI_USAGE.
+> 8. Diseño: usa el tema existente (COLORS, FONTS, TONES, SPACING, RADIUS y componentes como Screen, Card y AppButton), no colores sueltos. El fondo de la parte de arriba toma el color del juego elegido (su tono de TONES). La pestaña activa va en blanco con el color del juego. Podio: el 1.º en amarillo, el más alto y con corona; el 2.º y el 3.º más bajos y claros. La lista va en una tarjeta blanca redondeada. Si hay menos de 3 jugadores, el podio muestra solo los que haya. Que se vea divertida y coherente con el resto de la app.
+>
+> No toques src/domain, las variantes, los casos de uso que ya existen, ni archivos de Isabella o Matias más allá de añadir el botón en la pantalla de inicio. Commits pequeños con Conventional Commits, y al terminar /open-pr.
+> </pasted_content id="ec2d">
+
+## 2026-12-12 13:23:04 UTC-04:00 · `feature/leaderboard-screen` · session `6c28ee46`
+
+> Apruebo el plan con la opción A (60 s solo para el ranking en src/main/backend.ts). Un detalle: el commit del timeout no es de la API sino del juego, así que usa "fix(backend): ..." o el scope que use el repo para src/main, no "api". Sigue.

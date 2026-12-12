@@ -98,5 +98,8 @@
     "hexa-fit": "Encaja las piezas hasta llenar la figura",
     "hexa-sort": "Apila las fichas y junta las del mismo color",
     "hexa-merge": "Desliza y une los números iguales"
+  },
+  "ranking": {
+    "title": "Ranking"
   }
 }
