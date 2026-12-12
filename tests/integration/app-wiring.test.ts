@@ -13,6 +13,7 @@ import {
   SESSION_KEY,
   SecureStoreAuthSession,
 } from '@/infrastructure/persistence/secure-store-auth-session';
+import { BACKEND, SESSION } from '@/main/backend';
 import { GAMES } from '@/main/games';
 import { sessionStore } from '@/main/session-store';
 import { UnknownGameError, UseCaseByGame } from '@/main/use-case-by-game';
@@ -26,6 +27,15 @@ import { RecordingLogger } from '@tests/support/doubles/recording-logger';
 import { StubUseCase } from '@tests/support/doubles/stub-use-case';
 import { FakeProgressMother } from '@tests/support/mothers/fake-progress-mother';
 import { SessionMother } from '@tests/support/mothers/session-mother';
+
+/** The network of a backend that was asleep: it answers `body` after `delayMs`, unless the app gives up first. */
+const answeringAfter =
+  (delayMs: number, body: unknown): typeof fetch =>
+  (_url, init) =>
+    new Promise((resolve, reject) => {
+      setTimeout(() => resolve(new Response(JSON.stringify(body))), delayMs);
+      init?.signal?.addEventListener('abort', () => reject(new Error('Aborted')));
+    });
 
 type ByGame = { readonly gameId: string };
 
@@ -158,4 +168,34 @@ describe('App wiring: the composition root of src/main (AOP-05, FUN-03)', () => 
       }).toEqual({ browser: false, device: true });
     },
   );
+
+  describe('with a backend that was asleep', () => {
+    const realFetch = globalThis.fetch;
+    const realUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+      globalThis.fetch = realFetch;
+      if (realUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+      else process.env.EXPO_PUBLIC_API_URL = realUrl;
+    });
+
+    it('should_wait_for_the_ranking_when_the_backend_takes_50_seconds_to_wake_up', async () => {
+      // Arrange: the player is signed in
+      jest.useFakeTimers();
+      jest.spyOn(SESSION, 'current').mockResolvedValue(SessionMother.ofAna());
+      process.env.EXPO_PUBLIC_API_URL = 'https://api.test';
+      globalThis.fetch = answeringAfter(50_000, [{ rank: 1, username: 'ana', score: 500 }]);
+
+      // Act
+      const ranking = BACKEND.getLeaderboard
+        .execute({ gameId: 'hexa-lines', limit: 20 })
+        .catch((error: Error) => error.name);
+      await jest.advanceTimersByTimeAsync(50_000);
+
+      // Assert
+      expect(await ranking).toEqual([{ rank: 1, username: 'ana', score: 500 }]);
+    });
+  });
 });

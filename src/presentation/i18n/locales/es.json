@@ -13,7 +13,8 @@
     "greeting": "¡Hola, {{username}}!",
     "greetingGuest": "¡Hola, jugador!",
     "question": "¿A qué jugamos hoy?",
-    "guest": "Juegas como invitado"
+    "guest": "Juegas como invitado",
+    "ranking": "Ranking"
   },
   "settings": {
     "title": "Ajustes",
@@ -98,5 +99,23 @@
     "hexa-fit": "Encaja las piezas hasta llenar la figura",
     "hexa-sort": "Apila las fichas y junta las del mismo color",
     "hexa-merge": "Desliza y une los números iguales"
+  },
+  "ranking": {
+    "title": "Ranking",
+    "tabs": {
+      "hexa-lines": "Lines",
+      "hexa-fit": "Fit",
+      "hexa-sort": "Sort",
+      "hexa-merge": "Merge"
+    },
+    "loading": "Cargando el ranking… Si el servidor estaba dormido, puede tardar hasta un minuto en despertar.",
+    "empty": "Todavía no hay nadie en este ranking. ¡Sé el primero!",
+    "signInNeeded": "Inicia sesión para ver el ranking",
+    "signIn": "Iniciar sesión",
+    "retry": "Reintentar",
+    "errors": {
+      "offline": "No se pudo llegar al ranking. Revisa tu conexión.",
+      "unexpected": "Algo salió mal con el ranking"
+    }
   }
 }

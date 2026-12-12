@@ -17,10 +17,10 @@ _Clean Architecture_, chapter 28 "The Test Boundary"), `docs/SPEC.md` section 8 
 `src/infrastructure/` and `src/main/`, and those of the view model, the gesture mappers and the presenters.
 Read them as the working example of this guide. The contract tests (`tests/contract/api.pact.test.ts`) and
 the test-separation architecture test exist too. `src/` holds no test file. Not written yet: the UI suites
-(section 5 of the plan), except `tests/ui/account.test.tsx` and `tests/ui/welcome.test.tsx` (2026-12-10), one test
+(section 5 of the plan), except `tests/ui/account.test.tsx` and `tests/ui/welcome.test.tsx` (2026-12-10), `tests/ui/ranking.test.tsx` (2026-12-12), one test
 in `tests/ui/settings.test.tsx`, that signing out empties the progress on the device (2026-12-12), and one test of
 `tests/ui/match.test.tsx`, that the match screen saves an unfinished match when it closes (2026-12-12). The old screen and component tests were removed without a replacement (team
-decision, 2026-12-09), so until those suites exist only the account, welcome, home, settings and match screens are rendered in a test, and `HexLayout`,
+decision, 2026-12-09), so until those suites exist only the account, welcome, home, settings, match and ranking screens are rendered in a test, and `HexLayout`,
 `PieceDrag` and `Language` have no test.
 
 **Priority.** Few good tests beat many bad ones. A test that does not state a business rule, or that breaks
@@ -211,6 +211,7 @@ Testing APIs this project needs (names are proposals; one file each in `tests/su
 | `MatchViewModelTestAPI` | What the match screen shows and reports as the player makes gestures, with the fake variant | `GameViewModel` over the real use cases |
 | `GesturesTestAPI` | Which move each game reads in a gesture | Each variant's gesture mapper |
 | `MatchViewTestAPI` | What the player sees of a match of each game: board, tray, summary | Each variant's presenter, on a real match |
+| `RankingTestAPI` | The ranking screen and the way to it from home, over a fake `GetLeaderboard` | `RankingScreen`, through `@testing-library/react-native` |
 | `AppTestAPI` | Screens and navigation (TST-10, TST-11); today, the account screen and the welcome, home and settings screens | The screens, through `@testing-library/react-native` |
 
 The same Testing API can run on fakes (unit) or on the real repository over in-memory SQLite (integration):

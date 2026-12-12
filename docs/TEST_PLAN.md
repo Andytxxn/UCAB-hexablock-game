@@ -18,18 +18,18 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 10 | 41 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 22 | TST-01 |
-| 4. Integration | 7 | 67 | TST-08, TST-09 |
-| 5. UI | 8 | 27 | TST-10, TST-11 |
+| 4. Integration | 7 | 68 | TST-08, TST-09 |
+| 5. UI | 9 | 40 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **38** | **312** | |
+| **Total** | **39** | **326** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
 the 8 of the view model, the gesture mappers and the presenters, the 34 under `src/infrastructure/` and
-`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7, 5.8 and one test each of 5.3 and 5.5. The 9 old screen and component tests
+`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7, 5.8, 5.9 and one test each of 5.3 and 5.5. The 9 old screen and component tests
 that were under `src/presentation/` were removed without waiting for it (team decision, 2026-12-09), so
-`src/` holds no test file and, until section 5 is written, only the account, welcome, home, settings and match screens are rendered in a test.
+`src/` holds no test file and, until section 5 is written, only the account, welcome, home, settings, match and ranking screens are rendered in a test.
 
 ---
 
@@ -563,6 +563,7 @@ bundled files as fallback) over `FakeFetch`, with the real decoders (FUN-05, SPE
 - [x] `should_keep_the_session_in_the_browser_when_the_app_runs_on_web`
 - [x] **each** `should_keep_the_session_encrypted_on_the_device_when_the_app_runs_on_%s` — cases: android,
       ios (added while implementing)
+- [x] `should_wait_for_the_ranking_when_the_backend_takes_50_seconds_to_wake_up`
 
 ### 4.7 Seeded random generator
 
@@ -646,6 +647,24 @@ variant, so no screen is tested per game.
 - [x] `should_show_the_welcome_when_the_app_opens_without_a_session`
 - [x] `should_show_the_games_when_the_player_plays_as_guest`
 - [x] `should_return_to_the_welcome_when_the_player_signs_out`
+
+### 5.9 Ranking
+
+`tests/ui/ranking.test.tsx` · `RankingTestAPI` (SPEC §10, TST-10, TST-11, FUN-11)
+
+- [x] `should_show_the_podium_and_the_list_when_the_game_has_a_ranking`
+- [x] `should_show_only_the_players_there_are_when_fewer_than_three_are_ranked`
+- [x] `should_stop_at_the_twentieth_player_when_more_are_ranked`
+- [x] `should_show_the_ranking_of_the_other_game_when_its_tab_is_pressed`
+- [x] `should_keep_the_ranking_of_the_chosen_game_when_an_earlier_answer_arrives_late`
+- [x] `should_explain_the_wait_when_the_ranking_is_loading`
+- [x] `should_say_nobody_is_ranked_when_the_ranking_is_empty`
+- [x] `should_open_the_account_when_a_player_without_a_session_asks_to_sign_in`
+- [x] `should_ask_to_sign_in_when_the_session_has_expired`
+- [x] `should_say_there_is_no_connection_when_the_network_fails`
+- [x] `should_show_the_ranking_when_the_player_retries_after_a_network_error`
+- [x] `should_show_the_texts_in_spanish_when_the_app_is_in_spanish`
+- [x] `should_open_the_ranking_when_its_button_is_pressed_on_home`
 
 ---
 

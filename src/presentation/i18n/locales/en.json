@@ -13,7 +13,8 @@
     "greeting": "Hi, {{username}}!",
     "greetingGuest": "Hi, player!",
     "question": "What shall we play today?",
-    "guest": "You're playing as a guest"
+    "guest": "You're playing as a guest",
+    "ranking": "Ranking"
   },
   "settings": {
     "title": "Settings",
@@ -98,5 +99,23 @@
     "hexa-fit": "Fit the pieces together to fill the figure",
     "hexa-sort": "Stack the tokens and group them by colour",
     "hexa-merge": "Slide and merge equal numbers"
+  },
+  "ranking": {
+    "title": "Ranking",
+    "tabs": {
+      "hexa-lines": "Lines",
+      "hexa-fit": "Fit",
+      "hexa-sort": "Sort",
+      "hexa-merge": "Merge"
+    },
+    "loading": "Loading the ranking… If the server was asleep, it can take up to a minute to wake up.",
+    "empty": "Nobody is on this ranking yet. Be the first!",
+    "signInNeeded": "Sign in to see the ranking",
+    "signIn": "Sign in",
+    "retry": "Try again",
+    "errors": {
+      "offline": "The ranking could not be reached. Check your connection.",
+      "unexpected": "Something went wrong with the ranking"
+    }
   }
 }

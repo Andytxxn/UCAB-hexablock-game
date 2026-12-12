@@ -62,6 +62,12 @@ export interface Backend {
   readonly syncProgress: IUseCase<SyncProgressInput, void>;
 }
 
+/**
+ * How long the ranking waits for the API, which Render puts to sleep and takes about 50 s to wake up. Other requests
+ * keep 10 s.
+ */
+const LEADERBOARD_TIMEOUT_MS = 60_000;
+
 let instance: Backend | undefined;
 
 /**
@@ -94,7 +100,9 @@ function configuredBaseUrl(): string {
 }
 
 function buildBackend(): Backend {
-  const http = new HttpClient(configuredBaseUrl(), SESSION);
+  const baseUrl = configuredBaseUrl();
+  const http = new HttpClient(baseUrl, SESSION);
+  const patientHttp = new HttpClient(baseUrl, SESSION, { timeoutMs: LEADERBOARD_TIMEOUT_MS });
   const auth = new HttpAuthGateway(http);
   const sync = new UseCaseByGame<SyncProgressInput, void>(
     new Map<GameId, IUseCase<SyncProgressInput, void>>([
@@ -132,7 +140,7 @@ function buildBackend(): Backend {
     login: logged(new LoginUseCase(auth, SESSION), 'Login'),
     register: logged(new RegisterUseCase(auth, SESSION), 'Register'),
     getLeaderboard: loggedAndAuthorized(
-      new GetLeaderboardUseCase(new HttpLeaderboardGateway(http)),
+      new GetLeaderboardUseCase(new HttpLeaderboardGateway(patientHttp)),
       'GetLeaderboard',
       SESSION,
     ),
