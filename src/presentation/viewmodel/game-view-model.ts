@@ -10,7 +10,7 @@ import { IMatch } from '@/domain/engine/match';
 import { IMove } from '@/domain/engine/move';
 import { LevelDefinition } from '@/domain/levels/level-definition';
 
-import { GameView } from './game-view';
+import { Frame, GameView } from './game-view';
 import { Gesture } from './gesture';
 import { IGestureMapper } from './gesture-mapper';
 import { MatchOutcome } from './match-outcome';
@@ -43,6 +43,8 @@ export class GameViewModel<
   private finalStats?: TStats;
   /** Whether a move was played since the last `start()`. */
   private moved = false;
+  /** The film of the last turn played; none once the board changes any other way (a new match, an undo). */
+  private film?: readonly Frame[];
 
   constructor(
     private readonly startGame: IUseCase<StartGameInput<TLevel>, IMatch<TMove, TState, TStats>>,
@@ -67,25 +69,32 @@ export class GameViewModel<
     this.currentOutcome = MatchOutcome.Playing;
     this.finalStats = undefined;
     this.moved = false;
+    this.film = undefined;
   }
 
   async play(gesture: Gesture): Promise<void> {
     if (!this.match) return;
     const move = this.mapper.toMove(gesture, this.match.state);
     if (!move) return;
+    const before = this.match.state;
     const turn = await this.applyMove.execute({ match: this.match, move });
     if (!turn || this.currentOutcome !== MatchOutcome.Playing) return;
     this.moved = true;
+    this.film = this.presenter.frames(before, turn.events);
     this.currentOutcome = this.outcomeAfter(turn.events);
     if (this.currentOutcome !== MatchOutcome.Playing) this.finalStats = await this.save(this.match);
   }
 
   async undo(): Promise<void> {
-    if (this.match) await this.undoMove.execute({ match: this.match });
+    if (!this.match) return;
+    await this.undoMove.execute({ match: this.match });
+    this.film = undefined;
   }
 
   async redo(): Promise<void> {
-    if (this.match) await this.redoMove.execute({ match: this.match });
+    if (!this.match) return;
+    await this.redoMove.execute({ match: this.match });
+    this.film = undefined;
   }
 
   canUndo(): boolean {
@@ -97,7 +106,9 @@ export class GameViewModel<
   }
 
   view(): GameView | undefined {
-    return this.match && this.presenter.present(this.match.state, this.match.stats, this.level);
+    if (!this.match) return undefined;
+    const view = this.presenter.present(this.match.state, this.match.stats, this.level);
+    return { ...view, frames: this.film };
   }
 
   outcome(): MatchOutcome {

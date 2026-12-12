@@ -1,20 +1,26 @@
+import { GameEvent } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
 import { HexaFitFactory } from '@/domain/variants/hexa-fit/hexa-fit-factory';
 import { PlaceFitPieceMove } from '@/domain/variants/hexa-fit/place-fit-piece-move';
 import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factory';
 import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
 import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
+import { TilesSlid } from '@/domain/variants/hexa-merge/tiles-slid';
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
+import { StackCleared } from '@/domain/variants/hexa-sort/stack-cleared';
+import { StackPlaced } from '@/domain/variants/hexa-sort/stack-placed';
+import { TokensTransferred } from '@/domain/variants/hexa-sort/tokens-transferred';
 import { FitPresenter } from '@/presentation/variants/hexa-fit/fit-presenter';
 import { LinesPresenter } from '@/presentation/variants/hexa-lines/lines-presenter';
 import { MergePresenter } from '@/presentation/variants/hexa-merge/merge-presenter';
 import { SortPresenter } from '@/presentation/variants/hexa-sort/sort-presenter';
-import { GameView } from '@/presentation/viewmodel/game-view';
+import { Frame, GameView } from '@/presentation/viewmodel/game-view';
 import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { FakeClock } from '@tests/support/doubles/fake-clock';
 import { FakeRandom } from '@tests/support/doubles/fake-random';
 
 import { Cell, coordOf } from '../cell';
+import { DIRECTIONS } from '../direction';
 import { FitLevelMother } from '../mothers/fit-level-mother';
 import { MatchResultMother } from '../mothers/match-result-mother';
 import { MergeBoardMother } from '../mothers/merge-board-mother';
@@ -30,6 +36,17 @@ export type SlotShown = 'a piece' | 'empty';
 interface Shown {
   readonly view: GameView;
   readonly summary: MatchSummary;
+  /** The film of the turn the test describes; none when it describes only a position. */
+  readonly film?: readonly Frame[];
+}
+
+/** Something that travels over the board in a frame of the film, as a test writes it. */
+export interface Travelling {
+  readonly from: Cell;
+  /** Absent for what leaves the board. */
+  readonly to?: Cell;
+  /** The text on it. */
+  readonly reads: string;
 }
 
 /**
@@ -91,6 +108,65 @@ export class MatchViewTestAPI {
     return this;
   }
 
+  /**
+   * A Hexa Merge turn: the board had these tiles and a slide east moved the tile of `from` to `to`.
+   */
+  givenAHexaMergeSlideEastThatMovedTheTile(
+    tiles: readonly (readonly [value: number, cell: Cell])[],
+    from: Cell,
+    to: Cell,
+  ): this {
+    this.show = () => {
+      const board = tiles.reduce(
+        (soFar, [value, cell]) => MergeBoardMother.alsoWith(soFar, value, cell),
+        MergeBoardMother.empty(),
+      );
+      const before = new MergeState(board, 0, { seed: 1, draw: 0 });
+      const stats = MatchResultMother.mergeScoring(0);
+      const presenter = new MergePresenter(2048);
+      const slid = new TilesSlid(DIRECTIONS.east, [{ from: coordOf(from), to: coordOf(to) }]);
+      return {
+        view: presenter.present(before, stats),
+        summary: presenter.summarize(stats),
+        film: presenter.frames(before, [slid]),
+      };
+    };
+    return this;
+  }
+
+  /**
+   * A Hexa Sort turn on the match described so far: the offered stack went on `placed`, and then its top run of
+   * `tokens` tokens moved onto the stack on `to`.
+   */
+  givenTheOfferedStackWasPlacedAndItsTopRunTransferred(
+    placed: Cell,
+    to: Cell,
+    tokens: number,
+  ): this {
+    this.show = () =>
+      this.hexaSort([
+        new StackPlaced(coordOf(placed)),
+        new TokensTransferred(coordOf(placed), coordOf(to), tokens),
+      ]);
+    return this;
+  }
+
+  /** As above, and the stack on `to` then had its top run of `cleared` tokens removed. */
+  givenTheOfferedStackWasPlacedTransferredAndTheRunRemoved(
+    placed: Cell,
+    to: Cell,
+    tokens: number,
+    cleared: number,
+  ): this {
+    this.show = () =>
+      this.hexaSort([
+        new StackPlaced(coordOf(placed)),
+        new TokensTransferred(coordOf(placed), coordOf(to), tokens),
+        new StackCleared(coordOf(to), cleared),
+      ]);
+    return this;
+  }
+
   whenTheMatchIsShown(): this {
     this.shown = this.show();
     return this;
@@ -135,6 +211,32 @@ export class MatchViewTestAPI {
     return this;
   }
 
+  /** What travels over the board in each frame of the film, frame by frame. */
+  thenTheFilmShowsTravelling(...frames: (readonly Travelling[])[]): this {
+    const travelling = (this.shown?.film ?? []).map((frame) =>
+      frame.flights.map(({ from, to, label }) => ({
+        from: [from.q, from.r],
+        ...(to && { to: [to.q, to.r] }),
+        reads: label,
+      })),
+    );
+    expect(travelling).toEqual(frames);
+    return this;
+  }
+
+  /** The text each of these cells shows in the given frame of the film (the first is 1); '' for an empty one. */
+  thenTheFrameShowsOnTheCells(
+    frame: number,
+    ...cells: (readonly [cell: Cell, reads: string])[]
+  ): this {
+    const shown = this.shown?.film?.[frame - 1]?.cells ?? [];
+    const read = cells.map(
+      ([cell]) => shown.find(({ coord }) => coord.equals(coordOf(cell)))?.label,
+    );
+    expect(read).toEqual(cells.map(([, reads]) => reads));
+    return this;
+  }
+
   private hexaFit(...placements: (readonly [piece: string, cell: Cell])[]): Shown {
     const match = new HexaFitFactory(new FakeClock(0)).createMatch(
       new GameEventBus(),
@@ -150,13 +252,15 @@ export class MatchViewTestAPI {
     };
   }
 
-  private hexaSort(): Shown {
+  /** The position described so far; with `events`, also the film of the turn they tell of, played on it. */
+  private hexaSort(events?: readonly GameEvent[]): Shown {
     const state = new SortState(this.sortBoard, 0, this.sortOffered, { seed: 1, draw: 0 }, 0);
     const stats = MatchResultMother.sort({ completed: false, score: 0 });
     const presenter = new SortPresenter();
     return {
       view: presenter.present(state, stats, SortLevelMother.withGoals()),
       summary: presenter.summarize(stats),
+      film: events && presenter.frames(state, events),
     };
   }
 }

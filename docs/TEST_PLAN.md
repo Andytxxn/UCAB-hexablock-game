@@ -403,6 +403,8 @@ Framework-free presentation logic. What needs a rendered screen is in section 5.
 FUN-07, FUN-09)
 
 - [x] `should_show_the_new_board_when_the_player_makes_a_move`
+- [x] `should_show_the_film_of_the_turn_from_the_board_before_it_when_the_player_makes_a_move`
+- [x] `should_show_no_film_when_the_player_undoes_the_move`
 - [x] `should_show_the_same_board_when_the_gesture_is_not_a_move`
 - [x] `should_report_the_match_won_when_the_move_wins`
 - [x] `should_report_the_match_lost_when_the_move_loses`
@@ -440,6 +442,9 @@ FUN-06)
 - [x] `should_show_the_offered_stack_in_the_tray_when_a_hexa_sort_match_is_shown`
 - [x] `should_show_the_size_of_its_top_run_on_the_offered_stack_when_a_hexa_sort_match_is_shown`
 - [x] `should_show_the_tile_to_reach_when_a_hexa_merge_match_is_shown`
+- [x] `should_show_the_tile_travelling_and_its_cell_empty_when_a_hexa_merge_slide_moved_it`
+- [x] `should_show_the_run_travelling_before_the_other_stack_has_it_when_a_hexa_sort_run_was_transferred`
+- [x] `should_show_the_run_leaving_the_board_in_a_second_frame_when_a_hexa_sort_run_was_removed`
 
 ---
 

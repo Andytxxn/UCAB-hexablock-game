@@ -85,4 +85,57 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
     // Assert
     screen.thenTheGoalShownIs('2048');
   });
+
+  it('should_show_the_tile_travelling_and_its_cell_empty_when_a_hexa_merge_slide_moved_it', () => {
+    // Arrange: the 4 is already on the east edge
+    const screen = new MatchViewTestAPI().givenAHexaMergeSlideEastThatMovedTheTile(
+      [
+        [8, [0, 0]],
+        [4, [2, 0]],
+      ],
+      [0, 0],
+      [1, 0],
+    );
+
+    // Act
+    screen.whenTheMatchIsShown();
+
+    // Assert
+    screen
+      .thenTheFilmShowsTravelling([{ from: [0, 0], to: [1, 0], reads: '8' }])
+      .thenTheFrameShowsOnTheCells(1, [[0, 0], ''], [[2, 0], '4']);
+  });
+
+  it('should_show_the_run_travelling_before_the_other_stack_has_it_when_a_hexa_sort_run_was_transferred', () => {
+    // Arrange
+    const screen = new MatchViewTestAPI()
+      .givenAHexaSortMatchWithAStackOn([1, 0], [3, 'red'])
+      .givenAHexaSortMatchOffering([2, 'red'])
+      .givenTheOfferedStackWasPlacedAndItsTopRunTransferred([0, 0], [1, 0], 2);
+
+    // Act
+    screen.whenTheMatchIsShown();
+
+    // Assert
+    screen
+      .thenTheFilmShowsTravelling([{ from: [0, 0], to: [1, 0], reads: '2' }])
+      .thenTheFrameShowsOnTheCells(1, [[0, 0], ''], [[1, 0], '3']);
+  });
+
+  it('should_show_the_run_leaving_the_board_in_a_second_frame_when_a_hexa_sort_run_was_removed', () => {
+    // Arrange
+    const screen = new MatchViewTestAPI()
+      .givenAHexaSortMatchWithAStackOn([1, 0], [8, 'red'])
+      .givenAHexaSortMatchOffering([2, 'red'])
+      .givenTheOfferedStackWasPlacedTransferredAndTheRunRemoved([0, 0], [1, 0], 2, 10);
+
+    // Act
+    screen.whenTheMatchIsShown();
+
+    // Assert
+    screen.thenTheFilmShowsTravelling(
+      [{ from: [0, 0], to: [1, 0], reads: '2' }],
+      [{ from: [1, 0], reads: '10' }],
+    );
+  });
 });

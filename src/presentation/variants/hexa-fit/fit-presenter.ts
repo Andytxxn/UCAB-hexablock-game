@@ -3,7 +3,7 @@ import { FitStats } from '@/domain/variants/hexa-fit/fit-stats';
 import { PieceId } from '@/domain/variants/hexa-fit/fit-piece';
 import { COLORS } from '@/presentation/theme/colors';
 import { TOKEN_PALETTE } from '@/presentation/theme/token-colors';
-import { CellView, GameView, PieceView } from '@/presentation/viewmodel/game-view';
+import { CellView, Frame, GameView, PieceView } from '@/presentation/viewmodel/game-view';
 import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IStatePresenter } from '@/presentation/viewmodel/state-presenter';
 
@@ -34,6 +34,11 @@ export class FitPresenter implements IStatePresenter<FitState, FitStats> {
         : undefined,
     );
     return { cells, score: [{ label: 'match.moves', value: String(stats.moves) }], pieces };
+  }
+
+  /** A piece lands where the player drops it: the turn is shown at once. */
+  frames(): readonly Frame[] {
+    return [];
   }
 
   summarize(stats: FitStats): MatchSummary {

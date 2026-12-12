@@ -45,6 +45,28 @@ export interface PieceView {
 }
 
 /**
+ * Something that travels over the board while a frame lasts, drawn as a cell would be: from one cell to another,
+ * or, with no `to`, out of the board from where it is.
+ */
+export interface Flight extends Omit<CellView, 'coord'> {
+  readonly from: HexCoord;
+  /** Absent for what leaves the board. */
+  readonly to?: HexCoord;
+  /** How many tokens lie under it where it starts and where it lands, when it travels between stacks. */
+  readonly fromHeight?: number;
+  readonly toHeight?: number;
+}
+
+/**
+ * One step of the film of a turn: how the board looks while the step lasts, without what is travelling, and
+ * what travels over it. Every flight of a frame happens at the same time.
+ */
+export interface Frame {
+  readonly cells: readonly CellView[];
+  readonly flights: readonly Flight[];
+}
+
+/**
  * What the match screen shows, as plain data that knows no variant. Each variant's presenter builds it from
  * its state and stats. `cells` holds every cell of the board, the empty ones too, so the renderer draws the
  * shape without knowing it. `pieces` holds the pieces on offer, one per slot.
@@ -59,4 +81,9 @@ export interface GameView {
   readonly pieces: readonly (PieceView | undefined)[];
   /** A bar towards the level's target; absent in a game or match that has none. */
   readonly progress?: ProgressView;
+  /**
+   * The film of the turn that led to this view, played frame after frame before `cells` shows. Absent when the
+   * view shows at once: a match just started, an undo, or a variant with no film.
+   */
+  readonly frames?: readonly Frame[];
 }
