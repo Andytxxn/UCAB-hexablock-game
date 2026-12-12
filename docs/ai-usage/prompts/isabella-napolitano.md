@@ -762,3 +762,37 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - The team accepted, after reviewing them, that SignOut has no authorization aspect (signing out must work even when the session cannot be read) and that a failed sign out keeps the player on Settings with no new message.
 > - Tested by hand on web with the local API: account A completed Hexa Fit level 1; after signing out, level 2 was locked again; account B registered with level 2 still locked, and B's progress PUT for hexa-fit carried no levels; signing in again as A brought level 1 back as completed.
 > </pasted_content id="daec">
+## 2026-12-11 23:48:56 UTC-04:00 · `develop` · session `ae534237`
+
+> /start-task fix save progress when leaving an endless match
+
+## 2026-12-11 23:50:46 UTC-04:00 · `fix/save-progress-on-leaving-endless-match` · session `ae534237`
+
+> <pasted_content id="0293">
+> Lee CLAUDE.md, docs/TESTING.md, la sección "Board rendering and the match screen" del README, src/presentation/viewmodel/game-view-model.ts y src/presentation/hooks/use-variant-module.ts.
+>
+> Bug (FUN-04, FUN-09): en las partidas sin nivel (Hexa Lines y Hexa Merge) el puntaje solo se guarda cuando llega GameLost. Si el jugador sale de la partida a la mitad, o la app se va al fondo y el sistema la cierra, el puntaje se pierde.
+>
+> Quiero:
+> 1. En IVariantModule y GameViewModel, un método nuevo (propón el nombre) que guarde la partida con el mismo saveProgress de siempre solo si: la partida empezó sin nivel, sigue en Playing y se jugó al menos un movimiento desde el último start(). Si no, no hace nada. Puede llamarse más de una vez (el modelo de progreso se queda con el mejor puntaje). Un error al guardar se traga igual que en save().
+> 2. En useVariantModule: llamarlo al desmontar la pantalla y cuando AppState pasa a 'background'.
+>
+> Reglas: nada de if o switch por variante: la condición es si la partida tiene nivel, el mismo dato que usa match-end para "nueva partida" o "reintentar". No tocar domain/ ni infrastructure/. No cambiar SaveProgressUseCase ni el decorador de sync (al guardar ya sincroniza). No editar tests existentes para que pasen. Nada de casts.
+>
+> Tests (3, con el estilo de tests/): salir a mitad de una partida sin nivel la guarda; salir sin haber jugado, o con la partida ya terminada, no guarda; salir de una partida con nivel no guarda.
+> Actualiza el README (fin de partida) y AI_USAGE.md.
+> Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="0293">
+
+## 2026-12-12 00:17:12 UTC-04:00 · `fix/save-progress-on-leaving-endless-match` · session `ae534237`
+
+> /open-pr
+
+## 2026-12-12 13:53:38 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> <pasted_content id="daec">
+> Estoy en medio de un merge de origin/develop (que ya trae el PR #54) en esta rama, con conflictos en docs/TESTING.md y tests/support/api/app-test-api.tsx. Resuélvelos quedándote con lo de las dos ramas:
+> - docs/TESTING.md: una sola línea de estado que mencione los dos tests nuevos (el de tests/ui/settings.test.tsx y el de tests/ui/match.test.tsx) y las pantallas account, welcome, home, settings y match.
+> - app-test-api.tsx: deja los campos y los imports de las dos ramas (el progreso en memoria y el RecordingVariantModule).
+> Después revisa que los totales de docs/TEST_PLAN.md sumen los tests de los dos PRs. Corre npm run typecheck, npx expo lint y npm test; si todo está en verde, haz el commit del merge con el mensaje "chore(merge): merge develop into fix/clear-local-progress-on-sign-out". No hagas push.
+> </pasted_content id="daec">

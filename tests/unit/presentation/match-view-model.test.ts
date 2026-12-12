@@ -1,6 +1,6 @@
 import { MatchViewModelTestAPI } from '@tests/support/api/match-view-model-test-api';
 
-describe('Match view model, with the fake variant (FUN-03, FUN-07, FUN-09)', () => {
+describe('Match view model, with the fake variant (FUN-03, FUN-04, FUN-07, FUN-09)', () => {
   it('should_show_the_new_board_when_the_player_makes_a_move', async () => {
     // Arrange
     const screen = new MatchViewModelTestAPI().givenTheBoardStartsAt(5);
@@ -67,5 +67,43 @@ describe('Match view model, with the fake variant (FUN-03, FUN-07, FUN-09)', () 
 
     // Assert
     screen.thenTheMatchIsReportedAs('playing').thenTheProgressIsNotSaved();
+  });
+
+  it('should_save_the_score_when_the_player_leaves_a_match_without_a_level_while_playing', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI().givenThePlayerHasMadeMovesWorth(3, 4);
+
+    // Act
+    await screen.whenThePlayerLeavesTheMatch();
+
+    // Assert
+    screen.thenLeavingSavedAScoreOf(7);
+  });
+
+  it.each(['made_no_move', 'lost_the_match'] as const)(
+    'should_not_save_when_the_player_leaves_after_having_%s',
+    async (what) => {
+      // Arrange
+      const screen = new MatchViewModelTestAPI().givenThePlayerHas(what);
+
+      // Act
+      await screen.whenThePlayerLeavesTheMatch();
+
+      // Assert
+      screen.thenLeavingSavedNothing();
+    },
+  );
+
+  it('should_not_save_when_the_player_leaves_a_match_on_a_level', async () => {
+    // Arrange
+    const screen = new MatchViewModelTestAPI()
+      .givenTheMatchIsPlayedOnALevel()
+      .givenThePlayerHasMadeMovesWorth(3);
+
+    // Act
+    await screen.whenThePlayerLeavesTheMatch();
+
+    // Assert
+    screen.thenLeavingSavedNothing();
   });
 });

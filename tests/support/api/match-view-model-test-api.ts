@@ -14,6 +14,7 @@ import {
 } from '@tests/support/doubles/fake-variant';
 import { FakePresenter } from '@tests/support/doubles/fake-variant-view';
 import { RecordingSaveProgress } from '@tests/support/doubles/recording-save-progress';
+import { LevelMother } from '@tests/support/mothers/level-mother';
 
 type FakeViewModel = GameViewModel<FakeMove, FakeState, FakeStats>;
 
@@ -30,6 +31,9 @@ export class MatchViewModelTestAPI {
   private meaning?: FakeMove;
   private readonly saving = new RecordingSaveProgress<FakeMove, FakeState, FakeStats>();
   private viewModel?: FakeViewModel;
+  private onALevel = false;
+  /** How many saves there were before the player left, so a then… sees only what leaving saved. */
+  private savesBeforeLeaving = 0;
 
   givenTheBoardStartsAt(total: number): this {
     this.startTotal = total;
@@ -38,6 +42,24 @@ export class MatchViewModelTestAPI {
 
   givenThePlayerHasMadeMovesWorth(...points: number[]): this {
     this.earlier.push(...points.map((p) => FakeMove.adding(p)));
+    return this;
+  }
+
+  givenTheMatchIsPlayedOnALevel(): this {
+    this.onALevel = true;
+    return this;
+  }
+
+  givenThePlayerHas(what: 'made_no_move' | 'lost_the_match'): this {
+    if (what === 'lost_the_match') this.earlier.push(FakeMove.losing());
+    return this;
+  }
+
+  /** The screen closes, or the app goes to the background, in the middle of the match. */
+  async whenThePlayerLeavesTheMatch(): Promise<this> {
+    const viewModel = await this.started();
+    this.savesBeforeLeaving = this.saving.saved.length;
+    await viewModel.saveUnfinished();
     return this;
   }
 
@@ -85,6 +107,22 @@ export class MatchViewModelTestAPI {
     return this;
   }
 
+  /** Leaving saved that score once; the match goes on, so there is no end-of-match summary. */
+  thenLeavingSavedAScoreOf(points: number): this {
+    expect(this.savedOnLeaving()).toEqual([points]);
+    expect(this.viewModel?.summary()).toBeUndefined();
+    return this;
+  }
+
+  thenLeavingSavedNothing(): this {
+    expect(this.savedOnLeaving()).toEqual([]);
+    return this;
+  }
+
+  private savedOnLeaving(): number[] {
+    return this.saving.saved.slice(this.savesBeforeLeaving).map((stats) => stats.points);
+  }
+
   private async gesture(meaning: FakeMove | undefined): Promise<this> {
     const viewModel = await this.started();
     this.meaning = meaning;
@@ -105,7 +143,7 @@ export class MatchViewModelTestAPI {
         new FakePresenter(),
         { toMove: () => this.meaning },
       );
-      await this.viewModel.start();
+      await this.viewModel.start(this.onALevel ? LevelMother.of('fake-game', 1) : undefined);
       for (const move of this.earlier) {
         this.meaning = move;
         await this.viewModel.play(new TapCell(HexCoord.of(0, 0)));

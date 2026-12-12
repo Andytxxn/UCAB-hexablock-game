@@ -17,19 +17,19 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | --- | --- | --- | --- |
 | 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 10 | 41 | TST-01, TST-04 |
-| 3. Unit, presentation | 3 | 19 | TST-01 |
+| 3. Unit, presentation | 3 | 22 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
-| 5. UI | 8 | 26 | TST-10, TST-11 |
+| 5. UI | 8 | 27 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **38** | **308** | |
+| **Total** | **38** | **312** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
 the 8 of the view model, the gesture mappers and the presenters, the 34 under `src/infrastructure/` and
-`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7, 5.8 and one test of 5.5. The 9 old screen and component tests
+`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7, 5.8 and one test each of 5.3 and 5.5. The 9 old screen and component tests
 that were under `src/presentation/` were removed without waiting for it (team decision, 2026-12-09), so
-`src/` holds no test file and, until section 5 is written, only the account, welcome, home and settings screens are rendered in a test.
+`src/` holds no test file and, until section 5 is written, only the account, welcome, home, settings and match screens are rendered in a test.
 
 ---
 
@@ -395,8 +395,8 @@ Framework-free presentation logic. What needs a rendered screen is in section 5.
 
 ### 3.1 Match view model
 
-`tests/unit/presentation/match-view-model.test.ts` · `MatchViewModelTestAPI` · `GameViewModel` (FUN-03, FUN-07,
-FUN-09)
+`tests/unit/presentation/match-view-model.test.ts` · `MatchViewModelTestAPI` · `GameViewModel` (FUN-03, FUN-04,
+FUN-07, FUN-09)
 
 - [x] `should_show_the_new_board_when_the_player_makes_a_move`
 - [x] `should_show_the_same_board_when_the_gesture_is_not_a_move`
@@ -404,6 +404,9 @@ FUN-09)
 - [x] `should_report_the_match_lost_when_the_move_loses`
 - [x] `should_save_the_progress_once_with_the_final_score_when_the_match_ends`
 - [x] `should_not_save_the_progress_when_the_match_goes_on`
+- [x] `should_save_the_score_when_the_player_leaves_a_match_without_a_level_while_playing`
+- [x] **each** `should_not_save_when_the_player_leaves_after_having_%s` — cases: made no move, lost the match
+- [x] `should_not_save_when_the_player_leaves_a_match_on_a_level`
 
 ### 3.2 Gestures of each game
 
@@ -596,12 +599,13 @@ variant, so no screen is tested per game.
 
 ### 5.3 Match
 
-`tests/ui/match.test.tsx` (TST-10, FUN-03, FUN-08)
+`tests/ui/match.test.tsx` · `AppTestAPI` (TST-10, FUN-03, FUN-04, FUN-08, FUN-09)
 
 - [ ] `should_show_the_board_the_tray_and_the_score_when_the_match_starts`
 - [ ] `should_place_the_piece_when_it_is_dragged_from_the_tray_onto_the_board`
 - [ ] `should_leave_the_piece_in_the_tray_when_it_is_touched_without_moving`
 - [ ] `should_offer_undo_and_redo_only_when_there_is_a_move_to_undo_or_redo`
+- [x] `should_save_the_unfinished_match_when_the_match_screen_closes`
 
 ### 5.4 End of match
 
