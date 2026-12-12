@@ -9,5 +9,5 @@ export interface IProgressRepository<TProgress extends GameProgress> {
   /** Returns the game's empty progress (its progress model's `empty(gameId)`) when nothing is stored. */
   load(gameId: GameId): Promise<TProgress>;
   /** The game id travels inside the progress. */
-  save(progress: TProgress): Promise<void>;
+  readonly save: (progress: TProgress) => Promise<void>;
 }
