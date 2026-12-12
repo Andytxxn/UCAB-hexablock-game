@@ -150,6 +150,22 @@ the device the record of a match saved meanwhile, because its answer replaces th
 match starts its own sync, which uploads the record; the backend keeps the best when it merges, and the next
 sync brings it back to the device. A queue would avoid it, but would make the player wait on every save.
 
+**Signing out empties the device.** The progress on the device belongs to no account: there is one per game, and
+signing in syncs it. If it stayed after signing out, the next account to sign in would upload it, and the backend
+would merge it into that account. So `SignOutUseCase` (`application/use-cases/sign-out.ts`) first runs one
+`ResetProgressUseCase` per game, which saves the empty progress of the game's progress model
+(`IProgressModel.empty(gameId)`), and only then clears the session. If a reset fails, the session stays open and
+the player can try again; what is left on the device still belongs to that account, and its next sync gets back
+from the backend whatever was already reset. Signing out does not sync first: every save has already started its
+own sync in the background. `ResetProgressUseCase` is one generic class, built once per game in
+`main/sign-out.ts` like `SaveProgressUseCase`, and `SignOutUseCase` receives the resets as plain
+`IUseCase<void, void>`, so it never knows which games exist. `IProgressRepository` declares `save` as a property,
+not a method, so the compiler checks its parameter strictly: pairing one game's factory with another game's
+repository does not compile, here or in `main/save-progress.ts`.
+
+**Known limitation** (accepted by the team, 2026-12-12): a match played without network whose sync never
+reached the backend is lost when the player signs out.
+
 The unlock rule is a Strategy in the domain, `ILevelUnlockPolicy.stateOf(progress, level)`
 (`src/domain/progress/level-unlock-policy.ts`), not a use case. It only takes a `LevelProgress`, so it cannot be
 asked of an endless game. The rule in use (team decision, FUN-02) is `PreviousLevelCompletedUnlock`: a played
@@ -227,6 +243,8 @@ game's moves, stats and progress together without the use case knowing which gam
 | `UndoMoveUseCase`, `RedoMoveUseCase` | none | `{ match }` → nothing | `IUndoable.undo()` / `redo()` |
 | `SaveProgressUseCase` | `<TCell, TMove, TState, TStats, TProgress>`, from its factory | `{ match }` → `TStats` | `match.finalStats()`, `factory.createProgressModel()`, `IProgressRepository<TProgress>` |
 | `SyncProgressUseCase` | `<TProgress>` | `{ gameId }` → nothing | `IProgressRepository`, `IProgressGateway` |
+| `ResetProgressUseCase` | `<TCell, TMove, TState, TStats, TProgress>`, from its factory | nothing → nothing | `factory.createProgressModel().empty(gameId)`, `IProgressRepository<TProgress>` |
+| `SignOutUseCase` | none | nothing → nothing | each game's `ResetProgressUseCase` (as `IUseCase<void, void>`), then `IAuthSession.clear()` |
 | `GetLevelsUseCase` | `<TStats>` | `{ gameId }` → levels with their `LevelState` | `ILevelRepository`, `IProgressRepository`, `ILevelUnlockPolicy` |
 | `GetLeaderboardUseCase` | none | `{ gameId, level?, limit }` → entries | `ILeaderboardGateway` |
 | `LoginUseCase`, `RegisterUseCase` | none | credentials → `AuthSession` | `IAuthGateway`, `IAuthSession` |
@@ -701,7 +719,8 @@ encrypted** and any script on the page can read it; Android and iOS keep the enc
 - `SAVE_LINES_PROGRESS`, `SAVE_MERGE_PROGRESS`, `SAVE_FIT_PROGRESS`, `SAVE_SORT_PROGRESS`
   (`main/save-progress.ts`): the generic `SaveProgressUseCase` of each game, typed by its variant, wrapped by
   logging and then by the sync aspect.
-- `SESSION`: the device's session, to know whether someone is signed in (home reads it; the settings read and clear it).
+- `SIGN_OUT` (`main/sign-out.ts`): `SignOutUseCase` over one `ResetProgressUseCase` per game, wrapped by logging.
+- `SESSION`: the device's session, to know whether someone is signed in (home and the settings read it).
 
 ## Sound and settings
 
@@ -784,13 +803,14 @@ implements `IUseCase` and holds the `inner` use case it wraps. Each aspect exten
 | Security and authorisation | `src/application/aspects/authorization-decorator.ts` | Throws `NotAuthenticatedError` and does not run the wrapped use case when `IAuthSession.current()` returns no session. |
 | Sync after save (fallback when offline) | `src/application/aspects/sync-after-save-decorator.ts` | After the wrapped save resolves, and only with a session, starts that game's `SyncProgress` without waiting for it. Its errors never reach the match: the progress is already on the device and the next save syncs again. It does not log; the sync it gets is already wrapped by logging. |
 
-Aspects are applied where the dependencies are wired (`main/aspects.ts`, used by `main/backend.ts` and
-`main/save-progress.ts`), with logging outermost so denied calls are logged too. The sync aspect is the
+Aspects are applied where the dependencies are wired (`main/aspects.ts`, used by `main/backend.ts`,
+`main/save-progress.ts` and `main/sign-out.ts`), with logging outermost so denied calls are logged too. The sync aspect is the
 exception: it goes outside logging, so the logged duration of a save is the save alone:
 
 | Use case | Aspects | Why |
 |---|---|---|
 | `Login`, `Register` | logging | they create the session |
+| `SignOut` | logging | it clears the session; it must work even when the session cannot be read |
 | `SyncProgress`, `GetLeaderboard` | logging → authorization | they need a signed-in user |
 | `SaveProgress` | logging → sync after save | it must work offline and without an account; a signed-in player's progress reaches the backend without waiting |
 | `GetPreferences`, `SavePreferences` | logging | the settings screen and the start of the app (`main/preferences.ts`) |
@@ -819,8 +839,8 @@ one aspect applies to the four games without changes.
 How tests are written is in `docs/TESTING.md`; every suite and test, with a checkbox, is in
 `docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
 written this way, and the contract and architecture suites are in place. Of the UI suites (screens and
-navigation, TST-10 and TST-11) only the account screen's and the welcome's are written (`tests/ui/account.test.tsx` and `welcome.test.tsx`, through
-`AppTestAPI`): the old screen and component tests were removed, so today no test renders level selection or the match.
+navigation, TST-10 and TST-11) only the account screen's, the welcome's and one of the settings' are written (`tests/ui/account.test.tsx`,
+`welcome.test.tsx` and `settings.test.tsx`, through `AppTestAPI`): the old screen and component tests were removed, so today no test renders level selection or the match.
 
 A test is the specification of one business rule, in the words of the game, and it has three levels:
 
@@ -880,6 +900,7 @@ it('should_clear_three_lines_when_piece_completes_all_axes', () => {
 | `syncing-progress.test.ts` | `StoredProgressTestAPI` | `SyncProgress` | 3 |
 | `level-selection.test.ts` | `LevelsTestAPI` | `GetLevels` | 3 |
 | `account.test.ts` | `AccountTestAPI` | `Register`, `Login` | 4 |
+| `signing-out.test.ts` | `SigningOutTestAPI` | `SignOut`, `ResetProgress` | 2 |
 | `leaderboard.test.ts` | `LeaderboardTestAPI` | `GetLeaderboard` | 3 |
 | `preferences.test.ts` | `PreferencesTestAPI` | `GetPreferences`, `SavePreferences` | 3 |
 | `aspects.test.ts` | `AspectsTestAPI` | `AuthorizationDecorator`, `LoggingDecorator`, `SyncAfterSaveDecorator` | 8 |
@@ -1054,7 +1075,8 @@ which closes every screen before opening the next one: Back never returns to the
 signed out.
 
 **Account.** With no session, home and the settings show "Sign in"; with one, the settings show the username and
-"Sign out" (`IAuthSession.clear()`), which leads to the welcome. "Sign in" opens `/account` (`presentation/screens/account-screen.tsx`): sign in with email and password, or register
+"Sign out", which runs `SignOutUseCase` (`SIGN_OUT`, passed in by `app/settings.tsx`, see "Progress and sync") and
+leads to the welcome. If it fails, the player stays on the settings, still signed in. "Sign in" opens `/account` (`presentation/screens/account-screen.tsx`): sign in with email and password, or register
 with username, email and password (`/account?mode=register` opens it that way). The route `app/account.tsx` passes `BACKEND.login`, `register`,
 `syncProgress` and `GAMES` as ports, so the screen imports nothing from `main/`. Each port error has its
 own message (wrong credentials, account taken, invalid data, no connection, backend not configured). Once

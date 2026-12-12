@@ -11,13 +11,13 @@ _Clean Architecture_, chapter 28 "The Test Boundary"), `docs/SPEC.md` section 8 
 **What to implement.** `docs/TEST_PLAN.md` lists every suite and every test, with checkboxes.
 
 **Status (2026-12-09).** The unit and integration tests are written this way: 6 suites in
-`tests/unit/domain/`, 9 in `tests/unit/application/`, 3 in `tests/unit/presentation/` and 7 in
+`tests/unit/domain/`, 10 in `tests/unit/application/`, 3 in `tests/unit/presentation/` and 7 in
 `tests/integration/`, with their Testing APIs in `tests/support/api/` and their Object Mothers in
 `tests/support/mothers/`. They replaced every test file that was under `src/domain/`, `src/application/`,
 `src/infrastructure/` and `src/main/`, and those of the view model, the gesture mappers and the presenters.
 Read them as the working example of this guide. The contract tests (`tests/contract/api.pact.test.ts`) and
 the test-separation architecture test exist too. `src/` holds no test file. Not written yet: the UI suites
-(section 5 of the plan), except `tests/ui/account.test.tsx` and `tests/ui/welcome.test.tsx` (2026-12-10). The old screen and component tests were removed without a replacement (team
+(section 5 of the plan), except `tests/ui/account.test.tsx` and `tests/ui/welcome.test.tsx` (2026-12-10) and one test in `tests/ui/settings.test.tsx` (2026-12-12). The old screen and component tests were removed without a replacement (team
 decision, 2026-12-09), so until those suites exist only the account, welcome, home and settings screens are rendered in a test, and `HexLayout`,
 `PieceDrag` and `Language` have no test.
 
