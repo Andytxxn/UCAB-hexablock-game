@@ -6,6 +6,7 @@ import { GameId } from '@/domain/shared/game-id';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';
+import { DEFAULT_MERGE_CONFIG } from '@/domain/variants/hexa-merge/merge-config';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
 import { FitGestureMapper } from '@/presentation/variants/hexa-fit/fit-gesture-mapper';
 import { FitPresenter } from '@/presentation/variants/hexa-fit/fit-presenter';
@@ -49,7 +50,7 @@ const buildHexaMerge = (): IVariantModule =>
     new UndoMoveUseCase(),
     new RedoMoveUseCase(),
     SAVE_MERGE_PROGRESS,
-    new MergePresenter(),
+    new MergePresenter(DEFAULT_MERGE_CONFIG.target),
     new MergeGestureMapper(),
   );
 

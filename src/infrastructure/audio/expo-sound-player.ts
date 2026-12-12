@@ -25,8 +25,11 @@ export class ExpoSoundPlayer implements ISoundPlayer {
     if (this.muted) return;
     this.safely(() => {
       const player = this.effectPlayer(effect);
-      void player.seekTo(0).catch(() => undefined);
-      player.play();
+      // The rewind is asynchronous on a phone: a clip that already ended stays silent if it starts before it.
+      void player
+        .seekTo(0)
+        .catch(() => undefined)
+        .then(() => this.safely(() => player.play()));
     });
     // A browser lets sound play only after a user gesture; a move is one, so the music gets another chance.
     this.resumeMusic();

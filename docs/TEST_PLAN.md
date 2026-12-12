@@ -434,6 +434,8 @@ FUN-06)
 - [x] `should_show_the_stars_when_a_hexa_fit_level_is_completed`
 - [x] `should_show_the_tokens_of_a_stack_from_bottom_to_top_when_a_hexa_sort_cell_holds_a_stack`
 - [x] `should_show_the_offered_stack_in_the_tray_when_a_hexa_sort_match_is_shown`
+- [x] `should_show_the_size_of_its_top_run_on_the_offered_stack_when_a_hexa_sort_match_is_shown`
+- [x] `should_show_the_tile_to_reach_when_a_hexa_merge_match_is_shown`
 
 ---
 
@@ -573,6 +575,12 @@ bundled files as fallback) over `FakeFetch`, with the real decoders (FUN-05, SPE
 - [x] `should_draw_different_sequences_when_the_seeds_differ`
 - [x] `should_spread_the_values_evenly_between_0_and_1_when_drawing_many`
 
+### 4.8 Sound on the device
+
+`tests/integration/sound-on-the-device.test.ts` · `ExpoSoundPlayer` over a fake device player (FUN-10)
+
+- [x] `should_start_the_effect_only_once_it_is_rewound_when_the_effect_plays`
+
 ---
 
 ## 5. UI
@@ -607,6 +615,10 @@ variant, so no screen is tested per game.
 - [ ] `should_leave_the_piece_in_the_tray_when_it_is_touched_without_moving`
 - [ ] `should_offer_undo_and_redo_only_when_there_is_a_move_to_undo_or_redo`
 - [x] `should_save_the_unfinished_match_when_the_match_screen_closes`
+- [x] `should_ask_whether_to_leave_when_the_player_goes_back_during_the_match`
+- [x] `should_stay_in_the_match_when_the_player_chooses_to_keep_playing`
+- [x] `should_be_out_of_the_match_when_the_player_confirms_leaving`
+- [x] `should_keep_redo_in_its_place_disabled_when_only_undo_is_possible`
 
 ### 5.4 End of match
 

@@ -2,6 +2,7 @@ import { ComponentRef, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
 import type { HexCoord } from '@/domain/hex/hex-coord';
+import { SPACING } from '@/presentation/theme/metrics';
 import type { GameView, PieceView } from '@/presentation/viewmodel/game-view';
 import { DropPiece, Gesture, TapCell, TapSlot } from '@/presentation/viewmodel/gesture';
 
@@ -16,23 +17,11 @@ type Props = {
 };
 
 /** The largest cell, in pixels: a small board (Hexa Merge) stops growing here. */
-const MAX_CELL_SIZE = 36;
-/** Tray cells are this fraction of the board's. */
-const TRAY_SCALE = 0.5;
+const MAX_CELL_SIZE = 42;
 /** How far above the finger a dragged piece floats, in board cells. */
 const LIFT_IN_CELLS = 1.5;
 
 type Drag = { slot: number; finger: Point };
-
-/**
- * The tray's cell size: `preferred` (a fraction of the board's), made smaller only when the widest piece alone
- * would not fit in `width`. Games whose pieces fit keep the size they had.
- */
-const trayCellSize = (pieces: GameView['pieces'], width: number, preferred: number): number => {
-  const unit = new HexLayout(1);
-  const widest = Math.max(0, ...pieces.map((p) => (p ? unit.bounds(p.cells).width : 0)));
-  return widest * preferred > width ? width / widest : preferred;
-};
 
 /**
  * The board, the pieces on offer under it and the piece being dragged, for any game. The cell size fits the
@@ -96,7 +85,8 @@ export function PlayArea({ view, onGesture }: Props) {
     <View
       ref={rootRef}
       testID="play-area"
-      style={styles.root}
+      // A game without pieces has only the board: it goes in the middle.
+      style={[styles.root, view.pieces.length === 0 && styles.boardOnly]}
       onLayout={(e: LayoutChangeEvent) => {
         setWidth(e.nativeEvent.layout.width);
         measure();
@@ -111,21 +101,29 @@ export function PlayArea({ view, onGesture }: Props) {
           >
             <BoardRenderer view={view} onGesture={onGesture} cellSize={size} onTapAt={onTapAt} />
           </View>
-          <PieceTray
-            pieces={view.pieces}
-            cellSize={trayCellSize(view.pieces, width, size * TRAY_SCALE)}
-            draggedSlot={drag?.slot}
-            onDragStart={(slot, window) => {
-              measure();
-              update({ slot, finger: local(window) });
-            }}
-            onDragMove={(window) => {
-              if (dragRef.current) update({ slot: dragRef.current.slot, finger: local(window) });
-            }}
-            onDragEnd={onDragEnd}
-            onDragFinalize={() => update(undefined)}
-            onTap={(slot) => onGesture(new TapSlot(slot))}
-          />
+          {/* The room left under the board, with the pieces in its middle: a taller or shorter row of pieces
+              grows from there and the board stays where it is. */}
+          {view.pieces.length > 0 && (
+            <View style={styles.tray}>
+              <PieceTray
+                pieces={view.pieces}
+                width={width}
+                boardCellSize={size}
+                draggedSlot={drag?.slot}
+                onDragStart={(slot, window) => {
+                  measure();
+                  update({ slot, finger: local(window) });
+                }}
+                onDragMove={(window) => {
+                  if (dragRef.current)
+                    update({ slot: dragRef.current.slot, finger: local(window) });
+                }}
+                onDragEnd={onDragEnd}
+                onDragFinalize={() => update(undefined)}
+                onTap={(slot) => onGesture(new TapSlot(slot))}
+              />
+            </View>
+          )}
         </>
       )}
       {drag && dragged && (
@@ -164,6 +162,9 @@ function DraggedPiece({
 }
 
 const styles = StyleSheet.create({
-  root: { alignSelf: 'stretch', alignItems: 'center', gap: 24 },
+  // Takes the room it is given, with the board at its top: what changes under the board never moves it.
+  root: { flex: 1, alignSelf: 'stretch', alignItems: 'center', gap: SPACING.xl },
+  boardOnly: { justifyContent: 'center' },
+  tray: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
   dragged: { position: 'absolute', opacity: 0.85 },
 });
