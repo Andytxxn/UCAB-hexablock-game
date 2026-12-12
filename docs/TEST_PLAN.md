@@ -15,14 +15,14 @@ Tick a test when it is implemented in the new architecture and seen failing once
 
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
-| 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
+| 1. Unit, domain | 6 | 125 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 10 | 41 | TST-01, TST-04 |
-| 3. Unit, presentation | 3 | 22 | TST-01 |
-| 4. Integration | 7 | 68 | TST-08, TST-09 |
-| 5. UI | 9 | 40 | TST-10, TST-11 |
+| 3. Unit, presentation | 3 | 29 | TST-01 |
+| 4. Integration | 8 | 69 | TST-08, TST-09 |
+| 5. UI | 9 | 47 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **39** | **326** | |
+| **Total** | **40** | **345** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
