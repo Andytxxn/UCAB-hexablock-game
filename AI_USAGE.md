@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-game — HexaBlock Suite mobile client (generic engine + four variants)
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-12
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; level selection screen; welcome screen and redesign of home, settings and account; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files; local persistence (SQLite progress, encrypted session) and the composition root; end of match (saving, victory and defeat panel, next level); Hexa Fit on the match screen (state-aware gesture mapper, tap gestures); Hexa Sort stacks in 3D and the goal progress bar; settings screen, player preferences and sound through the game event bus; sign-in and registration screen and progress sync after signing in and after each save; clean testing architecture (Testing API, Object Mother) and rewrite of the test suite; EAS configuration to build the Android APK |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check in CI, automatic AI prompt logging; first-approach design document; testing rules; Expo project scaffold, Clean Architecture folders and dependency-rule test; progress domain, merge rule and driven ports; requirements specification; application use cases and test fakes; AOP aspects (logging and authorization decorators); domain model design with DDD tactical patterns, later simplified; generic engine; pull-request CI pipeline; home screen, navigation and i18n; level selection screen; welcome screen and redesign of home, settings and account; progress models; game variants (Hexa Merge, Hexa Lines, Hexa Sort, Hexa Fit); board rendering and the match screen; HTTP client and API gateways; level configuration files; local persistence (SQLite progress, encrypted session) and the composition root; end of match (saving, victory and defeat panel, next level); Hexa Fit on the match screen (state-aware gesture mapper, tap gestures); Hexa Sort stacks in 3D and the goal progress bar; settings screen, player preferences and sound through the game event bus; sign-in and registration screen and progress sync after signing in and after each save; clean testing architecture (Testing API, Object Mother) and rewrite of the test suite; EAS configuration to build the Android APK; ranking screen |
 | Claude (chat) (Anthropic) | Model not recorded | Converting the game's sounds to mp3 with ffmpeg |
 
 ## Usage Log
@@ -402,6 +402,19 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Result obtained:**
   - `presentation/theme/`, the base components, the fonts and header in `app/_layout.tsx`, `GameOption.tones`, `CellView.raised` and the README section. Lint, typecheck and the 347 tests passed, with no new test. The relief first came out on the right side only, because it reused `HexLayout.side`, whose corners are wrong; screenshots showed it and it was fixed in `HexCell`.
 - **Team modifications:** The team asked for a shared theme (brand colours, three tones per game, one token palette, fonts, spacing) and base components, with no screen redesigned yet. Reviewing the plan, it accepted the palette with its computed contrast, the relief drawn inside the hexagon so the board keeps its size, each game's tones as data in GAMES named by colour rather than by game, and changing the two colour literals in match-view-test-api.ts (no test changed). It asked for AppButton to scale with Pressable's pressed state instead of reanimated, and not to add a second "Tools Used" row, already in #49. The team accepted the extra commit that fixes the relief on the left side, and left the wrong corners in HexLayout.side (the 3D stacks of Hexa Sort shaded on one side only) for a later task. Tested by hand in the browser.
+
+### Entry 019 — Ranking screen
+
+- **Dates:** 2026-12-12 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/leaderboard-screen`
+- **Task:** Show the leaderboard of each game in the app, over the existing `GetLeaderboardUseCase` (SPEC §10, TST-10, TST-11, FUN-11).
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andytxxn.md`](docs/ai-usage/prompts/andytxxn.md)):
+  - 2026-12-12: plan first, then build a `/ranking` route and screen that receives the use case by props, a "Ranking" button on home, a tab per game with its game-wide top 20, a podium and a list, the loading, empty, no-session and network-error states, texts in both languages, UI tests over a double of the use case and the docs, with the existing theme and no change to the domain, the variants or the existing use cases.
+  - 2026-12-12: approve the plan with a 60 s timeout for the ranking only, in `src/main/backend.ts`, committed with the scope the repository uses for `src/main`.
+- **Result obtained:**
+  - `RankingScreen`, `Podium`, the route, the home button and 13 UI tests through `RankingTestAPI`, written before the code. While planning, the AI found that `HttpClient` gives up after 10 s, before the API on Render wakes up (about 50 s), and offered two ways out. The screens were checked with screenshots in the browser, with fake data.
+  - The ranking's own `HttpClient` with a 60 s timeout, and an integration test that failed with `NetworkError` before the change. Lint, typecheck and the 377 tests passed.
+- **Team modifications:** Andrea Torres: Matias Leon asked for a screen to show the leaderboard. Andrea set the scope (display only; no change to the domain, the variants or the existing use cases) and designed the screen from a mockup of her own (one Ranking screen with a tab per game, the colour of each game, a podium and a list), simplified to rank, username and score. Reviewing the plan, she chose a 60 s timeout for the ranking only, over leaving the 10 s and asking the player to retry, and corrected the commit scope proposed for it.
 
 ## Critical Evaluation
 
