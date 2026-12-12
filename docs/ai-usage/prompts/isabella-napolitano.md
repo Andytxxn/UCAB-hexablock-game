@@ -746,3 +746,19 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > Actualiza el README y la entrada de AI_USAGE.md de cuentas y sincronización (fechas hasta 2026-12-12). Las Team modifications me las preguntas, no las inventes.
 > Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
 > </pasted_content id="daec">
+
+## 2026-12-12 00:35:49 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> /open-pr
+
+## 2026-12-12 00:36:44 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> <pasted_content id="daec">
+> Usa estas Team modifications en la Entry 015:
+>
+> - The team asked for signing out to reset every game's local progress before clearing the session, in that order, so a failure leaves the player signed in and nothing reaches another account. The team decided not to sync at sign out, because every save already syncs in the background, and asked to document that a match played offline and never synced is lost.
+> - After reviewing the plan, the team rejected relying on method bivariance to keep games with different progress types in one list, and asked for one generic ResetProgressUseCase built once per game, like SaveProgressUseCase.
+> - When Claude reported that a mismatched factory and repository pair (Lines with Sort) would still compile, in SaveProgress too, the team asked to confirm it by compiling that pair without committing it, and to declare save as a property in IProgressRepository only if typecheck and the tests passed with no change to infrastructure/ and no existing test edited, falling back to a README note otherwise. The conditions held, so the strict port stayed, in its own commit.
+> - The team accepted, after reviewing them, that SignOut has no authorization aspect (signing out must work even when the session cannot be read) and that a failed sign out keeps the player on Settings with no new message.
+> - Tested by hand on web with the local API: account A completed Hexa Fit level 1; after signing out, level 2 was locked again; account B registered with level 2 still locked, and B's progress PUT for hexa-fit carried no levels; signing in again as A brought level 1 back as completed.
+> </pasted_content id="daec">
