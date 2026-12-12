@@ -438,7 +438,7 @@ FIT-02, FIT-03, FIT-05, SRT-02, MRG-02)
 FUN-06)
 
 - [x] `should_show_an_empty_slot_when_a_hexa_lines_piece_was_used`
-- [x] `should_show_an_empty_slot_when_a_hexa_fit_piece_is_on_the_board`
+- [x] `should_show_the_hollow_of_the_piece_in_its_slot_when_a_hexa_fit_piece_is_on_the_board`
 - [x] `should_show_the_stars_when_a_hexa_fit_level_is_completed`
 - [x] `should_show_the_tokens_of_a_stack_from_bottom_to_top_when_a_hexa_sort_cell_holds_a_stack`
 - [x] `should_show_the_offered_stack_in_the_tray_when_a_hexa_sort_match_is_shown`

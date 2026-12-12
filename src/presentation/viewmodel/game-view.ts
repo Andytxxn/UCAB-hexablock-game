@@ -40,6 +40,11 @@ export interface PieceView {
   readonly color: string;
   /** The text on each of its cells, as in CellView; absent for a piece with none. */
   readonly label?: string;
+  /**
+   * The piece left its slot but still belongs to it (it is on the board and can come back): the tray draws only
+   * the hollow it left, which cannot be dragged or tapped.
+   */
+  readonly taken?: boolean;
   /** As in CellView: every cell of the piece drawn as a stack of these tokens, bottom to top, instead of `color`. */
   readonly layers?: readonly string[];
 }
@@ -75,8 +80,8 @@ export interface GameView {
   readonly cells: readonly CellView[];
   readonly score: readonly ScoreLine[];
   /**
-   * One entry per slot: `undefined` for a used slot, so the others keep their place under the player's finger.
-   * Empty for a game without pieces.
+   * One entry per slot: `undefined` for a slot whose piece is gone for good, so the others keep their place under
+   * the player's finger. Empty for a game without pieces.
    */
   readonly pieces: readonly (PieceView | undefined)[];
   /** A bar towards the level's target; absent in a game or match that has none. */

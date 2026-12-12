@@ -16,7 +16,7 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
     screen.thenTheTrayShows('a piece', 'empty', 'a piece');
   });
 
-  it('should_show_an_empty_slot_when_a_hexa_fit_piece_is_on_the_board', () => {
+  it('should_show_the_hollow_of_the_piece_in_its_slot_when_a_hexa_fit_piece_is_on_the_board', () => {
     // Arrange
     const screen = new MatchViewTestAPI().givenAHexaFitMatchWhereTheFirstPieceIsOnTheBoard();
 
@@ -24,7 +24,7 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
     screen.whenTheMatchIsShown();
 
     // Assert
-    screen.thenTheTrayShows('empty', 'a piece');
+    screen.thenTheTrayShows('a hollow', 'a piece');
   });
 
   it('should_show_the_stars_when_a_hexa_fit_level_is_completed', () => {

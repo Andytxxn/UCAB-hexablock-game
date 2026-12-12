@@ -54,7 +54,10 @@ type Props = DragHandlers & {
   draggedSlot?: number;
 };
 
-/** Draws one piece with its anchor cell centred at `bounds.origin`, inside a box of `bounds`, back to front. */
+/**
+ * Draws one piece with its anchor cell centred at `bounds.origin`, inside a box of `bounds`, back to front. A
+ * piece that is `taken` is drawn as the hollow it left: its cells flat and empty, like the board's.
+ */
 export function PieceShape({
   piece,
   layout,
@@ -64,6 +67,7 @@ export function PieceShape({
   layout: HexLayout;
   bounds: Bounds;
 }) {
+  const hollow = piece.taken === true;
   return (
     <Svg width={bounds.width} height={bounds.height}>
       {[...piece.cells]
@@ -76,10 +80,10 @@ export function PieceShape({
               key={cell.key}
               layout={layout}
               center={center}
-              color={piece.color}
-              layers={piece.layers}
-              label={piece.label}
-              raised
+              color={hollow ? COLORS.cellEmpty : piece.color}
+              layers={hollow ? undefined : piece.layers}
+              label={hollow ? undefined : piece.label}
+              raised={!hollow}
               stroke={COLORS.cellBorder}
               strokeWidth={1}
             />
@@ -91,8 +95,8 @@ export function PieceShape({
 
 /**
  * The pieces on offer, in one row under the board. It knows no variant, and a game without pieces draws nothing.
- * Each slot is the box that holds its piece whichever way it is turned, and a used slot keeps the box of the
- * piece it had, so turning or using a piece never moves the others. The cells are as large as lets every slot
+ * Each slot is the box that holds its piece whichever way it is turned, a slot whose piece is `taken` shows the
+ * hollow it left and a used slot keeps the box of the piece it had, so turning or using a piece never moves the others. The cells are as large as lets every slot
  * fit in the row, between MIN_SCALE and MAX_SCALE of the board's. A row still too long at the smallest size
  * scrolls sideways, with an arrow on each side that has more pieces. Each piece can be dragged or tapped anywhere
  * in its slot; where it is dropped is PlayArea's business.
@@ -139,16 +143,26 @@ export function PieceTray({ pieces, width, boardCellSize, draggedSlot, ...handle
       >
         {pieces.map((piece, slot) => (
           <View key={slot} style={boxes[slot]}>
-            {piece && (
-              <TraySlot
-                slot={slot}
-                piece={piece}
-                layout={layout}
-                hidden={slot === draggedSlot}
-                inScroll={scrolls}
-                {...handlers}
-              />
-            )}
+            {piece &&
+              (piece.taken ? (
+                // Only a drawing: with no gesture of its own, a touch on it still scrolls the tray.
+                <View style={styles.hollow}>
+                  <PieceShape
+                    piece={piece}
+                    layout={layout}
+                    bounds={layout.bounds(piece.cells, stacked)}
+                  />
+                </View>
+              ) : (
+                <TraySlot
+                  slot={slot}
+                  piece={piece}
+                  layout={layout}
+                  hidden={slot === draggedSlot}
+                  inScroll={scrolls}
+                  {...handlers}
+                />
+              ))}
           </View>
         ))}
       </ScrollView>
@@ -239,6 +253,7 @@ const styles = StyleSheet.create({
   // Only as tall as its pieces, and with them in the middle when they all fit.
   row: { flexGrow: 0 },
   slots: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
+  hollow: { flex: 1, alignItems: 'center', justifyContent: 'center', opacity: 0.6 },
   more: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
   left: { left: 0 },
   right: { right: 0 },
