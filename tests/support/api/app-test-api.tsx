@@ -4,7 +4,10 @@ import { renderRouter } from 'expo-router/testing-library';
 import { GetPreferencesUseCase } from '@/application/use-cases/get-preferences';
 import { LoginUseCase } from '@/application/use-cases/login';
 import { RegisterUseCase } from '@/application/use-cases/register';
+import { ResetProgressUseCase } from '@/application/use-cases/reset-progress';
 import { SavePreferencesUseCase } from '@/application/use-cases/save-preferences';
+import { SignOutUseCase } from '@/application/use-cases/sign-out';
+import { EndlessProgress } from '@/domain/progress/endless-progress';
 import { GAMES } from '@/main/games';
 import { initI18n } from '@/presentation/i18n/i18n';
 import { Language } from '@/presentation/i18n/language';
@@ -14,22 +17,32 @@ import { MatchScreen } from '@/presentation/screens/match-screen';
 import { SettingsScreen } from '@/presentation/screens/settings-screen';
 import { WelcomeScreen } from '@/presentation/screens/welcome-screen';
 import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
+import { FakeStats, FakeVariantFactory } from '@tests/support/doubles/fake-variant';
 import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
 import { InMemoryPreferencesRepository } from '@tests/support/doubles/in-memory-preferences-repository';
+import { InMemoryProgressRepository } from '@tests/support/doubles/in-memory-progress-repository';
 import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
 import { RecordingVariantModule } from '@tests/support/doubles/recording-variant-module';
 import { RecordingSyncProgress } from '@tests/support/doubles/recording-sync-progress';
+import { FakeProgressMother } from '@tests/support/mothers/fake-progress-mother';
 import { SessionMother } from '@tests/support/mothers/session-mother';
+
+type FakeProgress = EndlessProgress<FakeStats>;
 
 /**
  * Testing API of the screens (TST-10, TST-11): the real screens, in English, used the way the player uses them.
  * Behind them are the real use cases, against a fake backend with no accounts, so it refuses every sign-in and the
- * player stays on the account screen.
+ * player stays on the account screen. The progress on the device is one game of the fake variant, which signing out
+ * resets through the real use cases.
  */
 export class AppTestAPI {
   private readonly backend = new FakeAuthGateway();
   private earlierTry: string | null = null;
   private signedIn = false;
+  private progress = new InMemoryProgressRepository<FakeProgress>(() =>
+    FakeProgressMother.neverPlayed(),
+  );
+  private stored?: FakeProgress;
   private readonly match = new RecordingVariantModule();
 
   /** An earlier try on the same screen, which the backend refuses: it has no accounts. */
@@ -41,6 +54,15 @@ export class AppTestAPI {
   /** The device keeps a session from before. */
   givenThePlayerIsSignedIn(): this {
     this.signedIn = true;
+    return this;
+  }
+
+  /** The device keeps the best match of the game, with these points. */
+  givenAStoredHighScoreOf(points: number): this {
+    this.progress = new InMemoryProgressRepository<FakeProgress>(
+      () => FakeProgressMother.neverPlayed(),
+      FakeProgressMother.withAHighScoreOf(points),
+    );
     return this;
   }
 
@@ -72,6 +94,7 @@ export class AppTestAPI {
     await this.openTheAppAt('/');
     await this.press('Settings');
     await this.press('Sign out');
+    this.stored = await this.progress.load(FakeProgressMother.GAME);
     return this;
   }
 
@@ -95,6 +118,11 @@ export class AppTestAPI {
 
   thenThePlayerIsOnTheWelcome(): this {
     expect(screen.getByText('Play as guest')).toBeOnTheScreen();
+    return this;
+  }
+
+  thenTheDeviceKeepsNoHighScore(): this {
+    expect(this.stored).toEqual(FakeProgressMother.neverPlayed());
     return this;
   }
 
@@ -133,6 +161,12 @@ export class AppTestAPI {
             getPreferences={getPreferences}
             savePreferences={savePreferences}
             session={session}
+            signOut={
+              new SignOutUseCase(
+                [new ResetProgressUseCase(new FakeVariantFactory(), this.progress)],
+                session,
+              )
+            }
           />
         ),
         account: () => (
