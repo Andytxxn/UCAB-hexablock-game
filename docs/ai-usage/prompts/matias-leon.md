@@ -609,3 +609,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 18:22:27 UTC-04:00 · `fix/hexa-fit-undo-keeps-moves` · session `997d8880`
 
 > realiza ese cambio y deja abierto otro pr que pueda mergearse a develop luego de mergear el anterior
+
+## 2026-12-12 17:37:49 UTC-04:00 · `refactor/domain-folders` · session `a4bf1371`
+
+> <pasted_content id="15f8">
+> Mejoras UI:
+> -Mejorar  Como se ve el puntaje y racha en la vista de hexalines, lo mejor seria uno al lado del otro
+> -Piezas en el tray  de hexa-lines  mas grandes para que moverlas y colocarlas e interactuar con ellas sea mas sencillo
+> -EN hexalines limpiar una linea a veces hace ruido y a veces no  (cuando se juega con sonido on)
+> - En hexa fit que rotar una figura no mueva el resto ni el tablero, que no se muevan de posicion, que conserven su sitio al rotarlas. Que los botones de Hacer y deshacer conserven su sitio, que cuando solo se pueda hacer o deshacer los botones no queden en el medio.
+> -en todos los hexagonos de la UI, los bordes de los lados izquiros y derechos  del hexagon, en algunas de las casillas de los bordes, se ven mas finas
+> -mejorar el disenio del numero de moviiento en Hexafit.
+> -que el retroceder a la pantalla principal al estar en una variante de un juego, abra un modal donde se indique al usario si desea salir del juego.
+> -en hexasort, que las pilas ofrecidas se vean mas grandes, y que se vea arriba el numero que tienen, ya que ahorita solo se ven los numeros de la spilas en el tablero.
+> -en hexa merge si se tiene una meta? creo que el dominio la implementa pero la ui no muestra cual es la meta. ademas que hasta la ficha de los 2048 se tengan colores diferentes, ya que actualmente a partir de 256 todos se vuelven amarillos.
+>
+> -mostrar correctamente los mensajes de error al registrar o iniciar session, por ejemplo creo que si la contrasenia es muy debil o tiene pocos caracteres no se indica eso, y al crear la contrasenia Tambien deberia pedirse que la coloque dos veces.
+>
+> _Agregale animaciones al juego, ahorita todo se ve muy simple, sobre todo en la parte de stack que se vea como las fichas pasan de un lado a otro y no todo de golpe y en merge como las fichas se deslizan por el tablero.
+> -En general, mejorar la UI/UX ya que ahorita esta demasiado simple para ser un juego, utiliza las herramientas del navegador, o playwright para visualizar las pantallas, ubicar mejoras en el disenio y aplicarlas.
+> </pasted_content id="15f8">

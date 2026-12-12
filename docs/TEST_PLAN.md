@@ -573,6 +573,12 @@ bundled files as fallback) over `FakeFetch`, with the real decoders (FUN-05, SPE
 - [x] `should_draw_different_sequences_when_the_seeds_differ`
 - [x] `should_spread_the_values_evenly_between_0_and_1_when_drawing_many`
 
+### 4.8 Sound on the device
+
+`tests/integration/sound-on-the-device.test.ts` · `ExpoSoundPlayer` over a fake device player (FUN-10)
+
+- [x] `should_start_the_effect_only_once_it_is_rewound_when_the_effect_plays`
+
 ---
 
 ## 5. UI
