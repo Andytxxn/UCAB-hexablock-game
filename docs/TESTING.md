@@ -17,8 +17,9 @@ _Clean Architecture_, chapter 28 "The Test Boundary"), `docs/SPEC.md` section 8 
 `src/infrastructure/` and `src/main/`, and those of the view model, the gesture mappers and the presenters.
 Read them as the working example of this guide. The contract tests (`tests/contract/api.pact.test.ts`) and
 the test-separation architecture test exist too. `src/` holds no test file. Not written yet: the UI suites
-(section 5 of the plan), except `tests/ui/account.test.tsx` and `tests/ui/welcome.test.tsx` (2026-12-10). The old screen and component tests were removed without a replacement (team
-decision, 2026-12-09), so until those suites exist only the account, welcome, home and settings screens are rendered in a test, and `HexLayout`,
+(section 5 of the plan), except `tests/ui/account.test.tsx` and `tests/ui/welcome.test.tsx` (2026-12-10), and one test of
+`tests/ui/match.test.tsx`, that the match screen saves an unfinished match when it closes (2026-12-12). The old screen and component tests were removed without a replacement (team
+decision, 2026-12-09), so until those suites exist only the account, welcome, home, settings and match screens are rendered in a test, and `HexLayout`,
 `PieceDrag` and `Language` have no test.
 
 **Priority.** Few good tests beat many bad ones. A test that does not state a business rule, or that breaks

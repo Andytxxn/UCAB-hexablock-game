@@ -1,0 +1,45 @@
+import { GameView } from '@/presentation/viewmodel/game-view';
+import { MatchOutcome } from '@/presentation/viewmodel/match-outcome';
+import { MatchSummary } from '@/presentation/viewmodel/match-summary';
+import { IVariantModule } from '@/presentation/viewmodel/variant-module';
+
+/**
+ * Stands in for a variant module at the match screen: a match that never shows a board and is always being
+ * played. It counts the calls to `saveUnfinished`, because asking the module to save when the screen closes
+ * is the behaviour under test.
+ */
+export class RecordingVariantModule implements IVariantModule {
+  unfinishedSaves = 0;
+
+  async start(): Promise<void> {}
+
+  async play(): Promise<void> {}
+
+  async undo(): Promise<void> {}
+
+  async redo(): Promise<void> {}
+
+  canUndo(): boolean {
+    return false;
+  }
+
+  canRedo(): boolean {
+    return false;
+  }
+
+  view(): GameView | undefined {
+    return undefined;
+  }
+
+  outcome(): MatchOutcome {
+    return MatchOutcome.Playing;
+  }
+
+  summary(): MatchSummary | undefined {
+    return undefined;
+  }
+
+  async saveUnfinished(): Promise<void> {
+    this.unfinishedSaves += 1;
+  }
+}

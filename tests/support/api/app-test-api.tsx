@@ -10,12 +10,14 @@ import { initI18n } from '@/presentation/i18n/i18n';
 import { Language } from '@/presentation/i18n/language';
 import { AccountScreen } from '@/presentation/screens/account-screen';
 import { HomeScreen } from '@/presentation/screens/home-screen';
+import { MatchScreen } from '@/presentation/screens/match-screen';
 import { SettingsScreen } from '@/presentation/screens/settings-screen';
 import { WelcomeScreen } from '@/presentation/screens/welcome-screen';
 import { FakeAuthGateway } from '@tests/support/doubles/fake-auth-gateway';
 import { InMemoryAuthSession } from '@tests/support/doubles/in-memory-auth-session';
 import { InMemoryPreferencesRepository } from '@tests/support/doubles/in-memory-preferences-repository';
 import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
+import { RecordingVariantModule } from '@tests/support/doubles/recording-variant-module';
 import { RecordingSyncProgress } from '@tests/support/doubles/recording-sync-progress';
 import { SessionMother } from '@tests/support/mothers/session-mother';
 
@@ -28,6 +30,7 @@ export class AppTestAPI {
   private readonly backend = new FakeAuthGateway();
   private earlierTry: string | null = null;
   private signedIn = false;
+  private readonly match = new RecordingVariantModule();
 
   /** An earlier try on the same screen, which the backend refuses: it has no accounts. */
   givenThePlayerTriedToSignInWith(email: string): this {
@@ -72,6 +75,19 @@ export class AppTestAPI {
     return this;
   }
 
+  /** The match screen of an endless game opens, then closes, as when the player goes back. */
+  async whenThePlayerClosesTheMatchScreen(): Promise<this> {
+    initI18n(Language.English);
+    await renderRouter(
+      { index: () => <MatchScreen gameId="hexa-merge" variant={this.match} /> },
+      { initialUrl: '/' },
+    );
+    await this.settle();
+    screen.unmount();
+    await this.settle();
+    return this;
+  }
+
   thenThePlayerReads(text: string): this {
     expect(screen.getByText(text)).toBeOnTheScreen();
     return this;
@@ -90,6 +106,11 @@ export class AppTestAPI {
 
   thenTheBackendReceivedOnly(...emails: string[]): this {
     expect(this.backend.emailsReceived).toEqual(emails);
+    return this;
+  }
+
+  thenTheUnfinishedMatchWasSavedOnce(): this {
+    expect(this.match.unfinishedSaves).toBe(1);
     return this;
   }
 

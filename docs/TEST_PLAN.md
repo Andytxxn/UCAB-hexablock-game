@@ -387,8 +387,8 @@ Framework-free presentation logic. What needs a rendered screen is in section 5.
 
 ### 3.1 Match view model
 
-`tests/unit/presentation/match-view-model.test.ts` · `MatchViewModelTestAPI` · `GameViewModel` (FUN-03, FUN-07,
-FUN-09)
+`tests/unit/presentation/match-view-model.test.ts` · `MatchViewModelTestAPI` · `GameViewModel` (FUN-03, FUN-04,
+FUN-07, FUN-09)
 
 - [x] `should_show_the_new_board_when_the_player_makes_a_move`
 - [x] `should_show_the_same_board_when_the_gesture_is_not_a_move`
@@ -396,6 +396,9 @@ FUN-09)
 - [x] `should_report_the_match_lost_when_the_move_loses`
 - [x] `should_save_the_progress_once_with_the_final_score_when_the_match_ends`
 - [x] `should_not_save_the_progress_when_the_match_goes_on`
+- [x] `should_save_the_score_when_the_player_leaves_a_match_without_a_level_while_playing`
+- [x] **each** `should_not_save_when_the_player_leaves_after_having_%s` — cases: made no move, lost the match
+- [x] `should_not_save_when_the_player_leaves_a_match_on_a_level`
 
 ### 3.2 Gestures of each game
 
@@ -588,12 +591,13 @@ variant, so no screen is tested per game.
 
 ### 5.3 Match
 
-`tests/ui/match.test.tsx` (TST-10, FUN-03, FUN-08)
+`tests/ui/match.test.tsx` · `AppTestAPI` (TST-10, FUN-03, FUN-04, FUN-08, FUN-09)
 
 - [ ] `should_show_the_board_the_tray_and_the_score_when_the_match_starts`
 - [ ] `should_place_the_piece_when_it_is_dragged_from_the_tray_onto_the_board`
 - [ ] `should_leave_the_piece_in_the_tray_when_it_is_touched_without_moving`
 - [ ] `should_offer_undo_and_redo_only_when_there_is_a_move_to_undo_or_redo`
+- [x] `should_save_the_unfinished_match_when_the_match_screen_closes`
 
 ### 5.4 End of match
 

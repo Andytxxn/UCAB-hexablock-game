@@ -723,3 +723,29 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 16:36:19 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
 
 > /open-pr
+
+## 2026-12-11 23:48:56 UTC-04:00 · `develop` · session `ae534237`
+
+> /start-task fix save progress when leaving an endless match
+
+## 2026-12-11 23:50:46 UTC-04:00 · `fix/save-progress-on-leaving-endless-match` · session `ae534237`
+
+> <pasted_content id="0293">
+> Lee CLAUDE.md, docs/TESTING.md, la sección "Board rendering and the match screen" del README, src/presentation/viewmodel/game-view-model.ts y src/presentation/hooks/use-variant-module.ts.
+>
+> Bug (FUN-04, FUN-09): en las partidas sin nivel (Hexa Lines y Hexa Merge) el puntaje solo se guarda cuando llega GameLost. Si el jugador sale de la partida a la mitad, o la app se va al fondo y el sistema la cierra, el puntaje se pierde.
+>
+> Quiero:
+> 1. En IVariantModule y GameViewModel, un método nuevo (propón el nombre) que guarde la partida con el mismo saveProgress de siempre solo si: la partida empezó sin nivel, sigue en Playing y se jugó al menos un movimiento desde el último start(). Si no, no hace nada. Puede llamarse más de una vez (el modelo de progreso se queda con el mejor puntaje). Un error al guardar se traga igual que en save().
+> 2. En useVariantModule: llamarlo al desmontar la pantalla y cuando AppState pasa a 'background'.
+>
+> Reglas: nada de if o switch por variante: la condición es si la partida tiene nivel, el mismo dato que usa match-end para "nueva partida" o "reintentar". No tocar domain/ ni infrastructure/. No cambiar SaveProgressUseCase ni el decorador de sync (al guardar ya sincroniza). No editar tests existentes para que pasen. Nada de casts.
+>
+> Tests (3, con el estilo de tests/): salir a mitad de una partida sin nivel la guarda; salir sin haber jugado, o con la partida ya terminada, no guarda; salir de una partida con nivel no guarda.
+> Actualiza el README (fin de partida) y AI_USAGE.md.
+> Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="0293">
+
+## 2026-12-12 00:17:12 UTC-04:00 · `fix/save-progress-on-leaving-endless-match` · session `ae534237`
+
+> /open-pr
