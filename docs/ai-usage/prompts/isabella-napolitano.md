@@ -723,3 +723,42 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 16:36:19 UTC-04:00 · `feature/welcome-home-and-settings` · session `09c8aef3`
 
 > /open-pr
+
+## 2026-12-12 00:21:04 UTC-04:00 · `develop` · session `aa19a486`
+
+> /start-task fix clear local progress on sign out
+
+## 2026-12-12 00:21:29 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> <pasted_content id="daec">
+> Lee CLAUDE.md, docs/TESTING.md, la sección "Progress and sync" del README, src/application/use-cases/sync-progress.ts, src/presentation/screens/settings-screen.tsx, src/app/settings.tsx y src/presentation/screens/account-screen.tsx.
+>
+> Bug: el progreso local es uno solo por dispositivo (por gameId, sin usuario) y cerrar sesión solo borra la sesión. Si después entra otra cuenta, el login sincroniza los 4 juegos mandando el progreso local de la cuenta anterior: la API lo mezcla y la cuenta nueva se queda con ese progreso, también en el servidor.
+>
+> Quiero:
+> 1. Un solo caso de uso SignOut en application/use-cases (no uno por juego) que primero deje el progreso local de cada juego en su progreso vacío (IProgressModel.empty(gameId) de la fábrica de cada juego + IProgressRepository.save) y después borre la sesión (IAuthSession.clear). En ese orden: si vaciar el progreso falla, la sesión sigue abierta y no se filtra nada. Sin métodos nuevos en los puertos.
+> 2. Armarlo en main/ recorriendo los juegos registrados, como el sync de los 4 juegos al entrar, envuelto en logging.
+> 3. SettingsScreen recibe el caso de uso por props desde la ruta (como AccountScreen) y deja de llamar a session.clear().
+> Decisión: al cerrar sesión no se sincroniza antes; cada guardado ya se sincronizó en segundo plano. Documenta en el README que una partida jugada sin red y sin sincronizar se pierde al cerrar sesión.
+>
+> Reglas: nada de if o switch por variante, no tocar domain/ ni infrastructure/, no editar tests existentes para que pasen, nada de casts.
+> Tests (3, con el estilo de tests/ y sus Testing APIs): SignOut vacía el progreso de cada juego y borra la sesión; si vaciar el progreso falla, la sesión no se borra; en Ajustes, "Cerrar sesión" ejecuta el caso de uso y vuelve a la bienvenida. Súmalos a docs/TEST_PLAN.md.
+> Actualiza el README y la entrada de AI_USAGE.md de cuentas y sincronización (fechas hasta 2026-12-12). Las Team modifications me las preguntas, no las inventes.
+> Primero solo el plan, con las firmas y la lista de tests; cuando lo apruebe, impleméntalo.
+> </pasted_content id="daec">
+
+## 2026-12-12 00:35:49 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> /open-pr
+
+## 2026-12-12 00:36:44 UTC-04:00 · `fix/clear-local-progress-on-sign-out` · session `aa19a486`
+
+> <pasted_content id="daec">
+> Usa estas Team modifications en la Entry 015:
+>
+> - The team asked for signing out to reset every game's local progress before clearing the session, in that order, so a failure leaves the player signed in and nothing reaches another account. The team decided not to sync at sign out, because every save already syncs in the background, and asked to document that a match played offline and never synced is lost.
+> - After reviewing the plan, the team rejected relying on method bivariance to keep games with different progress types in one list, and asked for one generic ResetProgressUseCase built once per game, like SaveProgressUseCase.
+> - When Claude reported that a mismatched factory and repository pair (Lines with Sort) would still compile, in SaveProgress too, the team asked to confirm it by compiling that pair without committing it, and to declare save as a property in IProgressRepository only if typecheck and the tests passed with no change to infrastructure/ and no existing test edited, falling back to a README note otherwise. The conditions held, so the strict port stayed, in its own commit.
+> - The team accepted, after reviewing them, that SignOut has no authorization aspect (signing out must work even when the session cannot be read) and that a failed sign out keeps the player on Settings with no new message.
+> - Tested by hand on web with the local API: account A completed Hexa Fit level 1; after signing out, level 2 was locked again; account B registered with level 2 still locked, and B's progress PUT for hexa-fit carried no levels; signing in again as A brought level 1 back as completed.
+> </pasted_content id="daec">

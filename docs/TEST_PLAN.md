@@ -16,18 +16,18 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | Type | Suites | Tests | Requirement |
 | --- | --- | --- | --- |
 | 1. Unit, domain | 6 | 121 | TST-01, TST-02, TST-03 |
-| 2. Unit, application | 9 | 39 | TST-01, TST-04 |
+| 2. Unit, application | 10 | 41 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 19 | TST-01 |
 | 4. Integration | 7 | 67 | TST-08, TST-09 |
-| 5. UI | 8 | 25 | TST-10, TST-11 |
+| 5. UI | 8 | 26 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **37** | **305** | |
+| **Total** | **38** | **308** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
 the 8 of the view model, the gesture mappers and the presenters, the 34 under `src/infrastructure/` and
-`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7 and 5.8. The 9 old screen and component tests
+`src/main/`, and the 4 old integration tests. Section 5 is still to do, except 5.7, 5.8 and one test of 5.5. The 9 old screen and component tests
 that were under `src/presentation/` were removed without waiting for it (team decision, 2026-12-09), so
 `src/` holds no test file and, until section 5 is written, only the account, welcome, home and settings screens are rendered in a test.
 
@@ -379,6 +379,14 @@ The last three were added while implementing: `SyncAfterSaveDecorator` came afte
       piece placed in Hexa Lines, a piece placed, removed and rotated in Hexa Fit, a stack placed in Hexa Sort, a
       slide in Hexa Merge
 
+### 2.10 Signing out
+
+`tests/unit/application/signing-out.test.ts` · `SigningOutTestAPI` · `SignOutUseCase` over real
+`ResetProgressUseCase`s, with the fake variant (SPEC §10, FUN-09)
+
+- [x] `should_leave_every_game_without_progress_and_sign_the_player_out_when_signing_out`
+- [x] `should_keep_the_player_signed_in_when_the_progress_cannot_be_emptied`
+
 ---
 
 ## 3. Unit, presentation
@@ -607,10 +615,11 @@ variant, so no screen is tested per game.
 
 ### 5.5 Settings
 
-`tests/ui/settings.test.tsx` (FUN-10, FUN-11)
+`tests/ui/settings.test.tsx` · `AppTestAPI` (FUN-10, FUN-11, SPEC §10)
 
 - [ ] **each** `should_show_the_texts_in_$language_when_$language_is_chosen` — cases: English, Spanish
 - [ ] `should_remember_sound_off_when_the_sound_switch_is_turned_off`
+- [x] `should_empty_the_progress_on_the_device_and_show_the_welcome_when_the_player_signs_out`
 
 ### 5.6 Navigation
 
