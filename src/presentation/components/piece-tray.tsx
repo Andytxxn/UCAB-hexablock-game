@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   // Only as tall as its pieces, and with them in the middle when they all fit.
   row: { flexGrow: 0 },
   slots: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
-  hollow: { flex: 1, alignItems: 'center', justifyContent: 'center', opacity: 0.6 },
+  hollow: { flex: 1, alignItems: 'center', justifyContent: 'center', opacity: 0.85 },
   more: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
   left: { left: 0 },
   right: { right: 0 },

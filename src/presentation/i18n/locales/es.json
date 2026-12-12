@@ -79,6 +79,7 @@
   "match": {
     "title": "Partida",
     "score": "Puntaje",
+    "best": "Mejor",
     "streak": "Racha",
     "goals": "Objetivos",
     "goal": "Meta",

@@ -79,6 +79,7 @@
   "match": {
     "title": "Match",
     "score": "Score",
+    "best": "Best",
     "streak": "Streak",
     "goals": "Goals",
     "goal": "Goal",
