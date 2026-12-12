@@ -89,6 +89,24 @@ export class AppTestAPI {
     return this;
   }
 
+  /**
+   * The player asks for a new account as `ana_1`, with this password typed twice; `repeated` is the second
+   * time, when it differs from the first.
+   */
+  async whenThePlayerRegistersWithThePassword(
+    password: string,
+    repeated = password,
+  ): Promise<this> {
+    await this.openTheAppAt('/account');
+    await this.press("I don't have an account");
+    await fireEvent.changeText(screen.getByLabelText('Username'), 'ana_1');
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'ana@example.com');
+    await fireEvent.changeText(screen.getByLabelText('Password'), password);
+    await fireEvent.changeText(screen.getByLabelText('Repeat password'), repeated);
+    await this.press('Create account');
+    return this;
+  }
+
   /** From the welcome, which the app opens on without a session. */
   async whenThePlayerPlaysAsGuest(): Promise<this> {
     await this.openTheAppAt('/');
@@ -162,6 +180,11 @@ export class AppTestAPI {
 
   thenTheBackendReceivedOnly(...emails: string[]): this {
     expect(this.backend.emailsReceived).toEqual(emails);
+    return this;
+  }
+
+  thenTheBackendReceivedNothing(): this {
+    expect(this.backend.emailsReceived).toEqual([]);
     return this;
   }
 
