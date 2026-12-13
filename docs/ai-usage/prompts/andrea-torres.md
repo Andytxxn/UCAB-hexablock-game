@@ -226,3 +226,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > Además, revisa que la versión en app.json sea 1.0.0; si no, cámbiala a 1.0.0 en un commit aparte.
 > Actualiza AI_USAGE.md según CLAUDE.md. Commits con Conventional Commits y /open-pr.
 > </pasted_content id="496c">
+
+## 2026-12-13 19:36:04 UTC-04:00 · `ci/allow-commit-before-conventions` · session `dd6918e2`
+
+> Pon: "Andrea Torres: Found, before opening the release pull request, that the develop to main check would fail on commit 6d8cd05, made from the GitHub web editor, where the local hooks do not run. Chose to exempt only that full SHA in the CI check, with the reason written next to it, instead of rewording history or bypassing the required checks."
