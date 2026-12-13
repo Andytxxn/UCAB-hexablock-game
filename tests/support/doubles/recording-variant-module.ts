@@ -4,14 +4,16 @@ import { MatchSummary } from '@/presentation/viewmodel/match-summary';
 import { IVariantModule } from '@/presentation/viewmodel/variant-module';
 
 /**
- * Stands in for a variant module at the match screen: a match that never shows a board and is always being
- * played. It counts the calls to `saveUnfinished`, because asking the module to save when the screen closes
- * is the behaviour under test. A test says whether its last move can be undone or redone.
+ * Stands in for a variant module at the match screen: a match that is always being played and shows no board
+ * unless a test gives it one in `shown`. It counts the calls to `saveUnfinished`, because asking the module to
+ * save when the screen closes is the behaviour under test. A test says whether its last move can be undone or
+ * redone.
  */
 export class RecordingVariantModule implements IVariantModule {
   unfinishedSaves = 0;
   undoable = false;
   redoable = false;
+  shown?: GameView;
 
   async start(): Promise<void> {}
 
@@ -30,7 +32,7 @@ export class RecordingVariantModule implements IVariantModule {
   }
 
   view(): GameView | undefined {
-    return undefined;
+    return this.shown;
   }
 
   outcome(): MatchOutcome {

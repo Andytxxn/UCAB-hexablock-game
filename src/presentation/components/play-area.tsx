@@ -7,7 +7,7 @@ import type { GameView, PieceView } from '@/presentation/viewmodel/game-view';
 import { DropPiece, Gesture, TapCell, TapSlot } from '@/presentation/viewmodel/gesture';
 
 import { BoardRenderer } from './board-renderer';
-import { boardBounds, HexLayout, Point } from './hex-layout';
+import { boardBounds, boardCellSize, HexLayout, Point } from './hex-layout';
 import { PieceDrag } from './piece-drag';
 import { PieceShape, PieceTray } from './piece-tray';
 
@@ -18,6 +18,11 @@ type Props = {
 
 /** The largest cell, in pixels: a small board (Hexa Merge) stops growing here. */
 const MAX_CELL_SIZE = 42;
+/**
+ * The most of its height the board takes when there are pieces under it; the rest is theirs. Only a short
+ * screen reaches it: on the others the width stops the board first.
+ */
+const BOARD_SHARE = 0.65;
 /** How far above the finger a dragged piece floats, in board cells. */
 const LIFT_IN_CELLS = 1.5;
 
@@ -25,13 +30,15 @@ type Drag = { slot: number; finger: Point };
 
 /**
  * The board, the pieces on offer under it and the piece being dragged, for any game. The cell size fits the
- * board to the width it is given. Every point is in this component's frame: the finger (window pixels minus
+ * board to the width it is given and to its share of the height, and the pieces to the height left under it, so
+ * nothing is cut on a short screen. Every point is in this component's frame: the finger (window pixels minus
  * where this view is in the window), the board's cell (0, 0) (from the board's layout) and the dragged piece,
  * drawn in an absolute layer over the rest. PieceDrag turns them into what is drawn, where it lands and which
  * cell a tap on the board hits, so a drop and a tap name a cell the same way.
  */
 export function PlayArea({ view, onGesture }: Props) {
   const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
   const [drag, setDrag] = useState<Drag>();
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const windowOffset = useRef<Point>({ x: 0, y: 0 });
@@ -39,8 +46,10 @@ export function PlayArea({ view, onGesture }: Props) {
   const dragRef = useRef<Drag>(undefined);
 
   const coords = view.cells.map((cell) => cell.coord);
-  const size = width > 0 ? HexLayout.fitting(coords, width, MAX_CELL_SIZE) : 0;
+  const boardRoom = { width, height: view.pieces.length > 0 ? height * BOARD_SHARE : height };
+  const size = width > 0 ? boardCellSize(view, boardRoom, MAX_CELL_SIZE) : 0;
   const layout = new HexLayout(size);
+  const trayHeight = Math.max(0, height - boardBounds(layout, view).height - SPACING.xl);
   const pieceDrag = new PieceDrag(layout, LIFT_IN_CELLS * size);
 
   const measure = () =>
@@ -89,6 +98,7 @@ export function PlayArea({ view, onGesture }: Props) {
       style={[styles.root, view.pieces.length === 0 && styles.boardOnly]}
       onLayout={(e: LayoutChangeEvent) => {
         setWidth(e.nativeEvent.layout.width);
+        setHeight(e.nativeEvent.layout.height);
         measure();
       }}
     >
@@ -108,6 +118,7 @@ export function PlayArea({ view, onGesture }: Props) {
               <PieceTray
                 pieces={view.pieces}
                 width={width}
+                height={trayHeight}
                 boardCellSize={size}
                 draggedSlot={drag?.slot}
                 onDragStart={(slot, window) => {

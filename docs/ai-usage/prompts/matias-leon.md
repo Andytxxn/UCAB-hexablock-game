@@ -690,3 +690,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-12 19:30:23 UTC-04:00 · `feature/ui-polish-and-animations` · session `a4bf1371`
 
 > no lo vamos a implementar todavia, ahora commitea todo y crea varios prs con estas mejoras en la UI para que no sea un pr tan gordo, pero hazlos de forma que puedan todos mergearse a develop uno por uno en orden sin problema
+
+## 2026-12-13 13:47:33 UTC-04:00 · `feature/best-scores-and-fit-hollow` · session `a4bf1371`
+
+> Errores en android:
+> hexasort se ve cortado la pila dada, se ve como un rectanulo y no una pila de hexagonos
+> en hexalines se ve cortadas algunas de las piizas de la bandeja, sobre todo las diagonales de 5 fichas
+
+## 2026-12-13 14:00:39 UTC-04:00 · `fix/tray-clipped-on-short-screens` · session `a4bf1371`
+
+> <task-notification>
+> <task-id>b2xmv6kbh</task-id>
+> <tool-use-id>toolu_01RfWEPrMotAz1wnLDimNLir</tool-use-id>
+> <output-file>C:\Users\matia\AppData\Local\Temp\claude\070a11abffca8c9a\a4bf1371-7589-4be9-9cdd-5289e698b1f9\tasks\b2xmv6kbh.output</output-file>
+> <status>failed</status>
+> <summary>Background command "Start the Expo web dev server" failed with exit code 1</summary>
+> </task-notification>
+
+## 2026-12-13 14:27:08 UTC-04:00 · `fix/tray-clipped-on-short-screens` · session `a4bf1371`
+
+> commite todos los cambios y abre un pr.

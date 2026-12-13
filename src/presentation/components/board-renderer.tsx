@@ -69,7 +69,7 @@ export function BoardRenderer({ view, onGesture, cellSize = 36, onTapAt }: Props
 
   return (
     <GestureDetector gesture={gesture} touchAction="none" userSelect="none">
-      <View accessibilityLabel="board">
+      <View accessibilityLabel="board" style={{ width, height }}>
         <Svg width={width} height={height}>
           {cells.map((cell) => {
             const pixel = layout.toPixel(cell.coord);
