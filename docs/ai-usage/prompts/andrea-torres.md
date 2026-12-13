@@ -213,3 +213,20 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-09 23:04:49 UTC-04:00 · `chore/eas-android-build` · session `4987c678`
 
 > Sí, deja solo extra.eas.projectId y agrega "owner": "andytxxn". Deshaz las otras líneas, haz commit y push a esta rama.
+
+## 2026-12-13 19:22:18 UTC-04:00 · `develop` · session `dd6918e2`
+
+> /start-task ci allow the commit before the conventions
+
+## 2026-12-13 19:23:25 UTC-04:00 · `ci/allow-commit-before-conventions` · session `dd6918e2`
+
+> <pasted_content id="496c">
+> El PR de develop a main va a fallar en el check "Every commit follows Conventional Commits" de .github/workflows/conventions.yml, porque incluye el commit 6d8cd05 "Decide project stack and update commands", hecho antes de que existieran los hooks y las convenciones. No se puede reescribir porque develop es una rama protegida.
+> Agrega en ese paso una lista explícita de commits anteriores a las convenciones que se saltan, solo con ese SHA completo, con un comentario que explique por qué. No cambies nada más del check ni los hooks locales. Verifica simulando el paso con git rev-list origin/main..origin/develop que solo ese commit se salta y todos los demás pasan.
+> Además, revisa que la versión en app.json sea 1.0.0; si no, cámbiala a 1.0.0 en un commit aparte.
+> Actualiza AI_USAGE.md según CLAUDE.md. Commits con Conventional Commits y /open-pr.
+> </pasted_content id="496c">
+
+## 2026-12-13 19:36:04 UTC-04:00 · `ci/allow-commit-before-conventions` · session `dd6918e2`
+
+> Pon: "Andrea Torres: Found, before opening the release pull request, that the develop to main check would fail on commit 6d8cd05, made from the GitHub web editor, where the local hooks do not run. Chose to exempt only that full SHA in the CI check, with the reason written next to it, instead of rewording history or bypassing the required checks."
