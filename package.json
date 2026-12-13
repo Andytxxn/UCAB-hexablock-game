@@ -70,6 +70,7 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "resolver": "react-native-reanimated/jest/resolver",
     "roots": [
       "<rootDir>/tests"
     ],
