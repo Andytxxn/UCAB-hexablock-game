@@ -1,4 +1,4 @@
-import { GameId } from '../shared/game-id';
+import { GameId } from '../game-id';
 import { Difficulty } from './difficulty';
 import { InvalidLevelError } from './invalid-level-error';
 import { LevelDefinition } from './level-definition';

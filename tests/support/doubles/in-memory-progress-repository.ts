@@ -1,6 +1,6 @@
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
 import { GameProgress } from '@/domain/progress/game-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 export class InMemoryProgressRepository<
   TProgress extends GameProgress,

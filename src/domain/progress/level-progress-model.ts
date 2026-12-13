@@ -1,4 +1,4 @@
-import { GameId } from '../shared/game-id';
+import { GameId } from '../game-id';
 import { IComparable } from './comparable';
 import { LevelProgress } from './level-progress';
 import { LevelRecord } from './level-record';

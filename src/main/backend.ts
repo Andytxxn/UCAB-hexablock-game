@@ -12,7 +12,7 @@ import {
 import { LoginUseCase } from '@/application/use-cases/login';
 import { RegisterUseCase } from '@/application/use-cases/register';
 import { SyncProgressInput, SyncProgressUseCase } from '@/application/use-cases/sync-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';

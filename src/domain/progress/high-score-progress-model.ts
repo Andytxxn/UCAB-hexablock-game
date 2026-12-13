@@ -1,4 +1,4 @@
-import { GameId } from '../shared/game-id';
+import { GameId } from '../game-id';
 import { IComparable } from './comparable';
 import { EndlessProgress } from './endless-progress';
 import { IProgressModel } from './progress-model';

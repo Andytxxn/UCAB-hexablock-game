@@ -1,4 +1,4 @@
-import { GameId } from '../shared/game-id';
+import { GameId } from '../game-id';
 
 /**
  * What every kind of progress has: the game it belongs to. Each progress shape extends it (EndlessProgress,

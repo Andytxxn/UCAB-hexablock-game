@@ -2,7 +2,7 @@ import { IUseCase } from '@/application/ports/in/use-case';
 import { GetLevelsInput, GetLevelsUseCase } from '@/application/use-cases/get-levels';
 import { LevelDefinition } from '@/domain/levels/level-definition';
 import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-completed-unlock';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_SORT } from '@/domain/variants/hexa-sort/hexa-sort-id';
 import { apiBaseUrl } from '@/infrastructure/api/api-config';

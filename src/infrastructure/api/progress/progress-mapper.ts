@@ -1,5 +1,5 @@
 import { GameProgress } from '@/domain/progress/game-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { ProgressDto } from './progress-dto';
 
 /**

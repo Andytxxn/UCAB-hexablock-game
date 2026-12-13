@@ -1,7 +1,7 @@
 import { GameEvent, GameWon } from '../../engine/game-event';
 import { IScoringPolicy } from '../../engine/scoring-policy';
 import { LevelState } from '../../progress/level-state';
-import { IClock } from '../../shared/clock';
+import { IClock } from '../../engine/clock';
 import { FitStats } from './fit-stats';
 
 /** The par of a level: the moves and seconds that earn a star each (FIT-06). */

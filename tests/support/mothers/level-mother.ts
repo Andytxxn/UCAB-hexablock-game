@@ -1,6 +1,6 @@
 import { Difficulty } from '@/domain/levels/difficulty';
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 /** Object Mother: levels with only what every game's levels share, for the rules that need no more. */
 export class LevelMother {

@@ -5,8 +5,8 @@
  * The game: a one-cell board and a running total. Each move adds points to the total and may end the match,
  * announcing it with GameWon or GameLost among its events.
  */
-import { IClock } from '@/domain/shared/clock';
-import { GameId } from '@/domain/shared/game-id';
+import { IClock } from '@/domain/engine/clock';
+import { GameId } from '@/domain/game-id';
 import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
 import { IGameRules, Turn } from '@/domain/engine/game-rules';
 import { GameState } from '@/domain/engine/game-state';
