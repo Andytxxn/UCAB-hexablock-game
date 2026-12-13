@@ -44,8 +44,13 @@ jobs:
 
       - name: Every commit follows Conventional Commits
         run: |
+          # Old commits that are skipped, by full SHA. 6d8cd05 (2026-11-26) was created on GitHub, where the
+          # local hooks do not run, so its message was never checked. develop is protected: its history
+          # cannot be rewritten to fix it. Do not add new commits here; fix their message instead.
+          skipped_commits="6d8cd053cdc9697d09c018a89026db3621b2b542"
           status=0
           for sha in $(git rev-list --no-merges "origin/$BASE_REF..HEAD"); do
+            case " $skipped_commits " in *" $sha "*) echo "Skipped (listed exception): $sha"; continue ;; esac
             git log -1 --format=%B "$sha" > "$RUNNER_TEMP/message"
             sh .githooks/commit-msg "$RUNNER_TEMP/message" || { echo "::error::Invalid commit $sha"; status=1; }
           done
