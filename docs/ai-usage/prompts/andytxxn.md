@@ -38,3 +38,25 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-12 15:36:10 UTC-04:00 · `feature/leaderboard-screen` · session `c76cc837`
 
 > Sí, corrige el párrafo Status de docs/TESTING.md en un commit aparte y haz push.
+
+## 2026-12-13 16:17:16 UTC-04:00 · `develop` · session `7c3d7197`
+
+> /start-task feat ranking per level
+
+## 2026-12-13 16:18:41 UTC-04:00 · `feature/ranking-per-level` · session `7c3d7197`
+
+> <pasted_content id="f816">
+> Quiero agregar el ranking por nivel en la pantalla de Ranking (src/presentation/screens/ranking-screen.tsx), porque el enunciado (5.2, punto 3) pide el leaderboard por juego y, en las variantes por niveles, por nivel. La API ya lo soporta con el parámetro level. No toques la API, el dominio, las variantes ni los casos de uso existentes.
+>
+> ANTES DE ESCRIBIR CÓDIGO: lee la pantalla de Ranking actual, sus pruebas, src/app/ranking.tsx, src/main/level-catalog.ts y el GetLeaderboard (acepta level). Muéstrame un plan y espera mi aprobación.
+>
+> 1. En los juegos con niveles (Hexa Fit y Hexa Sort), debajo de las pestañas, un selector con "General" (sin level, como ahora) y un chip por cada nivel del juego (con level). Los niveles salen del catálogo de niveles que ya existe, sin escribir números a mano y sin condicionales por juego: el selector aparece cuando el juego tiene niveles. Al cambiar de juego se vuelve a "General". Hexa Lines y Hexa Merge siguen igual.
+> 2. Mismo diseño que el resto (tema, TONES, chips redondeados en el color del juego), textos en español e inglés, y los mismos estados (cargando, vacío, sin sesión, error con reintento). Si un nivel no tiene jugadores, se muestra el estado vacío.
+> 3. Pruebas de UI con el estilo actual: el selector pide el ranking con level, vuelve a "General" al cambiar de juego y no aparece en Lines ni en Merge.
+> 4. Actualiza el README (la parte del Ranking), docs/TEST_PLAN.md y una entrada nueva en AI_USAGE.md.
+> Commits pequeños con Conventional Commits y al terminar /open-pr.
+> </pasted_content id="f816">
+
+## 2026-12-13 16:20:54 UTC-04:00 · `feature/ranking-per-level` · session `7c3d7197`
+
+> Apruebo el plan. Amplía la entrada 019, siguiendo la regla de CLAUDE.md. Sigue.
