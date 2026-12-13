@@ -30,7 +30,10 @@ import { Run, SortBoardMother } from '../mothers/sort-board-mother';
 import { SortLevelMother } from '../mothers/sort-level-mother';
 
 /** How the screen paints the tokens these tests use. */
-const TOKEN_ON_SCREEN: Record<'color1' | 'color6', string> = { color1: '#FF5A5F', color6: '#3FA9FF' };
+const TOKEN_ON_SCREEN: Record<'color1' | 'color6', string> = {
+  color1: '#FF5A5F',
+  color6: '#3FA9FF',
+};
 
 /** What a slot of the tray shows: a piece on offer, the hollow a piece on the board left, or nothing. */
 export type SlotShown = 'a piece' | 'a hollow' | 'empty';
