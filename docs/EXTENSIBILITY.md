@@ -47,14 +47,15 @@ otherwise).
 | File to create | What it is | Copy the shape of |
 |---|---|---|
 | `hexa-fill-id.ts` | `export const HEXA_FILL: GameId = 'hexa-fill';` The id, written only here | [`hexa-sort-id.ts`](../src/domain/variants/hexa-sort/hexa-sort-id.ts) |
-| `fill-color.ts` | The cell: a colour name (`type FillColor = string`). `TCell` is unbounded, so any type works; it would be a class only if the engine needed a capability, as Hexa Merge's `NumberTile implements IMergeable` | [`hexa-lines/color.ts`](../src/domain/variants/hexa-lines/color.ts) |
+| `fill-color.ts` | The cell: a numbered colour id, `color1` to `color8` (`type FillColor = string`); the theme's [`token-colors.ts`](../src/presentation/theme/token-colors.ts) turns each id into the colour on screen, so the domain never names a real colour. `TCell` is unbounded, so any type works; it would be a class only if the engine needed a capability, as Hexa Merge's `NumberTile implements IMergeable` | [`hexa-lines/color.ts`](../src/domain/variants/hexa-lines/color.ts) |
 | `paint-cell-move.ts` | `PaintCellMove implements IMove`: the tray slot and the cell | [`place-stack-move.ts`](../src/domain/variants/hexa-sort/place-stack-move.ts) |
 | `fill-state.ts` | `FillState extends GameState<FillColor>`: the board (`HexBoard<FillColor>` over the level's `FigureShape`), the turn and `copy()` (Prototype: rules never change the state they receive) | [`sort-state.ts`](../src/domain/variants/hexa-sort/sort-state.ts) |
-| `cell-painted.ts` | `CellPainted extends GameEvent`: the cell and its colour, for the score, the sound and the animation | [`stack-placed.ts`](../src/domain/variants/hexa-sort/stack-placed.ts) |
+| `fill-event-visitor.ts` | `IFillEventVisitor extends IGameEventVisitor` (Visitor): one optional handler per Hexa Fill event, `cellPainted?(event: CellPainted): void`. Whoever reacts to the events (the scoring, the presenter, the sounds) writes only the handlers it needs, and nobody asks an event its class with `instanceof` | [`merge-event-visitor.ts`](../src/domain/variants/hexa-merge/merge-event-visitor.ts) |
+| `cell-painted.ts` | `CellPainted extends GameEvent`: the cell and its colour, for the score, the sound and the animation. It implements `accept(visitor: IFillEventVisitor) { visitor.cellPainted?.(this); }` (double dispatch) | [`tiles-merged.ts`](../src/domain/variants/hexa-merge/tiles-merged.ts) |
 | `fill-rules.ts` | `FillRules implements IGameRules<FillColor, PaintCellMove, FillState>`. `playTurn` returns the new state and its events, or `undefined` when the cell is taken or a neighbour has the same colour; the turn that paints the last cell carries `GameWon`, the one that leaves a cell with no colour carries `GameLost`. `canContinue` is false once the match is over | [`sort-rules.ts`](../src/domain/variants/hexa-sort/sort-rules.ts) |
 | `fill-stats.ts` | `FillStats implements LevelRecord, IComparable<FillStats>`: `number`, `state` (`Unlocked` or `Completed`), the score and the moves. `isBetterThan` puts a completed result first (team rule), then the higher score | [`sort-stats.ts`](../src/domain/variants/hexa-sort/sort-stats.ts) |
-| `fill-scoring.ts` | `FillScoring implements IScoringPolicy<FillStats>`: `initialStats`, `update` from the turn's events alone, `afterRestore` (keep counting undone moves, like Hexa Fit, or give them back) and `final` | [`sort-scoring.ts`](../src/domain/variants/hexa-sort/sort-scoring.ts) |
-| `fill-level.ts` | `FillLevel extends LevelDefinition`: the figure, the palette and the painted cells | [`sort-level.ts`](../src/domain/variants/hexa-sort/sort-level.ts) |
+| `fill-scoring.ts` | `FillScoring implements IScoringPolicy<FillStats>`: `initialStats`, `update` from the turn's events alone (read through an `IFillEventVisitor`, as [`merge-scoring.ts`](../src/domain/variants/hexa-merge/merge-scoring.ts) does), `afterRestore` (keep counting undone moves, like Hexa Fit, or give them back) and `final` | [`sort-scoring.ts`](../src/domain/variants/hexa-sort/sort-scoring.ts) |
+| `fill-level.ts` | `FillLevel extends LevelDefinition`: the figure, the palette (colour ids `color1` to `color8`) and the painted cells | [`sort-level.ts`](../src/domain/variants/hexa-sort/sort-level.ts) |
 | `fill-level-builder.ts` | `FillLevelBuilder extends LevelBuilder<FillLevel>` (Builder): one method per part, and `build()` checks the invariants (a connected figure, a palette without repeats, painted cells inside the figure that already respect the constraint) and throws `InvalidLevelError` otherwise | [`sort-level-builder.ts`](../src/domain/variants/hexa-sort/sort-level-builder.ts) |
 | `hexa-fill-factory.ts` | `HexaFillFactory extends BaseVariantFactory<FillColor, PaintCellMove, FillState, FillStats, LevelProgress<FillStats>, FillLevel>` (Abstract Factory): `gameId = HEXA_FILL`, `undoLimit = Infinity`, `createRules(level)`, `createScoring(level)`, `createInitialState(level)` and `createProgressModel()`, which returns `new LevelProgressModel<FillStats>()`. It refuses to start without a level, like `HexaSortFactory` | [`hexa-sort-factory.ts`](../src/domain/variants/hexa-sort/hexa-sort-factory.ts) |
 
@@ -78,11 +79,14 @@ only if a game keeps progress in a way neither of the two does.
 
 | File to create | What it is | Copy the shape of |
 |---|---|---|
-| `fill-presenter.ts` | `FillPresenter implements IStatePresenter<FillState, FillStats, FillLevel>`: `present` turns the state into a `GameView` (each cell with its colour through the theme's `tokenColor`, the palette as one-cell pieces in the tray, the score), `frames` gives the film of a turn (empty: shown at once), and `summarize` gives the end-of-match `MatchSummary`. It also gives the level list its records | [`sort-presenter.ts`](../src/presentation/variants/hexa-sort/sort-presenter.ts) |
-| `fill-gesture-mapper.ts` | `FillGestureMapper implements IGestureMapper<PaintCellMove, FillState>`: a `DropPiece(slot, cell)` becomes `new PaintCellMove(slot, cell)`; any other gesture is `undefined` | [`sort-gesture-mapper.ts`](../src/presentation/variants/hexa-sort/sort-gesture-mapper.ts) |
+| `fill-presenter.ts` | `FillPresenter implements IStatePresenter<FillState, FillStats, FillLevel>`: `present` turns the state into a `GameView` (each cell with its colour through the theme's `tokenColor`, the palette as one-cell pieces in the tray, the score), `frames` gives the film of a turn from its events, read through an `IFillEventVisitor` (empty: shown at once), and `summarize` gives the end-of-match `MatchSummary`. It also gives the level list its records | [`sort-presenter.ts`](../src/presentation/variants/hexa-sort/sort-presenter.ts) |
+| `fill-gesture-mapper.ts` | `FillGestureMapper implements IGestureMapper<PaintCellMove, FillState>`: it visits the gesture with only the handler it needs, `gesture.accept({ dropPiece: ({ slot, origin }) => new PaintCellMove(slot, origin) })`; any other gesture finds no handler and is `undefined` | [`sort-gesture-mapper.ts`](../src/presentation/variants/hexa-sort/sort-gesture-mapper.ts) |
 
 Hexa Fill uses gestures the board already emits (`DropPiece`) and what `GameView` can already show (cells with
-a colour, one-cell pieces), so `gesture.ts` and `game-view.ts` do not change. A game that needed a new way to
+a colour, one-cell pieces), so `gesture.ts` and `game-view.ts` do not change. A game that needed a new gesture
+would add, in [`gesture.ts`](../src/presentation/viewmodel/gesture.ts), a `Gesture` subclass with its `accept`
+and one optional handler for it in `IGestureVisitor`; the other gesture mappers would not change, because they
+leave that handler out. A game that needed a new way to
 draw a cell would add one optional, generic field to `GameView` for every game, as Hexa Sort did with `layers`.
 
 ## Step 3: Infrastructure
@@ -92,7 +96,7 @@ draw a cell would add one optional, generic field to `GameView` for every game, 
 | `src/infrastructure/api/variants/hexa-fill-codec.ts` | `fillLevelCodec: LevelStatsCodec<FillStats>` (`starsOf`, `scoreOf`, `fromResult`): how the stats travel in the backend's single progress JSON. An endless game writes a `HighScoreCodec` instead | [`hexa-sort-codec.ts`](../src/infrastructure/api/variants/hexa-sort-codec.ts) |
 | `src/infrastructure/persistence/variants/fill-stats-schema.ts` | `fillStatsSchema`: a zod schema that reads **every** field of `FillStats` and rebuilds the class, since a stored JSON has no `isBetterThan` | [`sort-stats-schema.ts`](../src/infrastructure/persistence/variants/sort-stats-schema.ts) |
 | `src/infrastructure/levels/fill-level-decoder.ts` | `FillLevelDecoder extends ZodLevelDecoder<…, FillLevel>` (Template Method): its zod `schema` checks the file's shape, its `build` passes the data to `FillLevelBuilder` | [`sort-level-decoder.ts`](../src/infrastructure/levels/sort-level-decoder.ts) |
-| `assets/levels/hexa-fill/01.json`, `02.json`… | One JSON file per level: `{ "id": "hexa-fill-1", "number": 1, "difficulty": "easy", … }` plus the figure, the palette and the painted cells | [`assets/levels/hexa-sort/01.json`](../assets/levels/hexa-sort/01.json) |
+| `assets/levels/hexa-fill/01.json`, `02.json`… | One JSON file per level: `{ "id": "hexa-fill-1", "number": 1, "difficulty": "easy", … }` plus the figure, the palette (`"colors": ["color1", "color4", …]`, as Hexa Sort's levels) and the painted cells | [`assets/levels/hexa-sort/01.json`](../assets/levels/hexa-sort/01.json) |
 
 One edit in infrastructure: [`bundled-levels.ts`](../src/infrastructure/levels/bundled-levels.ts) gets one
 `import fill01 from '../../../assets/levels/hexa-fill/01.json';` per file and one `[HEXA_FILL, [fill01, …]]`
@@ -113,7 +117,7 @@ to the same line of the other four games. `grep` for `hexa-merge` and `HEXA_MERG
 | [`variant-registry.ts`](../src/main/variant-registry.ts) | A `buildHexaFill` builder (a `GameViewModel` with `StartGameUseCase(FILL_FACTORY, EVENT_BUS)`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SAVE_FILL_PROGRESS`, `GetBestResultUseCase(FILL_FACTORY, FILL_PROGRESS)`, `FillPresenter`, `FillGestureMapper`) and `[HEXA_FILL, buildHexaFill]` in `VARIANTS` |
 | [`level-catalog.ts`](../src/main/level-catalog.ts) | A `buildHexaFill` with `ConfiguredLevelRepository(HEXA_FILL, LEVEL_SOURCE, new FillLevelDecoder())`, `GetLevelsUseCase(levels, FILL_PROGRESS, unlock)` and `FillPresenter`, and `[HEXA_FILL, buildHexaFill()]` in `LEVELS` |
 | [`games.ts`](../src/main/games.ts) | `{ gameId: HEXA_FILL, hasLevels: true, tones: TONES.<colour> }` in `GAMES` (the home selector, which opens the level screen because `hasLevels` is true) |
-| [`sound-table.ts`](../src/main/sound-table.ts) | Optional: `[CellPainted, SoundEffect.Move]`. An event with no row is silent |
+| [`sound-table.ts`](../src/main/sound-table.ts) | `IFillEventVisitor` added to the intersection `AppEventVisitor` (`ILinesEventVisitor & IFitEventVisitor & ISortEventVisitor & IMergeEventVisitor & IFillEventVisitor`), and in `SOUNDS`, under the name of the handler, `cellPainted: SoundEffect.Move`. A name that is no handler does not compile; an event with no row is silent |
 
 In [`es.json`](../src/presentation/i18n/locales/es.json) and [`en.json`](../src/presentation/i18n/locales/en.json),
 one `"hexa-fill"` key under each of `games` (the name), `gameDescriptions` (the home card), `gameHints` (the
@@ -149,6 +153,8 @@ What Hexa Fill implements or provides, and where the abstraction is.
 | `IProgressModel<TProgress, TStats>` (Strategy) | [`domain/progress/progress-model.ts`](../src/domain/progress/progress-model.ts) | Chooses `LevelProgressModel<FillStats>` (or `HighScoreProgressModel` for an endless game) |
 | `IComparable<T>`, `LevelRecord` | [`domain/progress/comparable.ts`](../src/domain/progress/comparable.ts), [`domain/progress/level-record.ts`](../src/domain/progress/level-record.ts) | `FillStats`: which result is better |
 | `GameState<TCell>`, `IMove`, `GameEvent` | [`domain/engine/game-state.ts`](../src/domain/engine/game-state.ts), [`move.ts`](../src/domain/engine/move.ts), [`game-event.ts`](../src/domain/engine/game-event.ts) | `FillState`, `PaintCellMove`, `CellPainted` |
+| `IGameEventVisitor` (Visitor) | [`domain/engine/game-event.ts`](../src/domain/engine/game-event.ts) | `IFillEventVisitor` and an `accept` in each of its events |
+| `IGestureVisitor` (Visitor) | [`presentation/viewmodel/gesture.ts`](../src/presentation/viewmodel/gesture.ts) | Nothing new: `FillGestureMapper` handles `dropPiece`. A new gesture would add a handler here |
 | `LevelDefinition`, `LevelBuilder` (Builder) | [`domain/levels/level-definition.ts`](../src/domain/levels/level-definition.ts), [`level-builder.ts`](../src/domain/levels/level-builder.ts) | `FillLevel`, `FillLevelBuilder` |
 | `IPieceSource<TPiece>`, `IBoardShape` (Strategy, optional) | [`domain/pieces/piece-source.ts`](../src/domain/pieces/piece-source.ts), [`domain/hex/board-shape.ts`](../src/domain/hex/board-shape.ts) | No piece source; `FigureShape` for the board |
 | `IStatePresenter<TState, TStats, TLevel>` (Strategy) | [`presentation/viewmodel/state-presenter.ts`](../src/presentation/viewmodel/state-presenter.ts) | `FillPresenter`: what the player sees |
@@ -163,6 +169,7 @@ What Hexa Fill implements or provides, and where the abstraction is.
 | Not modified | Why it does not need to change |
 |---|---|
 | The engine: `src/domain/engine/` (`GameEngine`, `UndoableMatch`, `Snapshot`, `SnapshotHistory`, `GameEventBus`) | It is generic over `TCell`, `TMove`, `TState` and `TStats` and only calls the strategies the factory gives it. Undo is configured by `undoLimit`, not written per game |
+| The event visitors of the other variants (`ILinesEventVisitor`, `IFitEventVisitor`, `ISortEventVisitor`, `IMergeEventVisitor`) and the scoring policies and presenters that use them | Each visitor names only its own variant's events. Hexa Fill's events go to its own `IFillEventVisitor`; any other visitor has no handler for them, so they pass it unnoticed |
 | The board: `src/domain/hex/` (`HexBoard<TCell>`, `HexCoord`, `Piece`, the shapes) | `TCell` is unbounded; a new board is a new `IBoardShape` or a new radius |
 | Progress: `src/domain/progress/` | The two progress models and `PreviousLevelCompletedUnlock` work on any stats that rank themselves |
 | The use cases: `src/application/use-cases/` | Each is generic or parameterised by the factory (`StartGameUseCase`, `SaveProgressUseCase`, `GetLevelsUseCase`, `SyncProgressUseCase`…); none checks which game it runs (ARC-06) |

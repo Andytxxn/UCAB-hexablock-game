@@ -134,8 +134,9 @@ note right of Fill
   <b>Also per variant</b> (no new abstraction,
   see docs/EXTENSIBILITY.md):
   • its types: cell, move (IMove),
-    state (GameState<TCell>), events (GameEvent),
+    state (GameState<TCell>),
     stats (IComparable, LevelRecord)
+  • its events and their visitor (IGameEventVisitor)
   • API codec: HighScoreCodec or LevelStatsCodec
   • zod stats schema for the device
   • with levels: LevelDefinition, LevelBuilder,
