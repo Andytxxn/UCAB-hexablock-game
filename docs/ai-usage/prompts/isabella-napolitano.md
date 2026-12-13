@@ -796,3 +796,62 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - app-test-api.tsx: deja los campos y los imports de las dos ramas (el progreso en memoria y el RecordingVariantModule).
 > Después revisa que los totales de docs/TEST_PLAN.md sumen los tests de los dos PRs. Corre npm run typecheck, npx expo lint y npm test; si todo está en verde, haz el commit del merge con el mensaje "chore(merge): merge develop into fix/clear-local-progress-on-sign-out". No hagas push.
 > </pasted_content id="daec">
+
+## 2026-12-13 14:59:47 UTC-04:00 · `develop` · session `ad5b8edf`
+
+> /start-task docs game deliverables
+
+## 2026-12-13 15:00:43 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Contexto: mañana 14 de diciembre es la entrega y la defensa. Me tocan tres entregables de la sección 15 de docs/SPEC.md para ESTE repo (el juego): (5) diagrama de extensibilidad + docs/EXTENSIBILITY.md (DIA-01, DIA-04), (6) README completo (DOC-01 a DOC-13) y (7) AI_USAGE.md completo (AI-03 a AI-06, sobre todo la "Critical Evaluation"). Matias hace el diagrama de clases y el de capas (DIA-02, DIA-03): no los hagas, pero deja en el README el lugar donde van.
+>
+> Reglas:
+> - Solo documentación: no toques nada de src/ ni de tests/.
+> - Todo en inglés (el SPEC pide el README en inglés).
+> - No inventes: cada nombre de clase, archivo, comando o número sale del código o del historial de git. Si algo no existe, dilo en el plan.
+> - No reescribas lo que ya está bien en el README: completa lo que falta y mueve lo mínimo. Usa como modelo de secciones y de badges el README de la API (Andytxxn/UCAB-hexablock-api, rama develop).
+>
+> 1) docs/EXTENSIBILITY.md: cómo se agrega una quinta variante paso a paso (con una "Hexa X" de ejemplo), siguiendo el código real:
+>    - qué se crea en domain/variants/<nueva>/: estado, movimiento, IGameRules, IScoringPolicy, la fábrica sobre BaseVariantFactory y el modelo de progreso;
+>    - qué se crea en presentation/variants/<nueva>/: IStatePresenter e IGestureMapper;
+>    - qué se crea en infrastructure: el codec de la API y el esquema de stats;
+>    - qué líneas se agregan en main/ y en los archivos de i18n. Para no olvidar ninguna, busca con grep todos los lugares que nombran hexa-merge fuera de su carpeta.
+>    Incluye una tabla de puntos de extensión (interfaz, archivo, qué aporta la variante) y deja claro qué NO se toca: el motor, los casos de uso, MatchScreen y los aspectos.
+> 2) Diagrama de extensibilidad (DIA-04): el motor genérico en el centro, las cuatro variantes alrededor como extensiones, y resaltadas las interfaces que implementaría una quinta. Fuente editable en docs/diagrams/extensibility.puml e imagen exportada en docs/diagrams/, embebida en EXTENSIBILITY.md y en el README. En el plan dime cómo vas a generar la imagen en mi Mac (no sé si tengo Java); propón la opción más simple.
+> 3) README:
+>    - título y descripción en inglés, con el stack;
+>    - badges como los de la API: CI, un badge por cada tipo de test según las carpetas de tests/, y licencia;
+>    - sección Demo/Screenshots con 4 imágenes en docs/screenshots/ (las pongo yo: dime los nombres de archivo);
+>    - en Architecture, el lugar para el diagrama de capas de Matias;
+>    - en Generic Engine, un link a EXTENSIBILITY.md;
+>    - una sección Design Patterns propia (patrón, para qué, link al archivo), armada con la tabla que ya existe;
+>    - SOLID Principles con un ejemplo corto de código real por cada principio;
+>    - Running Tests, AI Usage (resumen + link a AI_USAGE.md) y Contributing (resumen + link a CONTRIBUTING.md);
+>    - License: MIT, con un archivo LICENSE igual al de la API (copyright de los tres).
+> 4) AI_USAGE.md:
+>    - Critical Evaluation, el porcentaje: cuenta en git los commits sin merge con el trailer "Co-Authored-By: Claude" sobre el total y escríbelo como dato con su método, más una frase que diga qué hizo el equipo (decisiones de diseño, revisión, pruebas a mano).
+>    - Critical Evaluation, los errores: agrega los casos en que la IA se equivocó y se corrigió que ya aparecen en los "Team modifications" de las entradas y en docs/ai-usage/prompts/ (por ejemplo el margen del 3D de Sort que movía el tablero en #45), con el mismo formato.
+>    - La reflexión del equipo: deja un borrador corto que yo voy a corregir, y márcalo en el plan.
+>    - Lessons learned (AI-04, AI-06): una subsección con las lecciones y los prompts que mejor funcionaron, sacados de las entradas, en vez de editar las 20 entradas.
+>    - Tools Used (AI-03): en "Claude (chat)" agrega que lo usé para planificar las tareas, redactar los prompts y revisar los planes antes de aprobarlos.
+>    - Una entrada (o actualizar la que corresponda) para este trabajo de documentación, con el formato del archivo.
+>
+> Commits: uno por entregable (EXTENSIBILITY + diagrama; README + LICENSE; AI_USAGE), en Conventional Commits en inglés con tipo docs. Al final corre npm run lint, npm run format:check y npm test, y confirma que siguen en verde.
+>
+> Primero solo el plan: la lista de archivos, el índice del README nuevo (marcando qué secciones son nuevas y cuáles ya existían), los pasos de EXTENSIBILITY.md, qué va en el diagrama y cómo lo exportas, y los números que vas a poner en la Critical Evaluation. Cuando lo apruebe, impleméntalo.
+> </pasted_content id="a8ca">
+
+## 2026-12-13 15:56:13 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Revisé el SVG y la guía. Antes del commit 1:
+> 1. En el diagrama, el borde de la caja de Hexa Fill también tiene que ser punteado (como dice la leyenda). Vuelve a exportar el SVG.
+> 2. En EXTENSIBILITY.md, "What a variant is" dice "five types" pero la tabla tiene seis (TCell, TMove, TState, TStats, TProgress, TLevel): corrígelo.
+> Después haz el commit 1.
+>
+> Para el commit 2:
+> - Las 4 capturas ya están en docs/screenshots/. Están en español: debajo de la tabla pon una línea que diga que la interfaz se ve en español y que la app también está en inglés (Settings).
+> - En la sección "Hexagonal board" del README, la fila de HexBoard.neighbors / linesAlong dice **Iterator**: quita esa etiqueta (devuelven arreglos, no iteradores) y deja la descripción de que recorren el tablero sin mostrar cómo está guardado. No toques la entrada 007 de AI_USAGE.md: es el registro histórico.
+> Sigue con el commit 2 y para antes del commit 3, como quedamos.
+> </pasted_content id="a8ca">

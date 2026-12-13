@@ -1,0 +1,155 @@
+@startuml extensibility
+' Extensibility diagram (DIA-04): the generic engine in the centre, the four variants as extensions of it,
+' and the extension points a fifth variant (Hexa Fill, dashed) would implement. See docs/EXTENSIBILITY.md.
+' Each variant box lists the class it gives to each extension point.
+' Regenerate: java -jar plantuml.jar -tsvg docs/diagrams/extensibility.puml
+!pragma layout smetana
+
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.5
+skinparam nodesep 40
+skinparam ranksep 60
+hide circle
+hide empty members
+
+<style>
+.fifth {
+  LineStyle 8-5
+  LineThickness 2.5
+  LineColor #424242
+}
+</style>
+
+skinparam package {
+  BackgroundColor<<engine>> #E3F2FD
+  BorderColor<<engine>> #1565C0
+  BackgroundColor<<points>> #FFF3E0
+  BorderColor<<points>> #E65100
+}
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #546E7A
+  BackgroundColor<<extension point>> #FFE0B2
+  BorderColor<<extension point>> #E65100
+  BorderThickness<<extension point>> 2
+  BackgroundColor<<variant>> #F1F8E9
+  BorderColor<<variant>> #558B2F
+  BackgroundColor<<fifth>> #FAFAFA
+  BorderColor<<fifth>> #757575
+  BorderStyle<<fifth>> dashed
+  BorderThickness<<fifth>> 2
+  FontColor<<fifth>> #424242
+  AttributeFontColor<<fifth>> #424242
+}
+
+title HexaBlock Suite: one generic engine, four variants, and what a fifth one adds
+
+class "Hexa Lines (endless)" as Lines <<variant>> {
+  IGameRules → LinesRules
+  IScoringPolicy → LinesScoring
+  BaseVariantFactory → HexaLinesFactory
+  IProgressModel → HighScoreProgressModel<LinesStats>
+  IStatePresenter → LinesPresenter
+  IGestureMapper → LinesGestureMapper
+}
+
+class "Hexa Fit (levels)" as Fit <<variant>> {
+  IGameRules → FitRules
+  IScoringPolicy → FitScoring
+  BaseVariantFactory → HexaFitFactory
+  IProgressModel → LevelProgressModel<FitStats>
+  IStatePresenter → FitPresenter
+  IGestureMapper → FitGestureMapper
+}
+
+package "Generic engine (written once, not modified by a new variant)" <<engine>> {
+  class "GameEngine<TCell, TMove, TState, TStats>" as GameEngine
+  class "UndoableMatch<TMove, TState, TStats>" as UndoableMatch
+  class "HexBoard<TCell>" as HexBoard
+  class "Generic use cases\nStartGame, ApplyMove, SaveProgress, GetLevels…" as UseCases
+  class "GameViewModel<TMove, TState, TStats, TLevel>" as GameViewModel
+
+  package "Extension points" as Points <<points>> {
+    interface "IGameRules<TCell, TMove, TState>" as IGameRules <<extension point>>
+    interface "IScoringPolicy<TStats>" as IScoringPolicy <<extension point>>
+    abstract class "BaseVariantFactory<TCell, TMove, TState,\nTStats, TProgress, TLevel>" as BaseVariantFactory <<extension point>>
+    interface "IProgressModel<TProgress, TStats>\nchoose HighScoreProgressModel\nor LevelProgressModel" as IProgressModel <<extension point>>
+    interface "IStatePresenter<TState, TStats, TLevel>" as IStatePresenter <<extension point>>
+    interface "IGestureMapper<TMove, TState>" as IGestureMapper <<extension point>>
+  }
+}
+
+class "Hexa Sort (levels)" as Sort <<variant>> {
+  IGameRules → SortRules
+  IScoringPolicy → SortScoring
+  BaseVariantFactory → HexaSortFactory
+  IProgressModel → LevelProgressModel<SortStats>
+  IStatePresenter → SortPresenter
+  IGestureMapper → SortGestureMapper
+}
+
+class "Hexa Merge (endless)" as Merge <<variant>> {
+  IGameRules → MergeRules
+  IScoringPolicy → MergeScoring
+  BaseVariantFactory → HexaMergeFactory
+  IProgressModel → HighScoreProgressModel<MergeStats>
+  IStatePresenter → MergePresenter
+  IGestureMapper → MergeGestureMapper
+}
+
+class "Hexa Fill (fifth variant, example)" as Fill <<fifth>> {
+  IGameRules → FillRules
+  IScoringPolicy → FillScoring
+  BaseVariantFactory → HexaFillFactory
+  IProgressModel → LevelProgressModel<FillStats>
+  IStatePresenter → FillPresenter
+  IGestureMapper → FillGestureMapper
+}
+
+' Inside the engine: who uses each extension point.
+UndoableMatch o-- GameEngine
+GameEngine --> HexBoard
+GameEngine --> IGameRules
+GameEngine --> IScoringPolicy
+UseCases --> BaseVariantFactory : createMatch()
+UseCases --> IProgressModel
+GameViewModel --> UseCases
+GameViewModel --> IStatePresenter
+GameViewModel --> IGestureMapper
+
+' Each variant implements the six extension points, one class each, in the order listed.
+Lines ..|> Points : implements
+Fit ..|> Points : implements
+Points <|.. Sort : implements
+Points <|.. Merge : implements
+Points <|.. Fill : implements
+
+note right of Fill
+  <b>Also per variant</b> (no new abstraction,
+  see docs/EXTENSIBILITY.md):
+  • its types: cell, move (IMove),
+    state (GameState<TCell>), events (GameEvent),
+    stats (IComparable, LevelRecord)
+  • API codec: HighScoreCodec or LevelStatsCodec
+  • zod stats schema for the device
+  • with levels: LevelDefinition, LevelBuilder,
+    a ZodLevelDecoder and JSON level files
+  • one entry in src/main/ and its texts
+    in es.json and en.json
+end note
+
+legend top right
+  |= Colour |= Meaning |
+  |<#E3F2FD> | Generic engine and shared code |
+  |<#FFE0B2> | Extension point a variant implements or chooses |
+  |<#F1F8E9> | Existing variant: its class for each extension point |
+  |<#FAFAFA> | Hexa Fill (dashed): the classes a fifth variant adds |
+endlegend
+
+@enduml
