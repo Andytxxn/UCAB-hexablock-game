@@ -796,3 +796,114 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - app-test-api.tsx: deja los campos y los imports de las dos ramas (el progreso en memoria y el RecordingVariantModule).
 > Después revisa que los totales de docs/TEST_PLAN.md sumen los tests de los dos PRs. Corre npm run typecheck, npx expo lint y npm test; si todo está en verde, haz el commit del merge con el mensaje "chore(merge): merge develop into fix/clear-local-progress-on-sign-out". No hagas push.
 > </pasted_content id="daec">
+
+## 2026-12-13 14:59:47 UTC-04:00 · `develop` · session `ad5b8edf`
+
+> /start-task docs game deliverables
+
+## 2026-12-13 15:00:43 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Contexto: mañana 14 de diciembre es la entrega y la defensa. Me tocan tres entregables de la sección 15 de docs/SPEC.md para ESTE repo (el juego): (5) diagrama de extensibilidad + docs/EXTENSIBILITY.md (DIA-01, DIA-04), (6) README completo (DOC-01 a DOC-13) y (7) AI_USAGE.md completo (AI-03 a AI-06, sobre todo la "Critical Evaluation"). Matias hace el diagrama de clases y el de capas (DIA-02, DIA-03): no los hagas, pero deja en el README el lugar donde van.
+>
+> Reglas:
+> - Solo documentación: no toques nada de src/ ni de tests/.
+> - Todo en inglés (el SPEC pide el README en inglés).
+> - No inventes: cada nombre de clase, archivo, comando o número sale del código o del historial de git. Si algo no existe, dilo en el plan.
+> - No reescribas lo que ya está bien en el README: completa lo que falta y mueve lo mínimo. Usa como modelo de secciones y de badges el README de la API (Andytxxn/UCAB-hexablock-api, rama develop).
+>
+> 1) docs/EXTENSIBILITY.md: cómo se agrega una quinta variante paso a paso (con una "Hexa X" de ejemplo), siguiendo el código real:
+>    - qué se crea en domain/variants/<nueva>/: estado, movimiento, IGameRules, IScoringPolicy, la fábrica sobre BaseVariantFactory y el modelo de progreso;
+>    - qué se crea en presentation/variants/<nueva>/: IStatePresenter e IGestureMapper;
+>    - qué se crea en infrastructure: el codec de la API y el esquema de stats;
+>    - qué líneas se agregan en main/ y en los archivos de i18n. Para no olvidar ninguna, busca con grep todos los lugares que nombran hexa-merge fuera de su carpeta.
+>    Incluye una tabla de puntos de extensión (interfaz, archivo, qué aporta la variante) y deja claro qué NO se toca: el motor, los casos de uso, MatchScreen y los aspectos.
+> 2) Diagrama de extensibilidad (DIA-04): el motor genérico en el centro, las cuatro variantes alrededor como extensiones, y resaltadas las interfaces que implementaría una quinta. Fuente editable en docs/diagrams/extensibility.puml e imagen exportada en docs/diagrams/, embebida en EXTENSIBILITY.md y en el README. En el plan dime cómo vas a generar la imagen en mi Mac (no sé si tengo Java); propón la opción más simple.
+> 3) README:
+>    - título y descripción en inglés, con el stack;
+>    - badges como los de la API: CI, un badge por cada tipo de test según las carpetas de tests/, y licencia;
+>    - sección Demo/Screenshots con 4 imágenes en docs/screenshots/ (las pongo yo: dime los nombres de archivo);
+>    - en Architecture, el lugar para el diagrama de capas de Matias;
+>    - en Generic Engine, un link a EXTENSIBILITY.md;
+>    - una sección Design Patterns propia (patrón, para qué, link al archivo), armada con la tabla que ya existe;
+>    - SOLID Principles con un ejemplo corto de código real por cada principio;
+>    - Running Tests, AI Usage (resumen + link a AI_USAGE.md) y Contributing (resumen + link a CONTRIBUTING.md);
+>    - License: MIT, con un archivo LICENSE igual al de la API (copyright de los tres).
+> 4) AI_USAGE.md:
+>    - Critical Evaluation, el porcentaje: cuenta en git los commits sin merge con el trailer "Co-Authored-By: Claude" sobre el total y escríbelo como dato con su método, más una frase que diga qué hizo el equipo (decisiones de diseño, revisión, pruebas a mano).
+>    - Critical Evaluation, los errores: agrega los casos en que la IA se equivocó y se corrigió que ya aparecen en los "Team modifications" de las entradas y en docs/ai-usage/prompts/ (por ejemplo el margen del 3D de Sort que movía el tablero en #45), con el mismo formato.
+>    - La reflexión del equipo: deja un borrador corto que yo voy a corregir, y márcalo en el plan.
+>    - Lessons learned (AI-04, AI-06): una subsección con las lecciones y los prompts que mejor funcionaron, sacados de las entradas, en vez de editar las 20 entradas.
+>    - Tools Used (AI-03): en "Claude (chat)" agrega que lo usé para planificar las tareas, redactar los prompts y revisar los planes antes de aprobarlos.
+>    - Una entrada (o actualizar la que corresponda) para este trabajo de documentación, con el formato del archivo.
+>
+> Commits: uno por entregable (EXTENSIBILITY + diagrama; README + LICENSE; AI_USAGE), en Conventional Commits en inglés con tipo docs. Al final corre npm run lint, npm run format:check y npm test, y confirma que siguen en verde.
+>
+> Primero solo el plan: la lista de archivos, el índice del README nuevo (marcando qué secciones son nuevas y cuáles ya existían), los pasos de EXTENSIBILITY.md, qué va en el diagrama y cómo lo exportas, y los números que vas a poner en la Critical Evaluation. Cuando lo apruebe, impleméntalo.
+> </pasted_content id="a8ca">
+
+## 2026-12-13 15:56:13 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Revisé el SVG y la guía. Antes del commit 1:
+> 1. En el diagrama, el borde de la caja de Hexa Fill también tiene que ser punteado (como dice la leyenda). Vuelve a exportar el SVG.
+> 2. En EXTENSIBILITY.md, "What a variant is" dice "five types" pero la tabla tiene seis (TCell, TMove, TState, TStats, TProgress, TLevel): corrígelo.
+> Después haz el commit 1.
+>
+> Para el commit 2:
+> - Las 4 capturas ya están en docs/screenshots/. Están en español: debajo de la tabla pon una línea que diga que la interfaz se ve en español y que la app también está en inglés (Settings).
+> - En la sección "Hexagonal board" del README, la fila de HexBoard.neighbors / linesAlong dice **Iterator**: quita esa etiqueta (devuelven arreglos, no iteradores) y deja la descripción de que recorren el tablero sin mostrar cómo está guardado. No toques la entrada 007 de AI_USAGE.md: es el registro histórico.
+> Sigue con el commit 2 y para antes del commit 3, como quedamos.
+> </pasted_content id="a8ca">
+
+## 2026-12-13 16:12:43 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Reflexión del equipo, ponla tal cual en "Team reflection":
+>
+> AI made the team faster on work that is long but well defined: the repository harness, the test-suite rewrite (413 tests), the adapters and the screens. That is how four games on one generic engine fit into about three weeks. The cost moved to reviewing: every plan was read before approving it, and those reviews caught most design errors before any code existed, such as the 3D margin that would have moved the board during a match. The most serious errors were caught by people, not by the tests: two ways to play a move in the engine, levels read only from the bundled files, silent moves on the APK and the tray cut off on a short screen. A green test suite is not a working app; the app has to be opened in a browser and on a phone. The AI kept the rules we gave it in writing, but it did not question the design or check the spec on its own, so those decisions stayed with the team. Next time we would ask from the start for every test to be shown failing without its fix and for every screen to be tried on a phone.
+>
+> Y en la entrada 021, "Team modifications":
+> - Agrega que eligió Hexa Fill porque es el ejemplo de ENG-08 en el enunciado.
+> - Agrega que aceptó, después de revisarlos, los conteos de tests actualizados y la fila de sound-on-the-device.
+>
+> Después haz el commit 3 y corre npm run lint, npm run format:check y npm test.
+> </pasted_content id="a8ca">
+
+## 2026-12-13 16:16:32 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> En Tools Used, en la fila "Claude (chat)", deja como rol solo esto: "Planning and organising the tasks and helping to write and refine the prompts for Claude Code, making them clearer and more precise; converting the game's sounds to mp3 with ffmpeg".
+
+## 2026-12-13 16:21:58 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Matias fusionó en develop el PR #63 (refactor/domain-cleanup): visitors en vez de instanceof para los eventos (IGameEventVisitor, un *-event-visitor.ts por variante, accept() en cada evento, AppEventVisitor en main/sound-table.ts, que ahora es un objeto por nombre de handler) y para los gestos (IGestureVisitor); colores del dominio como color1…color8 (token-colors.ts los traduce); GameId movido a src/domain/game-id.ts e IClock a src/domain/engine/clock.ts.
+>
+> 1. Trae develop a esta rama con merge (no rebase): git fetch origin && git merge origin/develop. En los conflictos de README.md, AI_USAGE.md y mi archivo de prompts, deja las dos cosas: lo de Matias y lo mío. En el párrafo de "Adding a fifth variant" del README queda el link a EXTENSIBILITY.md. Antes de hacer el commit del merge, muéstrame qué conflictos hubo y cómo los resolviste.
+> 2. Después actualiza mis documentos al código nuevo, en un commit aparte:
+>    - EXTENSIBILITY.md: en el paso 1, Hexa Fill crea su IFillEventVisitor (extiende IGameEventVisitor) y cada evento suyo implementa accept(), con merge-event-visitor.ts como modelo. En el paso 4, la fila de sound-table.ts con la sintaxis nueva (cellPainted: SoundEffect.Move) y sumar IFillEventVisitor a AppEventVisitor. Los colores de los niveles son color1…color8. Si hace falta un gesto nuevo, su handler en IGestureVisitor. En "What is not modified", que los visitors de las otras variantes no cambian.
+>    - El diagrama: en la nota al costado agrega "its events and their visitor (IGameEventVisitor)". Vuelve a exportar el SVG.
+>    - README: agrega Visitor a la tabla de Design Patterns (eventos y gestos, con links a los archivos). Revisa que los ejemplos de SOLID y los links de mis secciones sigan coincidiendo con el código nuevo, y actualiza los conteos de tests si npm test da otros números.
+>    - AI_USAGE.md: en la entrada 021, una línea en Prompts y en Result sobre esta actualización.
+> 3. Verifica que todos los links de EXTENSIBILITY.md y del README apunten a archivos que existan, y que no quede ningún "domain/shared". Corre npm run lint, npm run format:check y npm test.
+> </pasted_content id="a8ca">
+
+## 2026-12-13 16:23:31 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> De acuerdo con la resolución, haz el commit del merge. Antes, revisa que ningún texto que hable de MI entrada (en README.md, AI_USAGE.md o EXTENSIBILITY.md) la siga llamando "Entry 021": ahora es 022. Después sigue con el commit que actualiza mis documentos al código nuevo.
+
+## 2026-12-13 16:28:11 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> En el README, sección "AI Usage Documentation", cambia el rol de Claude (chat) para que diga lo mismo que AI_USAGE.md: "to plan and organise the tasks and to help write and refine the prompts for Claude Code". Haz un commit solo con eso.
+
+## 2026-12-13 16:28:30 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> /open-pr
+
+## 2026-12-13 16:30:33 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> For Team Modifications:
+>
+> <pasted_content id="a8ca">
+> The team asked for documentation only (nothing in src/ or tests/), every name taken from the code, and the API's README as the model. Reviewing the plan, the team changed the example to Hexa Fill (the one ENG-08 suggests) so the guide also covers levels, limited the diagram to the six central extension points with the rest in a side note, removed Iterator from the patterns because neighbors() and linesAlong() return arrays, asked for Hexa Fit's moves as a simplified Command with undo explained as Memento, and asked to stop before each commit. After reviewing the diagram and the guide, the team asked for a visibly dashed border for Hexa Fill and fixed "five types" to six. The team took the four screenshots, wrote the team reflection and the role of Claude (chat), and accepted after review the refreshed test counts and the sound-on-the-device row. The team brought in develop after the domain cleanup (#63), checked how each conflict was resolved before the merge commit, and asked to update the guide, the diagram note and the patterns table to the event and gesture visitors and the numbered colours.
+> </pasted_content id="a8ca">
