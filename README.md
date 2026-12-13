@@ -1335,7 +1335,7 @@ type. The screens and the routes do not change.
 ## AI Usage Documentation
 
 The team uses **Claude Code** (Anthropic), with the models Claude Fable 5.2 and Claude Opus 5.5, as an
-implementation and consultation tool, and **Claude (chat)** to plan tasks, draft prompts and review plans.
+implementation and consultation tool, and **Claude (chat)** to plan and organise the tasks and to help write and refine the prompts for Claude Code.
 Claude Code has helped set up the repository harness (git hooks, CI, prompt logging), write the specification
 and testing rules, and implement the engine, the four variants, the screens, persistence and sync test first.
 Architecture, generics, patterns and principles are team decisions: the AI proposes plans and options, and the

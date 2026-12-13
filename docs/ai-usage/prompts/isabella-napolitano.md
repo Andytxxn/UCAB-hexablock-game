@@ -891,3 +891,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-13 16:23:31 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
 
 > De acuerdo con la resolución, haz el commit del merge. Antes, revisa que ningún texto que hable de MI entrada (en README.md, AI_USAGE.md o EXTENSIBILITY.md) la siga llamando "Entry 021": ahora es 022. Después sigue con el commit que actualiza mis documentos al código nuevo.
+
+## 2026-12-13 16:28:11 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> En el README, sección "AI Usage Documentation", cambia el rol de Claude (chat) para que diga lo mismo que AI_USAGE.md: "to plan and organise the tasks and to help write and refine the prompts for Claude Code". Haz un commit solo con eso.
