@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HexaBlock Suite game: diagrams</title>
+    <style>
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #1f1f1f;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      header,
+      section {
+        padding: 16px 24px;
+      }
+      header {
+        border-bottom: 1px solid #dddddd;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      p {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: #444444;
+      }
+      nav a {
+        margin-right: 16px;
+        font-size: 14px;
+      }
+      .frame {
+        overflow-x: auto;
+        border: 1px solid #dddddd;
+      }
+      .frame img {
+        display: block;
+        max-width: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>HexaBlock Suite game: diagrams</h1>
+      <p>
+        The layer and class diagrams are plain SVG: each file is both the image and its editable
+        source. Open one on its own to zoom.
+      </p>
+      <nav>
+        <a href="#layers">Clean Architecture layers</a>
+        <a href="#classes">Class diagram</a>
+        <a href="#extensibility">Extensibility</a>
+      </nav>
+    </header>
+    <section id="layers">
+      <h2>Clean Architecture layers (DIA-03)</h2>
+      <p>
+        <a href="clean-architecture.svg">clean-architecture.svg</a>: the four concentric layers, the
+        generic engine and the four variants in the entities ring, the ports on the borders, and
+        dependencies pointing inward.
+      </p>
+      <div class="frame">
+        <img
+          src="clean-architecture.svg"
+          width="1800"
+          height="1420"
+          alt="Clean Architecture layer diagram of the HexaBlock Suite game"
+        />
+      </div>
+    </section>
+    <section id="classes">
+      <h2>Class diagram (DIA-02)</h2>
+      <p>
+        <a href="class-diagram.svg">class-diagram.svg</a>: the generic engine, one column per
+        variant with the «bind» of every generic parameter, use cases, ports, aspects, presenters
+        and adapters, with relations, layers and patterns. Low-level UI is left out.
+      </p>
+      <div class="frame">
+        <img
+          src="class-diagram.svg"
+          width="3850"
+          height="4536"
+          alt="UML class diagram of the HexaBlock Suite game"
+        />
+      </div>
+    </section>
+    <section id="extensibility">
+      <h2>Extensibility diagram (DIA-04)</h2>
+      <p>
+        <a href="extensibility.svg">extensibility.svg</a> (source:
+        <a href="extensibility.puml">extensibility.puml</a>): the engine in the centre, the four
+        variants as extensions and the extension points of a fifth one. It goes with
+        <a href="../EXTENSIBILITY.md">docs/EXTENSIBILITY.md</a>.
+      </p>
+      <div class="frame">
+        <img
+          src="extensibility.svg"
+          width="2599"
+          height="885"
+          alt="Extensibility diagram of the HexaBlock Suite game"
+        />
+      </div>
+    </section>
+  </body>
+</html>

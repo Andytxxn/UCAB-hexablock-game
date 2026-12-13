@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HexaBlock Suite game: Clean Architecture layer diagram (DIA-03, ARC-01..ARC-07).
+  Plain SVG, no drawing tool needed: this file is both the README image and its editable source.
+  Every name below is a real class, interface, function or folder under src/.
+  Arrows are source-code dependencies; every one points toward the centre.
+  The generic engine and the four variants are both in ring 1 (src/domain).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1420" viewBox="0 0 1800 1420"
+     font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <title>HexaBlock Suite game: Clean Architecture layers</title>
+  <defs>
+    <style>
+      text { fill: #1f1f1f; }
+      .title { font-size: 22px; font-weight: bold; }
+      .layer { font-size: 17px; font-weight: bold; }
+      .head { font-size: 13px; font-weight: bold; }
+      .small { font-size: 12px; }
+      .note { font-size: 12px; fill: #444444; }
+      .bind { font-size: 12px; fill: #6b2c2a; }
+      .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .fw-box { fill: #ffffff; stroke: #2f5597; stroke-width: 1.2; }
+      .ad-box { fill: #ffffff; stroke: #548235; stroke-width: 1.2; }
+      .uc-box { fill: #ffffff; stroke: #c0504d; stroke-width: 1.2; }
+      .en-box { fill: #ffffff; stroke: #b8860b; stroke-width: 1.2; }
+      .port { fill: #ffffff; stroke: #c0504d; stroke-width: 1.6; stroke-dasharray: 5 3; }
+      .dport { fill: #ffffff; stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 5 3; }
+      .dep { stroke: #333333; stroke-width: 1.4; fill: none; }
+      .impl { stroke: #333333; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+      .ext { stroke: #333333; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9"
+            orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+    <marker id="hollow" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12"
+            orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1800" height="1420" fill="#ffffff"/>
+  <text x="20" y="38" class="title">HexaBlock Suite game: Clean Architecture (four concentric layers, one generic engine, four variants)</text>
+
+  <!-- ===================== 4. Frameworks & drivers ===================== -->
+  <rect x="20" y="56" width="1760" height="1215" rx="22" fill="#dbe7f6" stroke="#2f5597" stroke-width="2"/>
+  <text x="40" y="80" class="layer">4 · Frameworks &amp; drivers</text>
+
+  <g>
+    <rect x="40" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="142.5" y="110" text-anchor="middle" class="head">React Native + Expo SDK 58</text>
+    <text x="142.5" y="128" text-anchor="middle" class="small">UI runtime: Android, iOS, web</text>
+
+    <rect x="255" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="357.5" y="110" text-anchor="middle" class="head">expo-router</text>
+    <text x="357.5" y="128" text-anchor="middle" class="small">file routes of src/app</text>
+
+    <rect x="470" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="572.5" y="110" text-anchor="middle" class="head">expo-sqlite + Drizzle ORM</text>
+    <text x="572.5" y="128" text-anchor="middle" class="small">local progress and settings</text>
+
+    <rect x="685" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="787.5" y="110" text-anchor="middle" class="head">expo-secure-store</text>
+    <text x="787.5" y="128" text-anchor="middle" class="small">encrypted session (JWT)</text>
+
+    <rect x="900" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="1002.5" y="110" text-anchor="middle" class="head">fetch → UCAB-hexablock-api</text>
+    <text x="1002.5" y="128" text-anchor="middle" class="small">auth, progress, levels, ranking</text>
+
+    <rect x="1115" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="1217.5" y="110" text-anchor="middle" class="head">zod · i18next</text>
+    <text x="1217.5" y="128" text-anchor="middle" class="small">validation · Spanish and English</text>
+
+    <rect x="1330" y="90" width="205" height="48" rx="6" class="fw-box"/>
+    <text x="1432.5" y="110" text-anchor="middle" class="head">expo-audio</text>
+    <text x="1432.5" y="128" text-anchor="middle" class="small">music and sound effects</text>
+
+    <rect x="1545" y="90" width="215" height="48" rx="6" class="fw-box"/>
+    <text x="1652.5" y="110" text-anchor="middle" class="head">react-native-svg</text>
+    <text x="1652.5" y="128" text-anchor="middle" class="small">+ gesture-handler, reanimated</text>
+  </g>
+
+  <!-- Composition root and routes: ring 4, they depend on every inner ring -->
+  <rect x="40" y="1179" width="1180" height="78" rx="6" class="fw-box"/>
+  <text x="56" y="1199" class="head">src/main · composition root (the only place that names the four variants together)</text>
+  <text x="56" y="1218" class="small">VariantRegistry (gameId → GameViewModel) · LevelCatalog · UseCaseByGame · variant-factories · progress-repositories · backend · save-progress · sign-out · preferences · audio · games</text>
+  <text x="56" y="1236" class="small">Binds each port to its adapter and wraps use cases in aspects: Logging(Authorization(GetLeaderboard | SyncProgress)) · SyncAfterSave(Logging(SaveProgress)) · Logging(Login | Register | SignOut)</text>
+  <text x="56" y="1251" class="note">A fifth variant is one more entry in each map: no engine, use case or screen changes (docs/EXTENSIBILITY.md).</text>
+  <line x1="630" y1="1179" x2="630" y2="1167" class="dep" marker-end="url(#arrow)"/>
+  <text x="642" y="1176" class="note halo">wires all inner layers</text>
+
+  <rect x="1235" y="1179" width="525" height="78" rx="6" class="fw-box"/>
+  <text x="1251" y="1199" class="head">src/app · expo-router routes</text>
+  <text x="1251" y="1218" class="small">index (home) · welcome · account · settings · ranking</text>
+  <text x="1251" y="1236" class="small">games/[gameId]/levels · games/[gameId]/play</text>
+  <text x="1251" y="1251" class="note">Each route takes what it needs from src/main and renders one screen.</text>
+  <line x1="1497" y1="1179" x2="1497" y2="1167" class="dep" marker-end="url(#arrow)"/>
+
+  <!-- ===================== 3. Interface adapters ===================== -->
+  <rect x="60" y="152" width="1680" height="1013" rx="20" fill="#e2efd9" stroke="#548235" stroke-width="2"/>
+  <text x="76" y="176" class="layer">3 · Interface adapters</text>
+
+  <!-- Driving adapters: src/presentation -->
+  <text x="75" y="206" class="head">src/presentation</text>
+  <text x="75" y="222" class="note">driving adapters: the React Native UI</text>
+
+  <rect x="75" y="236" width="250" height="104" rx="5" class="ad-box"/>
+  <text x="87" y="256" class="head">screens/</text>
+  <text x="87" y="276" class="small">HomeScreen · WelcomeScreen</text>
+  <text x="87" y="293" class="small">LevelsScreen · MatchScreen</text>
+  <text x="87" y="310" class="small">RankingScreen (per game and per level)</text>
+  <text x="87" y="327" class="small">AccountScreen · SettingsScreen</text>
+
+  <rect x="75" y="352" width="250" height="136" rx="5" class="ad-box"/>
+  <text x="87" y="372" class="head">viewmodel/ · written once</text>
+  <text x="87" y="392" class="small">IVariantModule</text>
+  <text x="87" y="409" class="small">GameViewModel&lt;TMove, TState,</text>
+  <text x="87" y="426" class="small">    TStats, TLevel&gt;</text>
+  <text x="87" y="443" class="small">LevelList&lt;TStats, TLevel&gt;</text>
+  <text x="87" y="460" class="small">Gesture · IGestureVisitor&lt;T&gt;</text>
+  <text x="87" y="477" class="small">GameView · MatchSummary</text>
+
+  <rect x="75" y="500" width="250" height="124" rx="5" class="ad-box"/>
+  <text x="87" y="520" class="head">variants/ · one of each per game</text>
+  <text x="87" y="540" class="small">IStatePresenter&lt;TState, TStats, TLevel&gt;</text>
+  <text x="87" y="557" class="small">  Lines · Merge · Sort · FitPresenter</text>
+  <text x="87" y="574" class="small">IGestureMapper&lt;TMove, TState&gt;</text>
+  <text x="87" y="591" class="small">  Lines · Merge · Sort ·</text>
+  <text x="87" y="608" class="small">  FitGestureMapper</text>
+
+  <rect x="75" y="636" width="250" height="100" rx="5" class="ad-box"/>
+  <text x="87" y="656" class="head">components/ · hooks/ · theme/ · i18n/</text>
+  <text x="87" y="676" class="small">BoardRenderer · PieceTray · HexCell</text>
+  <text x="87" y="693" class="small">LevelChips · Podium · MatchEnd</text>
+  <text x="87" y="710" class="small">useVariantModule · useFilm</text>
+  <text x="87" y="727" class="small">colours, fonts · es.json, en.json</text>
+
+  <text x="75" y="766" class="note">presentation and infrastructure sit in the same</text>
+  <text x="75" y="782" class="note">ring and never import each other: they meet</text>
+  <text x="75" y="798" class="note">through the ports, wired in src/main.</text>
+  <text x="75" y="830" class="note">No shared screen, use case or engine class has</text>
+  <text x="75" y="846" class="note">a conditional on the variant: it only gets a</text>
+  <text x="75" y="862" class="note">gameId, an IVariantModule and input ports.</text>
+
+  <!-- Driven adapters: src/infrastructure -->
+  <text x="1500" y="206" class="head">src/infrastructure</text>
+  <text x="1500" y="222" class="note">driven adapters</text>
+
+  <rect x="1500" y="258" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="278" text-anchor="middle">SqliteProgressRepository</text>
+  <rect x="1500" y="298" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="318" text-anchor="middle">HttpProgressGateway</text>
+  <rect x="1500" y="338" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="358" text-anchor="middle">ConfiguredLevelRepository</text>
+  <rect x="1500" y="378" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="398" text-anchor="middle">HttpLeaderboardGateway</text>
+  <rect x="1500" y="418" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="438" text-anchor="middle">HttpAuthGateway</text>
+  <rect x="1500" y="458" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="478" text-anchor="middle">SecureStoreAuthSession</text>
+  <rect x="1500" y="498" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="518" text-anchor="middle">KvPreferencesRepository</text>
+  <rect x="1500" y="538" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="558" text-anchor="middle">ExpoSoundPlayer</text>
+  <rect x="1500" y="578" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="598" text-anchor="middle">ConsoleLogger</text>
+
+  <rect x="1500" y="641" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="661" text-anchor="middle">SystemClock</text>
+  <rect x="1500" y="681" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="701" text-anchor="middle">CounterBasedRandom</text>
+  <rect x="1500" y="721" width="225" height="30" rx="5" class="ad-box"/>
+  <text x="1612.5" y="741" text-anchor="middle">MathRandomSeedSource</text>
+
+  <rect x="1500" y="776" width="225" height="218" rx="5" class="ad-box"/>
+  <text x="1612.5" y="796" text-anchor="middle" class="head">Support of the adapters</text>
+  <text x="1512" y="816" class="small">HttpClient (Bearer token, zod)</text>
+  <text x="1512" y="833" class="small">IProgressMapper&lt;TProgress&gt;:</text>
+  <text x="1512" y="850" class="small">  Endless · LevelProgressMapper</text>
+  <text x="1512" y="867" class="small">JsonProgressSerializer</text>
+  <text x="1512" y="884" class="small">ILevelDecoder&lt;TLevel&gt;:</text>
+  <text x="1512" y="901" class="small">  FitLevelDecoder · SortLevelDecoder</text>
+  <text x="1512" y="918" class="small">ILevelSource: Bundled · Http ·</text>
+  <text x="1512" y="935" class="small">  Cached · FallbackLevelSource</text>
+  <text x="1512" y="952" class="small">WebStorageStore (web session)</text>
+  <text x="1512" y="969" class="small">persistence/schema.ts (Drizzle)</text>
+  <text x="1512" y="986" class="small">levels: assets/levels/*.json</text>
+
+  <!-- ===================== 2. Use cases ===================== -->
+  <rect x="420" y="204" width="960" height="934" rx="18" fill="#fbe0df" stroke="#c0504d" stroke-width="2"/>
+  <text x="630" y="228" class="layer">2 · Use cases · src/application</text>
+
+  <!-- Input port on the border between rings 3 and 2 -->
+  <text x="425" y="246" text-anchor="middle" class="head halo">Input port (ports/in)</text>
+  <rect x="345" y="258" width="160" height="30" rx="5" class="port"/>
+  <text x="425" y="278" text-anchor="middle">IUseCase&lt;TIn, TOut&gt;</text>
+  <text x="425" y="306" text-anchor="middle" class="note halo">every use case and</text>
+  <text x="425" y="321" text-anchor="middle" class="note halo">every aspect is one</text>
+
+  <!-- Output ports on the border between rings 2 and 3 -->
+  <text x="1380" y="246" text-anchor="middle" class="head halo">Output ports (ports/out)</text>
+  <rect x="1280" y="258" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="278" text-anchor="middle" class="small">IProgressRepository&lt;TProgress&gt;</text>
+  <rect x="1280" y="298" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="318" text-anchor="middle" class="small">IProgressGateway&lt;TProgress&gt;</text>
+  <rect x="1280" y="338" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="358" text-anchor="middle" class="small">ILevelRepository&lt;TLevel&gt;</text>
+  <rect x="1280" y="378" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="398" text-anchor="middle" class="small">ILeaderboardGateway</text>
+  <rect x="1280" y="418" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="438" text-anchor="middle" class="small">IAuthGateway</text>
+  <rect x="1280" y="458" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="478" text-anchor="middle" class="small">IAuthSession</text>
+  <rect x="1280" y="498" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="518" text-anchor="middle" class="small">IPreferencesRepository</text>
+  <rect x="1280" y="538" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="558" text-anchor="middle" class="small">ISoundPlayer</text>
+  <rect x="1280" y="578" width="200" height="30" rx="5" class="port"/>
+  <text x="1380" y="598" text-anchor="middle" class="small">ILogger</text>
+
+  <!-- Use cases -->
+  <text x="520" y="250" class="note">use-cases/ · generic or parameterised by the variant's factory: never one use case per game</text>
+  <rect x="520" y="258" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="278" text-anchor="middle" class="small">StartGameUseCase</text>
+  <rect x="765" y="258" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="278" text-anchor="middle" class="small">ApplyMoveUseCase</text>
+  <rect x="1010" y="258" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="1126" y="278" text-anchor="middle" class="small">SaveProgressUseCase</text>
+
+  <rect x="520" y="296" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="316" text-anchor="middle" class="small">UndoMoveUseCase</text>
+  <rect x="765" y="296" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="316" text-anchor="middle" class="small">RedoMoveUseCase</text>
+  <rect x="1010" y="296" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="1126" y="316" text-anchor="middle" class="small">GetBestResultUseCase</text>
+
+  <rect x="520" y="334" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="354" text-anchor="middle" class="small">SyncProgressUseCase</text>
+  <rect x="765" y="334" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="354" text-anchor="middle" class="small">ResetProgressUseCase</text>
+  <rect x="1010" y="334" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="1126" y="354" text-anchor="middle" class="small">SignOutUseCase</text>
+
+  <rect x="520" y="372" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="392" text-anchor="middle" class="small">GetLevelsUseCase</text>
+  <rect x="765" y="372" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="392" text-anchor="middle" class="small">GetLeaderboardUseCase (game, level?)</text>
+  <rect x="1010" y="372" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="1126" y="392" text-anchor="middle" class="small">LoginUseCase</text>
+
+  <rect x="520" y="410" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="430" text-anchor="middle" class="small">RegisterUseCase</text>
+  <rect x="765" y="410" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="430" text-anchor="middle" class="small">GetPreferencesUseCase</text>
+  <rect x="1010" y="410" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="1126" y="430" text-anchor="middle" class="small">SavePreferencesUseCase</text>
+
+  <!-- Aspects and listener -->
+  <text x="520" y="466" class="note">listeners/ · observer of the event bus</text>
+  <text x="765" y="466" class="note">aspects/ · AOP with the Decorator pattern, over any IUseCase</text>
+  <rect x="520" y="474" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="494" text-anchor="middle" class="small">SoundEffectListener&lt;TVisitor&gt;</text>
+  <rect x="765" y="474" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="494" text-anchor="middle" class="small" font-style="italic">UseCaseDecorator&lt;TIn, TOut&gt;</text>
+  <rect x="520" y="530" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="636" y="550" text-anchor="middle" class="small">LoggingDecorator</text>
+  <rect x="765" y="530" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="881" y="550" text-anchor="middle" class="small">AuthorizationDecorator</text>
+  <rect x="1010" y="530" width="232" height="30" rx="5" class="uc-box"/>
+  <text x="1126" y="550" text-anchor="middle" class="small">SyncAfterSaveDecorator</text>
+  <path d="M636,530 V518 H1126 V530 M881,530 V518" class="ext"/>
+  <line x1="881" y1="518" x2="881" y2="504" class="ext" marker-end="url(#hollow)"/>
+
+  <!-- ===================== 1. Entities ===================== -->
+  <rect x="530" y="590" width="740" height="528" rx="16" fill="#fff2c4" stroke="#b8860b" stroke-width="2"/>
+  <text x="546" y="614" class="layer">1 · Entities · src/domain</text>
+
+  <!-- The generic engine -->
+  <rect x="546" y="627" width="634" height="196" rx="6" class="en-box"/>
+  <text x="561" y="647" class="head">Generic engine · engine/, hex/, pieces/, progress/, levels/ (knows no variant)</text>
+  <text x="561" y="667" class="small">GameEngine&lt;TCell, TMove, TState, TStats&gt; · IMatch · IPlayable · IUndoable</text>
+  <text x="561" y="685" class="small">UndoableMatch · SnapshotHistory · Snapshot (undo and redo)</text>
+  <text x="561" y="703" class="small">IGameVariantFactory · BaseVariantFactory&lt;TCell, TMove, TState, TStats, TProgress, TLevel&gt;</text>
+  <text x="561" y="721" class="small">IGameRules&lt;TCell, TMove, TState&gt; · IScoringPolicy&lt;TStats&gt; · GameState&lt;TCell&gt; · IMove</text>
+  <text x="561" y="739" class="small">HexBoard&lt;TCell&gt; · HexCoord · HexDirection · Piece · IBoardShape (HexagonShape, FigureShape)</text>
+  <text x="561" y="757" class="small">IPieceSource&lt;TPiece, TCursor&gt; · RandomPieceSource · GameEventBus · GameEvent · IGameEventVisitor</text>
+  <text x="561" y="775" class="small">IProgressModel&lt;TProgress, TStats&gt; · HighScoreProgressModel · LevelProgressModel · LevelRecord</text>
+  <text x="561" y="793" class="small">ILevelUnlockPolicy · LevelDefinition · LevelBuilder&lt;TLevel&gt; · GameId</text>
+  <text x="561" y="812" class="note">plain TypeScript: no React Native, Expo, Drizzle, zod or network</text>
+
+  <!-- Ports the domain itself declares, on the border of ring 1 -->
+  <text x="1270" y="634" text-anchor="middle" class="head halo">Ports of the domain</text>
+  <rect x="1200" y="641" width="140" height="30" rx="5" class="dport"/>
+  <text x="1270" y="661" text-anchor="middle">IClock</text>
+  <rect x="1200" y="681" width="140" height="30" rx="5" class="dport"/>
+  <text x="1270" y="701" text-anchor="middle">IRandom</text>
+  <rect x="1200" y="721" width="140" height="30" rx="5" class="dport"/>
+  <text x="1270" y="741" text-anchor="middle">ISeedSource</text>
+  <text x="1270" y="770" text-anchor="middle" class="note halo">the rules and the scoring</text>
+  <text x="1270" y="785" text-anchor="middle" class="note halo">need them, so the domain</text>
+  <text x="1270" y="800" text-anchor="middle" class="note halo">declares them</text>
+
+  <!-- The four variants -->
+  <rect x="546" y="853" width="168" height="253" rx="6" class="en-box"/>
+  <text x="556" y="873" class="head">Hexa Lines</text>
+  <text x="556" y="889" class="note">variants/hexa-lines</text>
+  <text x="556" y="909" class="bind">TCell → Color</text>
+  <text x="556" y="926" class="small">HexaLinesFactory</text>
+  <text x="556" y="943" class="small">LinesRules · LinesScoring</text>
+  <text x="556" y="960" class="small">LinesState · LinesStats</text>
+  <text x="556" y="977" class="small">PlacePieceMove</text>
+  <text x="556" y="994" class="small">Tray · TraySlot · TrayPiece</text>
+  <text x="556" y="1011" class="small">TrayDealer · LinesConfig</text>
+  <text x="556" y="1028" class="small">PiecePlaced · LinesCleared</text>
+  <text x="556" y="1045" class="small">ILinesEventVisitor</text>
+
+  <rect x="726" y="853" width="168" height="253" rx="6" class="en-box"/>
+  <text x="736" y="873" class="head">Hexa Merge</text>
+  <text x="736" y="889" class="note">variants/hexa-merge</text>
+  <text x="736" y="909" class="bind">TCell → NumberTile</text>
+  <text x="736" y="926" class="small">HexaMergeFactory</text>
+  <text x="736" y="943" class="small">MergeRules · MergeScoring</text>
+  <text x="736" y="960" class="small">MergeState · MergeStats</text>
+  <text x="736" y="977" class="small">SlideMove</text>
+  <text x="736" y="994" class="small">NumberTile · IMergeable&lt;T&gt;</text>
+  <text x="736" y="1011" class="small">LineSlider&lt;T&gt; · TileDrop</text>
+  <text x="736" y="1028" class="small">TilesSlid · TilesMerged</text>
+  <text x="736" y="1045" class="small">IMergeEventVisitor</text>
+  <text x="736" y="1062" class="small">MergeConfig</text>
+
+  <rect x="906" y="853" width="168" height="253" rx="6" class="en-box"/>
+  <text x="916" y="873" class="head">Hexa Sort</text>
+  <text x="916" y="889" class="note">variants/hexa-sort</text>
+  <text x="916" y="909" class="bind">TCell → ColorStack</text>
+  <text x="916" y="926" class="small">HexaSortFactory</text>
+  <text x="916" y="943" class="small">SortRules · SortScoring</text>
+  <text x="916" y="960" class="small">SortState · SortStats</text>
+  <text x="916" y="977" class="small">PlaceStackMove</text>
+  <text x="916" y="994" class="small">ColorStack</text>
+  <text x="916" y="1011" class="small">TransferCascade</text>
+  <text x="916" y="1028" class="small">RandomStackSource</text>
+  <text x="916" y="1045" class="small">StackPlaced · StackCleared</text>
+  <text x="916" y="1062" class="small">TokensTransferred</text>
+  <text x="916" y="1079" class="small">ISortEventVisitor</text>
+  <text x="916" y="1096" class="small">SortLevel · SortLevelBuilder</text>
+
+  <rect x="1086" y="853" width="168" height="253" rx="6" class="en-box"/>
+  <text x="1096" y="873" class="head">Hexa Fit</text>
+  <text x="1096" y="889" class="note">variants/hexa-fit</text>
+  <text x="1096" y="909" class="bind">TCell → PieceId</text>
+  <text x="1096" y="926" class="small">HexaFitFactory</text>
+  <text x="1096" y="943" class="small">FitRules · FitScoring</text>
+  <text x="1096" y="960" class="small">FitState · FitStats</text>
+  <text x="1096" y="977" class="small">IFitMove: Place, Remove,</text>
+  <text x="1096" y="994" class="small">  RotateFitPieceMove</text>
+  <text x="1096" y="1011" class="small">FitPiece</text>
+  <text x="1096" y="1028" class="small">FitPiecePlaced, Removed,</text>
+  <text x="1096" y="1045" class="small">  Rotated</text>
+  <text x="1096" y="1062" class="small">IFitEventVisitor</text>
+  <text x="1096" y="1079" class="small">FitLevel · FitLevelBuilder</text>
+
+  <!-- Each variant binds and implements the generic types of the engine (same ring) -->
+  <line x1="630" y1="853" x2="630" y2="823" class="impl" marker-end="url(#hollow)"/>
+  <line x1="810" y1="853" x2="810" y2="823" class="impl" marker-end="url(#hollow)"/>
+  <line x1="990" y1="853" x2="990" y2="823" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1170" y1="853" x2="1170" y2="823" class="impl" marker-end="url(#hollow)"/>
+  <text x="642" y="843" class="note halo">bind the generic types</text>
+
+  <!-- ===================== Dependency arrows (all inward) ===================== -->
+  <!-- Screens and the view model call the input port -->
+  <line x1="325" y1="273" x2="345" y2="273" class="dep" marker-end="url(#arrow)"/>
+  <path d="M325,420 H360 V288" class="dep" marker-end="url(#arrow)"/>
+  <!-- Presenters and gesture mappers read the state and build the moves of their variant -->
+  <path d="M325,575 H528" class="dep" marker-end="url(#arrow)"/>
+  <text x="335" y="569" class="note halo">show the state,</text>
+  <text x="335" y="592" class="note halo">build the moves</text>
+
+  <!-- Driven adapters implement the output ports -->
+  <line x1="1500" y1="273" x2="1480" y2="273" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="313" x2="1480" y2="313" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="353" x2="1480" y2="353" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="393" x2="1480" y2="393" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="433" x2="1480" y2="433" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="473" x2="1480" y2="473" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="513" x2="1480" y2="513" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="553" x2="1480" y2="553" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="593" x2="1480" y2="593" class="impl" marker-end="url(#hollow)"/>
+  <!-- ...and the ports of the domain -->
+  <line x1="1500" y1="656" x2="1340" y2="656" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="696" x2="1340" y2="696" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1500" y1="736" x2="1340" y2="736" class="impl" marker-end="url(#hollow)"/>
+
+  <!-- Use cases depend on the output ports and on the entities -->
+  <path d="M1280,273 H1264 V593 H1280" class="dep"/>
+  <line x1="1242" y1="311" x2="1262" y2="311" class="dep" marker-end="url(#arrow)"/>
+  <text x="1380" y="836" text-anchor="middle" class="note halo">use cases depend only on</text>
+  <text x="1380" y="851" text-anchor="middle" class="note halo">the output ports (DIP)</text>
+  <line x1="881" y1="560" x2="881" y2="588" class="dep" marker-end="url(#arrow)"/>
+  <text x="893" y="580" class="note">use only the engine's abstractions: IGameVariantFactory, IMatch…</text>
+
+  <!-- ===================== Legend ===================== -->
+  <text x="20" y="1300" class="head">Legend</text>
+  <rect x="20" y="1312" width="26" height="18" rx="3" fill="#fff2c4" stroke="#b8860b"/>
+  <text x="54" y="1326">1 · Entities (domain: engine + variants)</text>
+  <rect x="330" y="1312" width="26" height="18" rx="3" fill="#fbe0df" stroke="#c0504d"/>
+  <text x="364" y="1326">2 · Use cases (application)</text>
+  <rect x="570" y="1312" width="26" height="18" rx="3" fill="#e2efd9" stroke="#548235"/>
+  <text x="604" y="1326">3 · Interface adapters</text>
+  <rect x="790" y="1312" width="26" height="18" rx="3" fill="#dbe7f6" stroke="#2f5597"/>
+  <text x="824" y="1326">4 · Frameworks &amp; drivers</text>
+  <rect x="1030" y="1312" width="26" height="18" rx="3" class="port"/>
+  <text x="1064" y="1326">Port of the use-case layer</text>
+  <rect x="1260" y="1312" width="26" height="18" rx="3" class="dport"/>
+  <text x="1294" y="1326">Port declared in the domain</text>
+
+  <line x1="20" y1="1358" x2="60" y2="1358" class="dep" marker-end="url(#arrow)"/>
+  <text x="70" y="1363">depends on (imports / calls)</text>
+  <line x1="290" y1="1358" x2="330" y2="1358" class="impl" marker-end="url(#hollow)"/>
+  <text x="340" y="1363">implements (adapter → port, variant → engine)</text>
+  <line x1="660" y1="1358" x2="700" y2="1358" class="ext" marker-end="url(#hollow)"/>
+  <text x="710" y="1363">extends</text>
+  <text x="800" y="1363" class="note">Every arrow points toward the centre. tests/architecture/dependency-rule.test.ts fails on any outward or framework import in rings 1 and 2.</text>
+  <text x="20" y="1393" class="note">Plain SVG; the source of truth is src/. Ports: src/application/ports/{in,out}, src/domain/{engine/clock,pieces/random,pieces/seed-source} · Aspects: src/application/aspects · Adapters: src/presentation, src/infrastructure · Class diagram: class-diagram.svg</text>
+</svg>
