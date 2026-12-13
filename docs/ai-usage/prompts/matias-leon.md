@@ -745,3 +745,18 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > > node scripts/start.mjs 7
 >
 > Invalid project root: C:\Users\matia\Projects\HexaBlock\UCAB-hexablock-game\7
+## 2026-12-13 17:52:19 UTC-04:00 · `docs/architecture-diagrams` · session `e7ab02a2`
+
+> guiate por como fueron creados los diagramas de clean arquitectura y clases html y svg de la api, y crea los diagramas para game siguiendo ese mismo disenio, recuerda que no debes colocar todas las clases como lases de UI de bajo nivel (widgets individuales); enfocarse en la lógica de negocio. sigue lo pedido por el enunciado.
+
+## 2026-12-13 17:52:19 UTC-04:00 · `docs/architecture-diagrams` · session `e7ab02a2`
+
+> continua, pero antes, haz pull del repo ya que se incluyeron cambios nuevos que deben verse reflejados en el diagrama, sobre todo la parte de leaderboard por nivel.
+
+## 2026-12-13 17:52:19 UTC-04:00 · `docs/architecture-diagrams` · session `e7ab02a2`
+
+> nombras algunos servicios de dominio en el diagrama de clases, explicame por que dices que son servicios de dominio
+
+## 2026-12-13 17:52:19 UTC-04:00 · `docs/architecture-diagrams` · session `e7ab02a2`
+
+> quita el estereotipo de servicio de dominio de las cuatro y abre el pr
