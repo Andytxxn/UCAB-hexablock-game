@@ -407,16 +407,18 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 019 — Ranking screen
 
-- **Dates:** 2026-12-12 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/leaderboard-screen`
-- **Task:** Show the leaderboard of each game in the app, over the existing `GetLeaderboardUseCase` (SPEC §10, TST-10, TST-11, FUN-11).
+- **Dates:** 2026-12-12 to 2026-12-13 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/leaderboard-screen`, `feature/ranking-per-level`
+- **Task:** Show the leaderboard of each game, and of each level in the level-based games, in the app, over the existing `GetLeaderboardUseCase` (SPEC §10, TST-10, TST-11, FUN-11).
 - **Tool:** Claude Code — Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/andytxxn.md`](docs/ai-usage/prompts/andytxxn.md)):
   - 2026-12-12: plan first, then build a `/ranking` route and screen that receives the use case by props, a "Ranking" button on home, a tab per game with its game-wide top 20, a podium and a list, the loading, empty, no-session and network-error states, texts in both languages, UI tests over a double of the use case and the docs, with the existing theme and no change to the domain, the variants or the existing use cases.
   - 2026-12-12: approve the plan with a 60 s timeout for the ranking only, in `src/main/backend.ts`, committed with the scope the repository uses for `src/main`.
+  - 2026-12-13: plan first, then add the ranking per level: under the tabs of a game with levels, "Overall" and a chip per level taken from the existing level catalog, back to "Overall" when the game changes, with no conditional per game, the same design and states, UI tests and docs, and no change to the API, the domain, the variants or the existing use cases.
 - **Result obtained:**
   - `RankingScreen`, `Podium`, the route, the home button and 13 UI tests through `RankingTestAPI`, written before the code. While planning, the AI found that `HttpClient` gives up after 10 s, before the API on Render wakes up (about 50 s), and offered two ways out. The screens were checked with screenshots in the browser, with fake data.
   - The ranking's own `HttpClient` with a 60 s timeout, and an integration test that failed with `NetworkError` before the change. Lint, typecheck and the 377 tests passed.
-- **Team modifications:** Andrea Torres: Matias Leon asked for a screen to show the leaderboard. Andrea set the scope (display only; no change to the domain, the variants or the existing use cases) and designed the screen from a mockup of her own (one Ranking screen with a tab per game, the colour of each game, a podium and a list), simplified to rank, username and score. Reviewing the plan, she chose a 60 s timeout for the ranking only, over leaving the 10 s and asking the player to retry, and corrected the commit scope proposed for it.
+  - `LevelChips` and the `levelsOf` prop of `RankingScreen`, which the route fills from `LEVELS`; 10 UI tests written before the code and one integration test on which games offer levels. If the levels cannot be loaded, the game's own ranking still works. Checked with screenshots in the browser, with fake data. Lint, typecheck and the 425 tests passed.
+- **Team modifications:** Andrea Torres: Matias Leon asked for a screen to show the leaderboard. Andrea set the scope (display only; no change to the domain, the variants or the existing use cases) and designed the screen from a mockup of her own (one Ranking screen with a tab per game, the colour of each game, a podium and a list), simplified to rank, username and score. Reviewing the plan, she chose a 60 s timeout for the ranking only, over leaving the 10 s and asking the player to retry, and corrected the commit scope proposed for it. For the ranking per level, Andrea Torres: Noticed that the ranking screen did not show the per-level leaderboard that statement 5.2 requires for the level games. Proposed it to the team together with an all-games overview; the team chose only the per-level ranking, since the overview is not required and could confuse players.
 
 ### Entry 020 — UI polish and animations
 
