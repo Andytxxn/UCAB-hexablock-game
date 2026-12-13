@@ -1,4 +1,5 @@
 import { CounterBasedRandom } from '@/infrastructure/system/counter-based-random';
+import { FixedSeedSource, configuredSeedSource } from '@/infrastructure/system/fixed-seed-source';
 
 const drawsOf = (seed: number, count: number): number[] =>
   Array.from({ length: count }, (_, draw) => new CounterBasedRandom().at(seed, draw));
@@ -37,5 +38,30 @@ describe('Seeded random generator of the app (MRG-08)', () => {
 
     // Assert: about 1000 per bucket; 10% slack is far beyond chance for a decent generator
     expect(buckets.filter((count) => count > 900 && count < 1100)).toHaveLength(10);
+  });
+
+  it('should_start_every_match_from_the_seed_of_the_start_command_when_it_gives_one', () => {
+    // Arrange
+    const seeds = configuredSeedSource('7', new FixedSeedSource(99));
+
+    // Act
+    const drawn = [seeds.next(), seeds.next()];
+
+    // Assert
+    expect(drawn).toEqual([7, 7]);
+  });
+
+  it.each([
+    ['no seed', undefined],
+    ['a seed that is not a number', 'seven'],
+  ])('should_leave_the_seed_to_the_app_when_the_start_command_gives_%s', (_case, configured) => {
+    // Arrange
+    const ofTheApp = new FixedSeedSource(99);
+
+    // Act
+    const seeds = configuredSeedSource(configured, ofTheApp);
+
+    // Assert
+    expect(seeds.next()).toBe(99);
   });
 });

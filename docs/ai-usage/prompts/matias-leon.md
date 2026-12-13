@@ -731,6 +731,20 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 
 > haz los commits y abre los PR en ambos repos
 
+## 2026-12-13 18:11:01 UTC-04:00 · `feature/match-seed-from-command` · session `e7ab02a2`
+
+> tambien otra cosa importante es como hacer la parte de semilla inyectable en hexamerge, sort y lines, eso es algo del enunciado que el disenio actual permite pro que no hay ningun punto donde se pueda probar o ejecutar esa reproducibilidad
+
+## 2026-12-13 18:11:02 UTC-04:00 · `feature/match-seed-from-command` · session `e7ab02a2`
+
+> entonces ahora para probar reproducibilidad se debe cambiar una env? prefiero que sea un argumento en los comandos, y no me interesa agregar tantos test para eso, solo queria que por ejemplo al hacer el expo start s ele puediese pasar la semilla por comando al lenvantarlo como desarrollo, elimina el ultimo pr quita las pruebas inncesarias y haz que la semilla se inyecte por comando, si no se especifica arranca con semilla aleatoria como pasa ahora
+
+## 2026-12-13 18:25:11 UTC-04:00 · `feature/match-seed-from-command` · session `e7ab02a2`
+
+> > hexablock-game@1.0.0 start
+> > node scripts/start.mjs 7
+>
+> Invalid project root: C:\Users\matia\Projects\HexaBlock\UCAB-hexablock-game\7
 ## 2026-12-13 17:52:19 UTC-04:00 · `docs/architecture-diagrams` · session `e7ab02a2`
 
 > guiate por como fueron creados los diagramas de clean arquitectura y clases html y svg de la api, y crea los diagramas para game siguiendo ese mismo disenio, recuerda que no debes colocar todas las clases como lases de UI de bajo nivel (widgets individuales); enfocarse en la lógica de negocio. sigue lo pedido por el enunciado.

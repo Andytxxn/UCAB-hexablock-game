@@ -591,11 +591,14 @@ bundled files as fallback) over `FakeFetch`, with the real decoders (FUN-05, SPE
 
 ### 4.7 Seeded random generator
 
-`tests/integration/seeded-random.test.ts` · `CounterBasedRandom` (MRG-08)
+`tests/integration/seeded-random.test.ts` · `CounterBasedRandom` and the seed of the start command (MRG-08)
 
 - [x] `should_draw_the_same_value_when_the_seed_and_the_draw_repeat`
 - [x] `should_draw_different_sequences_when_the_seeds_differ`
 - [x] `should_spread_the_values_evenly_between_0_and_1_when_drawing_many`
+- [x] `should_start_every_match_from_the_seed_of_the_start_command_when_it_gives_one` (added while implementing)
+- [x] **each** `should_leave_the_seed_to_the_app_when_the_start_command_gives_%s` — cases: no seed, a seed
+      that is not a number (added while implementing)
 
 ### 4.8 Sound on the device
 

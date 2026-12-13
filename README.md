@@ -51,6 +51,7 @@ Requires Node.js 24 and npm.
 npm ci              # install dependencies
 cp .env.example .env  # then set EXPO_PUBLIC_API_URL to the UCAB-hexablock-api base URL
 npx expo start      # run the app (Expo Go or a development build)
+npm start -- --seed 7  # the same, with every match drawn from seed 7, to play a match again
 npm run web         # run the app in the browser
 npm test            # run all test suites
 npm run typecheck   # TypeScript check
@@ -144,6 +145,12 @@ drawn by Matias Leon; their editable sources are next to them in [`docs/diagrams
   `MathRandomSeedSource` (`infrastructure/system/`) takes an unsigned 32-bit seed from `Math.random`; only the
   seed comes from the platform, every draw of the match then comes from it.
   Tests give a fixed one.
+- A seed from the start command (MRG-08): `npm start -- --seed 7` (`scripts/start.mjs`, also `npm run android`,
+  `ios` and `web`) starts Expo with every match of Hexa Lines, Hexa Merge and Hexa Sort drawn from that seed, so
+  the same moves give the same match again. The script hands the seed to the app as `EXPO_PUBLIC_MATCH_SEED`,
+  the only way into the bundle, and `main/variant-factories.ts` then gives the factories a `FixedSeedSource`
+  (`infrastructure/system/fixed-seed-source.ts`). Without `--seed`, as with `npx expo start`, each match gets a
+  random seed.
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
 `ILeaderboardGateway`, `IAuthGateway`, `IAuthSession`, `IPreferencesRepository`, `ISoundPlayer` and `ILogger`. Every I/O operation returns a `Promise`;
@@ -1025,7 +1032,7 @@ one aspect applies to the four games without changes.
 ## Running Tests
 
 ```bash
-npm test              # every suite: 425 tests in 37 suites
+npm test              # every suite: 428 tests in 37 suites
 npx jest tests/unit   # one kind alone: tests/unit, tests/integration, tests/ui, tests/contract or tests/architecture
 npm run typecheck     # TypeScript check
 npm run lint          # ESLint, Prettier included
@@ -1089,7 +1096,7 @@ it('should_clear_three_lines_when_piece_completes_all_axes', () => {
 - Names are `should_[expected_result]_when_[condition]`, with `// Arrange`, `// Act`, `// Assert` and one
   `when…` per test (TST-05, TST-06).
 
-The "Tests" columns count every test Jest runs, each case of an `it.each` included (425 in all).
+The "Tests" columns count every test Jest runs, each case of an `it.each` included (428 in all).
 
 | Domain suite | Testing API | Tests |
 | --- | --- | --- |
@@ -1132,7 +1139,7 @@ are only what is outside the app: the network (`FakeFetch`), SQLite in memory bu
 | `bundled-levels.test.ts` | The level files of `assets/levels/` through the repository and the decoders | 16 |
 | `levels-from-the-backend.test.ts` | The level source the app builds: backend, cache, bundled fallback | 11 |
 | `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match, only the level games offer levels, and the ranking waits for a backend that was asleep | 9 |
-| `seeded-random.test.ts` | `CounterBasedRandom` | 3 |
+| `seeded-random.test.ts` | `CounterBasedRandom`, and the seed the start command gives the app | 6 |
 | `sound-on-the-device.test.ts` | `ExpoSoundPlayer` over a fake device player: an effect starts only once it is rewound | 1 |
 
 **Contract** (TST-12). `tests/contract/api.pact.test.ts` is the consumer side of the contract with
@@ -1202,8 +1209,8 @@ UCAB-hexablock-game/
 │   │   │   ├── progress/       #   HttpProgressGateway, progress mappers (Strategy) and codec interfaces
 │   │   │   └── variants/       #   each variant's stats codec
 │   │   ├── audio/              #   ExpoSoundPlayer (ISoundPlayer over expo-audio)
-│   │   └── system/             #   CounterBasedRandom (IRandom), MathRandomSeedSource (ISeedSource), SystemClock (IClock),
-│   │                           #   ConsoleLogger (ILogger)
+│   │   └── system/             #   CounterBasedRandom (IRandom), MathRandomSeedSource and FixedSeedSource
+│   │                           #   (ISeedSource), SystemClock (IClock), ConsoleLogger (ILogger)
 │   ├── presentation/           # Interface adapters — driving side
 │   │   ├── screens/            #   shared screens (home, game and level selection, match, victory, defeat),
 │   │   │                       #   no conditionals on the variant
