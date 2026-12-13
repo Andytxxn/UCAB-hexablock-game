@@ -1,7 +1,7 @@
 import { SyncAfterSaveDecorator } from '@/application/aspects/sync-after-save-decorator';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { SaveProgressUseCase } from '@/application/use-cases/save-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { logged } from './aspects';
 import { BACKEND, SESSION } from './backend';
 import {

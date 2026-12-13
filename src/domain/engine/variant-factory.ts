@@ -1,5 +1,5 @@
 import { LevelDefinition } from '../levels/level-definition';
-import { GameId } from '../shared/game-id';
+import { GameId } from '../game-id';
 import { GameProgress } from '../progress/game-progress';
 import { IProgressModel } from '../progress/progress-model';
 import { GameEngine } from './game-engine';

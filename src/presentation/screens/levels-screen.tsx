@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { GetLevelsInput } from '@/application/use-cases/get-levels';
 import { LevelState } from '@/domain/progress/level-state';
-import type { GameId } from '@/domain/shared/game-id';
+import type { GameId } from '@/domain/game-id';
 import { Icon, IconName } from '@/presentation/components/icon';
 import { Screen } from '@/presentation/components/screen';
 import { Stars } from '@/presentation/components/stars';

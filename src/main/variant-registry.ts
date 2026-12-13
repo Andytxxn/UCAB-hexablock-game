@@ -3,7 +3,7 @@ import { GetBestResultUseCase } from '@/application/use-cases/get-best-result';
 import { RedoMoveUseCase } from '@/application/use-cases/redo-move';
 import { StartGameUseCase } from '@/application/use-cases/start-game';
 import { UndoMoveUseCase } from '@/application/use-cases/undo-move';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { HEXA_FIT } from '@/domain/variants/hexa-fit/hexa-fit-id';
 import { HEXA_LINES } from '@/domain/variants/hexa-lines/hexa-lines-id';
 import { HEXA_MERGE } from '@/domain/variants/hexa-merge/hexa-merge-id';

@@ -40,7 +40,7 @@ const FLAWS: Record<SortLevelFlaw, { add(level: SortLevelBuilder): void; rejecti
   it_has_no_goals: { add: (level) => level.goals(0), rejection: /needs 1 goal or more/ },
   it_has_no_colours: { add: (level) => level.colors([]), rejection: /at least one colour/ },
   a_colour_repeats: {
-    add: (level) => level.colors(['red', 'red']),
+    add: (level) => level.colors(['color1', 'color1']),
     rejection: /a colour is repeated/,
   },
 };
@@ -62,10 +62,10 @@ class HexaSortFrom extends HexaSortFactory {
 }
 
 /**
- * Testing API of Hexa Sort (SRT-01 to SRT-06). The level is of red and blue stacks and 2 goals unless told.
+ * Testing API of Hexa Sort (SRT-01 to SRT-06). The level is of color1 and color6 stacks and 2 goals unless told.
  * With no stack given the match starts as the game starts it; once a stack is given, it starts from that
- * position, offering two red tokens unless told. Every new stack is two red tokens, unless a seed is given.
- * A stack is written as its runs from bottom to top: `[2, 'blue'], [8, 'red']`.
+ * position, offering two color1 tokens unless told. Every new stack is two color1 tokens, unless a seed is given.
+ * A stack is written as its runs from bottom to top: `[2, 'color6'], [8, 'color1']`.
  */
 export class HexaSortTestAPI {
   private level?: SortLevel = SortLevelMother.withGoals(2);
@@ -106,7 +106,7 @@ export class HexaSortTestAPI {
     return this;
   }
 
-  /** The match draws its stacks from this seed, instead of always offering two red tokens. */
+  /** The match draws its stacks from this seed, instead of always offering two color1 tokens. */
   givenTheSeed(seed: number): this {
     this.seed = seed;
     this.random = new SeededFakeRandom();
@@ -235,7 +235,7 @@ export class HexaSortTestAPI {
     ...transfers: (readonly [from: Cell, to: Cell, tokens: number])[]
   ): this {
     const announced = this.listener
-      .ofType(TokensTransferred)
+      .ofType('tokensTransferred')
       .map(({ from, to, tokens }) => [from.key, to.key, tokens]);
     expect(announced).toEqual(
       transfers.map(([from, to, tokens]) => [coordOf(from).key, coordOf(to).key, tokens]),
@@ -246,7 +246,7 @@ export class HexaSortTestAPI {
   /** Every top run the move announced as removed: its cell and its tokens. */
   thenTheRunsAnnouncedAsRemovedAre(...runs: (readonly [cell: Cell, tokens: number])[]): this {
     const announced = this.listener
-      .ofType(StackCleared)
+      .ofType('stackCleared')
       .map(({ cell, tokens }) => [cell.key, tokens]);
     expect(announced).toEqual(runs.map(([cell, tokens]) => [coordOf(cell).key, tokens]));
     return this;
@@ -258,17 +258,17 @@ export class HexaSortTestAPI {
   }
 
   thenTheMatchIsWon(): this {
-    expect(this.listener.ofType(GameWon)).toHaveLength(1);
+    expect(this.listener.ofType('gameWon')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchIsLost(): this {
-    expect(this.listener.ofType(GameLost)).toHaveLength(1);
+    expect(this.listener.ofType('gameLost')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchGoesOn(): this {
-    expect([...this.listener.ofType(GameLost), ...this.listener.ofType(GameWon)]).toEqual([]);
+    expect([...this.listener.ofType('gameLost'), ...this.listener.ofType('gameWon')]).toEqual([]);
     return this;
   }
 
@@ -308,7 +308,7 @@ export class HexaSortTestAPI {
         ? new SortState(
             this.board ?? SortBoardMother.empty(),
             0,
-            this.offered ?? SortBoardMother.stack([[2, 'red']]),
+            this.offered ?? SortBoardMother.stack([[2, 'color1']]),
             { seed: this.seed, draw: 0 },
             0,
           )

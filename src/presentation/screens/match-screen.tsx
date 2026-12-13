@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, BackHandler, StyleSheet, Text, View } from 'react-native';
 
-import type { GameId } from '@/domain/shared/game-id';
+import type { GameId } from '@/domain/game-id';
 import { ConfirmDialog } from '@/presentation/components/confirm-dialog';
 import { IconButton } from '@/presentation/components/icon-button';
 import { MatchEnd } from '@/presentation/components/match-end';

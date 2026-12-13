@@ -1,4 +1,4 @@
-import { GameId } from '../shared/game-id';
+import { GameId } from '../game-id';
 import { Difficulty } from './difficulty';
 
 /**

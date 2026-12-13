@@ -1,5 +1,6 @@
 import { GameEvent } from '../../engine/game-event';
 import { HexCoord } from '../../hex/hex-coord';
+import { ISortEventVisitor } from './sort-event-visitor';
 
 /**
  * One transfer of a cascade (SRT-03): the top run of the stack on `from`, `tokens` tokens, moved onto the stack
@@ -12,5 +13,9 @@ export class TokensTransferred extends GameEvent {
     readonly tokens: number,
   ) {
     super();
+  }
+
+  accept(visitor: ISortEventVisitor): void {
+    visitor.tokensTransferred?.(this);
   }
 }

@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
 import { GameProgress } from '@/domain/progress/game-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { ProgressDatabase } from './progress-database';
 import { IProgressSerializer } from './progress-serializer';
 import { progressTable } from './schema';

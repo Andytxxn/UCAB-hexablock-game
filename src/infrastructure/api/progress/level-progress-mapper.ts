@@ -1,7 +1,7 @@
 import { LevelProgress } from '@/domain/progress/level-progress';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { LevelState } from '@/domain/progress/level-state';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { LevelRecordDto, ProgressDto } from './progress-dto';
 import { IProgressMapper } from './progress-mapper';
 import { LevelStatsCodec } from './stats-codecs';

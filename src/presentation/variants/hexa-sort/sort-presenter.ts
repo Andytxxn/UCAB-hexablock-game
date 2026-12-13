@@ -1,12 +1,10 @@
 import { GameEvent } from '@/domain/engine/game-event';
 import { HexCoord } from '@/domain/hex/hex-coord';
 import { ColorStack } from '@/domain/variants/hexa-sort/color-stack';
+import { ISortEventVisitor } from '@/domain/variants/hexa-sort/sort-event-visitor';
 import { SortLevel } from '@/domain/variants/hexa-sort/sort-level';
 import { SortState } from '@/domain/variants/hexa-sort/sort-state';
 import { SortStats } from '@/domain/variants/hexa-sort/sort-stats';
-import { StackCleared } from '@/domain/variants/hexa-sort/stack-cleared';
-import { StackPlaced } from '@/domain/variants/hexa-sort/stack-placed';
-import { TokensTransferred } from '@/domain/variants/hexa-sort/tokens-transferred';
 import { COLORS } from '@/presentation/theme/colors';
 import { tokenColor } from '@/presentation/theme/token-colors';
 import { CellView, Frame, GameView, PieceView } from '@/presentation/viewmodel/game-view';
@@ -58,13 +56,12 @@ export class SortPresenter implements IStatePresenter<SortState, SortStats, Sort
     const stacks = before.board.copy();
     const cells = () => [...stacks.coords()].map((coord) => cellOf(coord, stacks.get(coord)));
     const frames: Frame[] = [];
-    for (const event of events) {
-      if (event instanceof StackPlaced) {
-        stacks.set(event.cell, before.offered);
-      } else if (event instanceof TokensTransferred) {
+    const turn: ISortEventVisitor = {
+      stackPlaced: (event) => stacks.set(event.cell, before.offered),
+      tokensTransferred: (event) => {
         const from = stacks.get(event.from);
         const to = stacks.get(event.to);
-        if (!from || !to) continue;
+        if (!from || !to) return;
         const after = from.transferTopRunTo(to);
         stacks.set(event.from, after.from.isEmpty ? undefined : after.from);
         frames.push({
@@ -80,17 +77,19 @@ export class SortPresenter implements IStatePresenter<SortState, SortStats, Sort
           ],
         });
         stacks.set(event.to, after.to);
-      } else if (event instanceof StackCleared) {
+      },
+      stackCleared: (event) => {
         const stack = stacks.get(event.cell);
-        if (!stack) continue;
+        if (!stack) return;
         const rest = stack.withoutTopRun();
         stacks.set(event.cell, rest.isEmpty ? undefined : rest);
         frames.push({
           cells: cells(),
           flights: [{ from: event.cell, ...topRunLook(stack), fromHeight: rest.size }],
         });
-      }
-    }
+      },
+    };
+    events.forEach((event) => event.accept(turn));
     return frames;
   }
 

@@ -3,7 +3,7 @@ import {
   LeaderboardEntry,
   LeaderboardQuery,
 } from '@/application/ports/out/leaderboard-gateway';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 export interface SeededRanking {
   readonly gameId: GameId;

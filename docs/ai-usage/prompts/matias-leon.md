@@ -710,3 +710,23 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-13 14:27:08 UTC-04:00 · `fix/tray-clipped-on-short-screens` · session `a4bf1371`
 
 > commite todos los cambios y abre un pr.
+
+## 2026-12-13 14:37:19 UTC-04:00 · `refactor/domain-cleanup` · session `6bd07835`
+
+> Vamos a empezar una tarea de refactorizacion, que tenga los siguientes cambios:
+>
+> 1. Quitar la carpeta shared, no es buena practica tenerla en la capa de dominio, reubica clock y gameid si no puedes, dejalos en la raiz de la carpeta domain.
+> 2. Que la definicion de colores tanto en api como game no sean colores (red, yellow, green, etc..) sino numeros de colores como color1, color2, etc... para dejar el dominio mas limpio, y sea la capa de presentacion que mapee esos colores a los hex exactos (conseva los mismos colores que hoy se vne en la UI)
+> 3. Buscar una alternativa al uso de instance of, sobre todo en los eventos de dominio, ya que no es una buena practica (antes de realizar esta refactorizacion planteame como piensas hacerla)
+
+## 2026-12-13 15:05:14 UTC-04:00 · `refactor/domain-cleanup` · session `6bd07835`
+
+> esto implica cambiar el patron observer por visitor no?
+
+## 2026-12-13 15:07:01 UTC-04:00 · `refactor/domain-cleanup` · session `6bd07835`
+
+> sí, arranca con eventos y gestos y tambien agregale el visitor a soundeffectlistener
+
+## 2026-12-13 15:16:23 UTC-04:00 · `refactor/domain-cleanup` · session `6bd07835`
+
+> haz los commits y abre los PR en ambos repos

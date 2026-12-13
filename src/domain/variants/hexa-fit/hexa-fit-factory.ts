@@ -5,7 +5,7 @@ import { HexCoord } from '../../hex/hex-coord';
 import { Piece } from '../../hex/piece';
 import { LevelProgress } from '../../progress/level-progress';
 import { LevelProgressModel } from '../../progress/level-progress-model';
-import { IClock } from '../../shared/clock';
+import { IClock } from '../../engine/clock';
 import { FitLevel } from './fit-level';
 import { IFitMove } from './fit-move';
 import { FitPiece, PieceId } from './fit-piece';

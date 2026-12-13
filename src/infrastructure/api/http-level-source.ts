@@ -1,4 +1,4 @@
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { ILevelSource } from '@/infrastructure/levels/level-source';
 
 import { levelsSchema } from './api-schemas';

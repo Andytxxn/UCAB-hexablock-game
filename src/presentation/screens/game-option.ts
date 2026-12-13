@@ -1,4 +1,4 @@
-import type { GameId } from '@/domain/shared/game-id';
+import type { GameId } from '@/domain/game-id';
 import type { GameTones } from '@/presentation/theme/game-tones';
 
 /** One entry of the home screen's game selector. The composition root builds the list. */

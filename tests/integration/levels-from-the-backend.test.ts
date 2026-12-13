@@ -41,8 +41,8 @@ describe('Levels from the backend, with the bundled files as fallback (FUN-05, S
   it('should_list_the_levels_of_the_backend_when_it_answers', async () => {
     // Arrange: a level 11 no bundled file has
     const network = new FakeFetch().respondWith(200, [
-      backendLevel(HEXA_SORT, 1, { goals: 2, colors: ['red', 'blue'] }),
-      backendLevel(HEXA_SORT, 11, { goals: 9, colors: ['red', 'blue', 'green'] }),
+      backendLevel(HEXA_SORT, 1, { goals: 2, colors: ['color1', 'color6'] }),
+      backendLevel(HEXA_SORT, 11, { goals: 9, colors: ['color1', 'color6', 'color4'] }),
     ]);
 
     // Act
@@ -118,7 +118,7 @@ describe('Levels from the backend, with the bundled files as fallback (FUN-05, S
   it('should_download_the_levels_once_when_the_level_screen_and_the_match_read_them', async () => {
     // Arrange: the level screen lists the levels
     const network = new FakeFetch().respondWith(200, [
-      backendLevel(HEXA_SORT, 1, { goals: 2, colors: ['red'] }),
+      backendLevel(HEXA_SORT, 1, { goals: 2, colors: ['color1'] }),
     ]);
     const levels = hexaSortLevelsOn(network);
     await levels.findAll(HEXA_SORT);
@@ -135,7 +135,7 @@ describe('Levels from the backend, with the bundled files as fallback (FUN-05, S
     const network = new FakeFetch().failWith();
     const levels = hexaSortLevelsOn(network);
     await levels.findAll(HEXA_SORT);
-    network.respondWith(200, [backendLevel(HEXA_SORT, 11, { goals: 9, colors: ['red'] })]);
+    network.respondWith(200, [backendLevel(HEXA_SORT, 11, { goals: 9, colors: ['color1'] })]);
 
     // Act
     const listed = await levels.findAll(HEXA_SORT);
@@ -147,7 +147,7 @@ describe('Levels from the backend, with the bundled files as fallback (FUN-05, S
   it('should_reject_the_levels_when_a_level_of_the_backend_breaks_the_rules_of_a_level', async () => {
     // Arrange: a level with no goals
     const network = new FakeFetch().respondWith(200, [
-      backendLevel(HEXA_SORT, 1, { goals: 0, colors: ['red'] }),
+      backendLevel(HEXA_SORT, 1, { goals: 0, colors: ['color1'] }),
     ]);
 
     // Act

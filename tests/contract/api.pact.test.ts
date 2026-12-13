@@ -404,7 +404,7 @@ describe('Contract of the app with UCAB-hexablock-api (TST-12, SPEC §10)', () =
             id: string('hexa-sort-1'),
             number: integer(1),
             difficulty: regex(/^(easy|medium|hard)$/, 'easy'),
-            data: { goals: integer(2), colors: eachLike('red') },
+            data: { goals: integer(2), colors: eachLike('color1') },
           }),
         ),
       );
@@ -426,7 +426,7 @@ describe('Contract of the app with UCAB-hexablock-api (TST-12, SPEC §10)', () =
         number: 1,
         difficulty: 'easy',
         goals: 2,
-        colors: ['red'],
+        colors: ['color1'],
       },
     ]);
   });

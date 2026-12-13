@@ -147,7 +147,7 @@ drawn by Matias Leon; their editable sources are next to them in [`docs/diagrams
 
 Driven ports today: `IProgressRepository<TProgress>`, `IProgressGateway<TProgress>`, `ILevelRepository`,
 `ILeaderboardGateway`, `IAuthGateway`, `IAuthSession`, `IPreferencesRepository`, `ISoundPlayer` and `ILogger`. Every I/O operation returns a `Promise`;
-`ILogger` and `ISoundPlayer` are synchronous (a sound that fails is simply not heard). `IClock` is declared in the domain (`src/domain/shared/clock.ts`), because the
+`ILogger` and `ISoundPlayer` are synchronous (a sound that fails is simply not heard). `IClock` is declared in the domain (`src/domain/engine/clock.ts`), because the
 scoring policies measure a match's time with it; the logging aspect uses the same interface.
 
 ### Progress and sync
@@ -226,7 +226,7 @@ level keeps its own state, level 1 is always unlocked, and level n unlocks once 
 `GetLevelsUseCase` receives the policy in its constructor and only asks it, so another rule (by stars, all
 open) is a new class.
 
-`GameId` (`src/domain/shared/game-id.ts`) is a `string`. Which ids exist (`hexa-lines`, `hexa-fit`,
+`GameId` (`src/domain/game-id.ts`) is a `string`. Which ids exist (`hexa-lines`, `hexa-fit`,
 `hexa-sort`, `hexa-merge`) is decided by the variant modules registered in `main/`, so a fifth variant needs
 no domain change. Trade-off: there is no compile-time exhaustiveness over the ids, so the registry catches an
 unknown id at runtime.
@@ -341,6 +341,7 @@ implements:
 | `UndoableMatch`, `IMatch`, `IUndoable` | `undo/undoable-match.ts`, `match.ts`, `undo/undoable.ts` | **Decorator**: wraps the engine and adds `undo`, `redo`, `canUndo` and `canRedo`. Every factory wraps its engine with the variant's undo limit (Hexa Fit: unlimited, Hexa Merge: one move, Hexa Lines and Hexa Sort: none), so the application plays one kind of match, `IMatch` (`IPlayable` + `IUndoable`). With a limit of 0 the history keeps nothing and `canUndo()`/`canRedo()` are always false. Hexa Merge also offers redo, beyond FUN-08, because redo really works there |
 | `Snapshot`, `IRestorable`, `SnapshotHistory` | `undo/snapshot.ts`, `undo/snapshot-history.ts` | **Memento**: the engine is the originator (`IRestorable`: `snapshot()`, `canRestore()` and `restore()`, which does nothing once the match cannot continue); `UndoableMatch` takes a snapshot of its state and stats before and after each accepted move and keeps them in the history (caretaker), bounded by the undo limit, without looking inside. Undo restores the "before", redo the "after", so redo never replays a random draw. Whether an undone move still counts in the stats is the scoring policy's call (`afterRestore`). Undo and redo work only while the match can continue, not after it is won or lost |
 | `GameEventBus`, `GameEvent`, `GameWon`, `GameLost` | `game-event-bus.ts`, `game-event.ts` | **Observer** over domain events. The engine publishes the events of each accepted turn in order, the end of the match included |
+| `IGameEventVisitor`, `GameEvent.accept` | `game-event.ts`, each variant's `*-event-visitor.ts` | **Visitor** (double dispatch) over the same events, so nobody asks an event its class with `instanceof`. Whoever reacts to events (a scoring policy, a presenter, the view model, the sound listener) writes one handler per event it cares about and calls `event.accept(visitor)`; the event calls its own handler. Every handler is optional, so an event nobody names passes unnoticed. Each variant extends the interface with its own events (`ILinesEventVisitor`, `IFitEventVisitor`, `ISortEventVisitor`, `IMergeEventVisitor`): a fifth variant declares its own and changes none of these |
 | `IGameVariantFactory`, `BaseVariantFactory.createMatch` | `variant-factory.ts` | **Abstract Factory** per variant, and the **Factory Method** that assembles the match. Its public face is `gameId`, `createMatch` and `createProgressModel`: rules, scoring, initial state and undo limit are protected, so a match cannot be assembled by hand. A variant that draws at random gets `IRandom` through its factory's constructor and keeps the seed and draw count in its state, so `createMatch` takes no generator |
 | `GameState.copy()`, `HexBoard.copy()` | `game-state.ts`, `../hex/hex-board.ts` | **Prototype**: rules work on a copy, never on the state they receive |
 | `IPieceSource<TPiece>`, `RandomPieceSource`, `FixedPieceSource` | `../pieces/piece-source.ts`, `../pieces/random-piece-source.ts`, `../pieces/fixed-piece-source.ts` | **Strategy**: where a variant's pieces come from (ENG-05), one abstraction for the four variants (team decision, 2026-12-02). `draw(cursor)` returns the piece and the next cursor, of the same kind, kept in the variant's state, or `undefined` when a fixed list runs out. `FixedPieceSource` gives a level's list in order (Hexa Fit, Hexa Sort levels) and needs only a `DrawCursor` (`{ draw }`); `RandomPieceSource` picks from a weighted catalogue with `IRandom` (Hexa Lines pieces, the Hexa Merge 2 or 4 tile) and needs a `SeededDrawCursor` (`{ seed, draw }`), so only the variants that draw at random carry a seed. A random Hexa Sort stack comes from its own source with the same interface, `RandomStackSource`. Where a new Hexa Merge tile lands is drawn by `TileDrop` with `IRandom`, not by a source |
@@ -710,7 +711,7 @@ The look of the app is in one place, `presentation/theme/`, and no file of it kn
 |---|---|
 | `colors.ts` | `COLORS`: the brand, the texts, the background and the empty cells |
 | `game-tones.ts` | `GameTones` (`main`, `light`, `dark`) and `TONES`, named by colour. `GAMES` (`main/games.ts`) gives each game its tones through `GameOption.tones`, so the colour of a game is data and a fifth game needs no conditional |
-| `token-colors.ts` | `tokenColor(name)`, the 8 colour names of the configuration files; `TOKEN_PALETTE`, the same colours in order (Hexa Fit); `VALUE_SCALE`, one hue per step of a value that grows (Hexa Merge) |
+| `token-colors.ts` | `tokenColor(id)`, how the 8 colour ids of the domain (`color1` to `color8`) look on screen: the only place that knows which colour each one is; `TOKEN_PALETTE`, the same colours in order (Hexa Fit); `VALUE_SCALE`, one hue per step of a value that grows (Hexa Merge) |
 | `fonts.ts` | `FONT_FILES`, what `useFonts` loads, and `FONTS`: Fredoka for titles, buttons and numbers, Nunito for the rest. Each weight is a family, so styles set no `fontWeight` |
 | `metrics.ts` | `SPACING`, `RADIUS` and `MAX_CONTENT_WIDTH` |
 
@@ -731,7 +732,7 @@ draws the plain `GameView` it returns.
 |---|---|---|
 | `HexLayout` | `presentation/components/hex-layout.ts` | Pure geometry, no React: `toPixel(coord)` for pointy-top cells (`x = size·√3·(q + r/2)`, `y = size·3/2·r`, Red Blob Games) and its inverse `fromPixel(point)` (cube rounding), the 6 `corners` of a cell, a stack of tokens (`stack(center, count)`, the centre of each token's face, bottom first, the bottom one on the cell and each one `tokenThickness(count)` higher, which is 0.12·size, made thinner so that no stack rises more than 1·size; `side(center, thickness)`, the band under a face that gives a token its volume), the `bounds` of a board, `fitting(coords, room, maxSize, stacked)`, the largest cell size at which that box fits a room by its width and by its height, and `fittingRow(spans, room, maxSize, gap, stacked)`, the same for a row of tray slots (side by side in the width, the tallest in the height). `boardCellSize(view, room, maxSize)` is `fitting` for the board of a view. `bounds(coords, stacked)` keeps a fixed room for stacks (1·size on top, one token at the bottom) whatever their height now, so nothing moves when a stack grows; `boardBounds(layout, view)` is stacked when any cell or piece on offer has `layers`, and is the one box both `BoardRenderer` and `PlayArea` use |
 | `GameView`, `CellView`, `ScoreLine`, `PieceView` | `presentation/viewmodel/game-view.ts` | Plain data that knows no variant: every cell of the board (empty ones too) with its coordinate, text and colour, whether it is `raised` (it holds something, so it is drawn in relief), and optional `layers` (colours bottom to top, for a cell that holds a stack), the score lines as i18n key and value, an optional `progress` (`ProgressView`: an i18n key, `current` and `target`) that the screen shows as a bar, and `pieces`, the pieces on offer, one per slot: its cells relative to its anchor (0, 0), its colour and optional `layers`, or `undefined` for a used slot. A game without pieces returns `[]` |
-| `Gesture`, `Swipe`, `DropPiece`, `TapSlot`, `TapCell` | `presentation/viewmodel/gesture.ts` | What the player does. A `Swipe` (angle and distance) on the board, a `DropPiece` (the slot and the board cell under the piece's anchor) when a piece is let go over the board, a `TapSlot` (a tray slot touched and let go without moving) or a `TapCell` (the same on a board cell). No names of any game |
+| `Gesture`, `Swipe`, `DropPiece`, `TapSlot`, `TapCell` | `presentation/viewmodel/gesture.ts` | What the player does. A `Swipe` (angle and distance) on the board, a `DropPiece` (the slot and the board cell under the piece's anchor) when a piece is let go over the board, a `TapSlot` (a tray slot touched and let go without moving) or a `TapCell` (the same on a board cell). No names of any game. `IGestureVisitor<T>` is their **Visitor**: a gesture mapper writes one optional handler per gesture its variant reads and `gesture.accept(visitor)` calls it, so no mapper asks a gesture its class |
 | `IVariantModule` | `presentation/viewmodel/variant-module.ts` | What the screen sees: `start(level?)`, `play(gesture)`, `undo()`, `redo()`, `canUndo()`, `canRedo()`, `view()`, `outcome()` (`MatchOutcome`: playing, won, lost), `summary()` and `saveUnfinished()`. No type parameters |
 | `GameViewModel<TMove, TState, TStats, TLevel>` | `presentation/viewmodel/game-view-model.ts` | Implements `IVariantModule` once for every variant. Holds the `IMatch` from `StartGameUseCase` and the level it started on, which it hands to the presenter, and plays it with `ApplyMoveUseCase`, `UndoMoveUseCase` and `RedoMoveUseCase`, received through `IUseCase` so aspects can wrap them. Learns the match is over from the `GameWon` or `GameLost` of the played turn, never by asking the variant |
 | `IStatePresenter<TState, TStats, TLevel>`, `IGestureMapper<TMove, TState>` | `presentation/viewmodel/` | **Strategy**: the only variant-specific parts of the view model. The presenter turns state, stats and the match's level (absent in the endless games) into a `GameView`; `TLevel extends LevelDefinition`, as in `StartGameUseCase`, so a presenter reads its own level's fields without a cast, and the registry closes it (`SortLevel` for Hexa Sort, inferred from the factory and the presenter). The presenter also turns the events of a turn into its film (`frames`: the board step by step and what travels over it, which `BoardRenderer` plays before showing the new view; empty in Fit, and in Lines for a turn that clears nothing) and the final stats into a `MatchSummary`; the mapper turns a `Gesture` and the current state into a move, or `undefined` for a gesture that is no move of that game. The state lets a gesture name what is on screen (the piece in a slot or on a cell) without piece ids in `GameView`; Lines, Sort and Merge ignore it |
@@ -905,27 +906,34 @@ encrypted** and any script on the page can read it; Android and iOS keep the enc
 
 **Sound (FUN-10) is an Observer of the domain events.** One `GameEventBus` (`main/event-bus.ts`) is injected into
 every match. `SoundEffectListener` (`application/listeners/sound-effect-listener.ts`) subscribes to it once, in
-`main/audio.ts`, and receives two things by constructor: a table from event class to effect and the `ISoundPlayer`
+`main/audio.ts`, and receives two things by constructor: a table from event to effect and the `ISoundPlayer`
 port. The effects have generic names (`SoundEffect.Move`, `Clear`, `Win`, `Lose`) that belong to no variant. The
-listener looks the event's class up in the table and plays what it finds; an event with no row is silent. There is
-no `if` or `switch` on the event or on the variant: a new variant only adds rows to the table.
+listener is also a **Visitor** of what it hears: each row of the table is named as the visitor handler of its event,
+the listener turns the rows into handlers that play their effect, and `on(event)` is `event.accept(visitor)`. An
+event with no row finds no handler and is silent. There is no `if`, `switch` or `instanceof` on the event or on
+the variant: a new variant only adds rows to the table, and a row that names no handler does not compile.
 
 ```ts
 // main/sound-table.ts
-export const SOUNDS: ReadonlyMap<GameEventType, SoundEffect> = new Map<GameEventType, SoundEffect>([
-  [PiecePlaced, SoundEffect.Move],
-  [FitPiecePlaced, SoundEffect.Move],
-  [FitPieceRemoved, SoundEffect.Move],
-  [FitPieceRotated, SoundEffect.Move],
-  [StackPlaced, SoundEffect.Move],
-  [TokensTransferred, SoundEffect.Move],
-  [TilesSlid, SoundEffect.Move],
-  [LinesCleared, SoundEffect.Clear],
-  [StackCleared, SoundEffect.Clear],
-  [TilesMerged, SoundEffect.Clear],
-  [GameWon, SoundEffect.Win],
-  [GameLost, SoundEffect.Lose],
-]);
+export const SOUNDS: SoundTable<AppEventVisitor> = {
+  piecePlaced: SoundEffect.Move,
+  fitPiecePlaced: SoundEffect.Move,
+  fitPieceRemoved: SoundEffect.Move,
+  fitPieceRotated: SoundEffect.Move,
+  stackPlaced: SoundEffect.Move,
+  tokensTransferred: SoundEffect.Move,
+  tilesSlid: SoundEffect.Move,
+  linesCleared: SoundEffect.Clear,
+  stackCleared: SoundEffect.Clear,
+  tilesMerged: SoundEffect.Clear,
+  gameWon: SoundEffect.Win,
+  gameLost: SoundEffect.Lose,
+};
+
+// application/listeners/sound-effect-listener.ts
+on(event: GameEvent): void {
+  event.accept(this.visitor);
+}
 
 // main/audio.ts
 EVENT_BUS.subscribe(new SoundEffectListener(SOUNDS, SOUND_PLAYER));
@@ -1155,9 +1163,9 @@ UCAB-hexablock-game/
 │   ├── app/                    # Frameworks & drivers — expo-router routes only, thin files that mount screens:
 │   │                           #   index (home), welcome, account, settings, ranking, games/[gameId]/levels, games/[gameId]/play
 │   ├── domain/                 # Entities — business rules as classes, plain data and enums
-│   │   ├── shared/             #   types used by several modules: GameId, IClock
+│   │   ├── game-id.ts          #   GameId, the one type every domain module names
 │   │   ├── hex/                #   HexCoord, HexGeometry, HexBoard<TCell>, IBoardShape, Piece
-│   │   ├── engine/             #   IMatch, GameEngine, IGameRules, GameState, Turn, events,
+│   │   ├── engine/             #   IMatch, GameEngine, IGameRules, GameState, Turn, events, IClock,
 │   │   │   │                   #   IScoringPolicy, IGameVariantFactory (Abstract Factory)
 │   │   │   └── undo/           #   UndoableMatch, IUndoable, Snapshot, SnapshotHistory
 │   │   ├── pieces/             #   where pieces and randomness come from: IPieceSource and its sources, IRandom,

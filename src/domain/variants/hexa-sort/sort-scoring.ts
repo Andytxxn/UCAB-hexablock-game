@@ -1,9 +1,8 @@
-import { GameEvent, GameWon } from '../../engine/game-event';
+import { GameEvent } from '../../engine/game-event';
 import { IScoringPolicy } from '../../engine/scoring-policy';
 import { LevelState } from '../../progress/level-state';
+import { ISortEventVisitor } from './sort-event-visitor';
 import { SortStats } from './sort-stats';
-import { StackCleared } from './stack-cleared';
-import { TokensTransferred } from './tokens-transferred';
 
 /** Points per token, by what happened to it. */
 export interface SortPoints {
@@ -28,17 +27,19 @@ export class SortScoring implements IScoringPolicy<SortStats> {
 
   update(stats: SortStats, events: readonly GameEvent[]): SortStats {
     // The turn's events mix kinds; each kind scores its own way.
-    const transferred = events
-      .filter((e): e is TokensTransferred => e instanceof TokensTransferred)
-      .reduce((sum, e) => sum + e.tokens, 0);
-    const cleared = events
-      .filter((e): e is StackCleared => e instanceof StackCleared)
-      .reduce((sum, e) => sum + e.tokens, 0);
-    const won = events.some((e) => e instanceof GameWon);
+    const turn = { transferred: 0, cleared: 0, won: false };
+    const tally: ISortEventVisitor = {
+      tokensTransferred: (e) => void (turn.transferred += e.tokens),
+      stackCleared: (e) => void (turn.cleared += e.tokens),
+      gameWon: () => void (turn.won = true),
+    };
+    events.forEach((e) => e.accept(tally));
     return new SortStats(
       stats.number,
-      won ? LevelState.Completed : stats.state,
-      stats.score + transferred * this.points.transferredToken + cleared * this.points.clearedToken,
+      turn.won ? LevelState.Completed : stats.state,
+      stats.score +
+        turn.transferred * this.points.transferredToken +
+        turn.cleared * this.points.clearedToken,
     );
   }
 
