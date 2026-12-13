@@ -738,3 +738,10 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-13 18:11:02 UTC-04:00 · `feature/match-seed-from-command` · session `e7ab02a2`
 
 > entonces ahora para probar reproducibilidad se debe cambiar una env? prefiero que sea un argumento en los comandos, y no me interesa agregar tantos test para eso, solo queria que por ejemplo al hacer el expo start s ele puediese pasar la semilla por comando al lenvantarlo como desarrollo, elimina el ultimo pr quita las pruebas inncesarias y haz que la semilla se inyecte por comando, si no se especifica arranca con semilla aleatoria como pasa ahora
+
+## 2026-12-13 18:25:11 UTC-04:00 · `feature/match-seed-from-command` · session `e7ab02a2`
+
+> > hexablock-game@1.0.0 start
+> > node scripts/start.mjs 7
+>
+> Invalid project root: C:\Users\matia\Projects\HexaBlock\UCAB-hexablock-game\7

@@ -9,7 +9,14 @@ const MAX_SEED = 2 ** 32 - 1;
 
 const args = process.argv.slice(2);
 const env = { ...process.env };
-const at = args.findIndex((arg) => arg === '--seed' || arg.startsWith('--seed='));
+const isSeed = (arg) => arg === '--seed' || arg.startsWith('--seed=');
+// Without the `--` (`npm start --seed 7`) npm keeps `--seed` for itself and hands it over as npm_config_seed:
+// the number for `--seed=7`, or "true" with the number left as the first argument. Put it back.
+const kept = process.env.npm_config_seed;
+if (kept !== undefined && !args.some(isSeed)) {
+  args.unshift(kept === 'true' ? '--seed' : `--seed=${kept}`);
+}
+const at = args.findIndex(isSeed);
 if (at !== -1) {
   const inline = args[at].startsWith('--seed=');
   const seed = inline ? args[at].slice('--seed='.length) : (args[at + 1] ?? '');
