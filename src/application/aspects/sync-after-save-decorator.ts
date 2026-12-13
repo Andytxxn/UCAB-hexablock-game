@@ -1,7 +1,7 @@
 import { IUseCase } from '@/application/ports/in/use-case';
 import { IAuthSession } from '@/application/ports/out/auth-session';
 import { SyncProgressInput } from '@/application/use-cases/sync-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 import { UseCaseDecorator } from './use-case-decorator';
 

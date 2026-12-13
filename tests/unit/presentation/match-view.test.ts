@@ -2,7 +2,7 @@ import { MatchViewTestAPI } from '@tests/support/api/match-view-test-api';
 
 /*
  * The Hexa Fit match of these tests has piece a in slot 0 and piece b in slot 1.
- * A stack is written as its runs from bottom to top: [1, 'blue'], [2, 'red'] is 2 red tokens on 1 blue.
+ * A stack is written as its runs from bottom to top: [1, 'color6'], [2, 'color1'] is 2 color1 tokens on 1 color6.
  */
 describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => {
   it('should_show_an_empty_slot_when_a_hexa_lines_piece_was_used', () => {
@@ -42,31 +42,31 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
     // Arrange
     const screen = new MatchViewTestAPI().givenAHexaSortMatchWithAStackOn(
       [1, 0],
-      [1, 'blue'],
-      [2, 'red'],
+      [1, 'color6'],
+      [2, 'color1'],
     );
 
     // Act
     screen.whenTheMatchIsShown();
 
     // Assert
-    screen.thenTheCellShowsTheTokens([1, 0], 'blue', 'red', 'red');
+    screen.thenTheCellShowsTheTokens([1, 0], 'color6', 'color1', 'color1');
   });
 
   it('should_show_the_offered_stack_in_the_tray_when_a_hexa_sort_match_is_shown', () => {
     // Arrange
-    const screen = new MatchViewTestAPI().givenAHexaSortMatchOffering([1, 'blue'], [1, 'red']);
+    const screen = new MatchViewTestAPI().givenAHexaSortMatchOffering([1, 'color6'], [1, 'color1']);
 
     // Act
     screen.whenTheMatchIsShown();
 
     // Assert
-    screen.thenTheTrayShowsOneStackOf('blue', 'red');
+    screen.thenTheTrayShowsOneStackOf('color6', 'color1');
   });
 
   it('should_show_the_size_of_its_top_run_on_the_offered_stack_when_a_hexa_sort_match_is_shown', () => {
     // Arrange
-    const screen = new MatchViewTestAPI().givenAHexaSortMatchOffering([1, 'blue'], [2, 'red']);
+    const screen = new MatchViewTestAPI().givenAHexaSortMatchOffering([1, 'color6'], [2, 'color1']);
 
     // Act
     screen.whenTheMatchIsShown();
@@ -109,8 +109,8 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
   it('should_show_the_run_travelling_before_the_other_stack_has_it_when_a_hexa_sort_run_was_transferred', () => {
     // Arrange
     const screen = new MatchViewTestAPI()
-      .givenAHexaSortMatchWithAStackOn([1, 0], [3, 'red'])
-      .givenAHexaSortMatchOffering([2, 'red'])
+      .givenAHexaSortMatchWithAStackOn([1, 0], [3, 'color1'])
+      .givenAHexaSortMatchOffering([2, 'color1'])
       .givenTheOfferedStackWasPlacedAndItsTopRunTransferred([0, 0], [1, 0], 2);
 
     // Act
@@ -125,8 +125,8 @@ describe('What the player sees of a match of each game (FUN-03, FUN-06)', () => 
   it('should_show_the_run_leaving_the_board_in_a_second_frame_when_a_hexa_sort_run_was_removed', () => {
     // Arrange
     const screen = new MatchViewTestAPI()
-      .givenAHexaSortMatchWithAStackOn([1, 0], [8, 'red'])
-      .givenAHexaSortMatchOffering([2, 'red'])
+      .givenAHexaSortMatchWithAStackOn([1, 0], [8, 'color1'])
+      .givenAHexaSortMatchOffering([2, 'color1'])
       .givenTheOfferedStackWasPlacedTransferredAndTheRunRemoved([0, 0], [1, 0], 2, 10);
 
     // Act

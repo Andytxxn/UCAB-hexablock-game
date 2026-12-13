@@ -1,6 +1,7 @@
 import { GameEvent } from '../../engine/game-event';
 import { HexCoord } from '../../hex/hex-coord';
 import { HexDirection } from '../../hex/hex-direction';
+import { IMergeEventVisitor } from './merge-event-visitor';
 
 /** One tile of a slide: the cell it left and the cell it reached. Two tiles that merge reach the same cell. */
 export interface TileSlide {
@@ -18,5 +19,9 @@ export class TilesSlid extends GameEvent {
     readonly slides: readonly TileSlide[],
   ) {
     super();
+  }
+
+  accept(visitor: IMergeEventVisitor): void {
+    visitor.tilesSlid?.(this);
   }
 }

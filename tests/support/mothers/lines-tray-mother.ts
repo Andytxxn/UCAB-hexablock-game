@@ -24,7 +24,7 @@ export class LinesTrayMother {
   static offering(offers: readonly TrayOffer[]): Tray<TrayPiece> {
     const pieces = offers.map((offer) => {
       const cells = Array.from({ length: CELLS[offer] }, (_, q) => HexCoord.of(q, 0));
-      return new TrayPiece(Piece.of(cells), 'red');
+      return new TrayPiece(Piece.of(cells), 'color1');
     });
     return offers.reduce(
       (tray, offer, slot) => (offer === 'used' ? tray.use(slot) : tray),

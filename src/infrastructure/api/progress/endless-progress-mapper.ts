@@ -1,5 +1,5 @@
 import { EndlessProgress } from '@/domain/progress/endless-progress';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 import { ProgressDto } from './progress-dto';
 import { IProgressMapper } from './progress-mapper';
 import { HighScoreCodec } from './stats-codecs';

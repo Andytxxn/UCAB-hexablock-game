@@ -1,5 +1,5 @@
 import { IUseCase } from '@/application/ports/in/use-case';
-import { IClock } from '@/domain/shared/clock';
+import { IClock } from '@/domain/engine/clock';
 import { ILogger } from '@/application/ports/out/logger';
 
 import { UseCaseDecorator } from './use-case-decorator';

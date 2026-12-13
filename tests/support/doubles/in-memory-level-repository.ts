@@ -1,6 +1,6 @@
 import { ILevelRepository } from '@/application/ports/out/level-repository';
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 export class InMemoryLevelRepository<
   TLevel extends LevelDefinition = LevelDefinition,

@@ -6,7 +6,7 @@ import { LevelProgress } from '@/domain/progress/level-progress';
 import { LevelRecord } from '@/domain/progress/level-record';
 import { LevelState } from '@/domain/progress/level-state';
 import { ILevelUnlockPolicy } from '@/domain/progress/level-unlock-policy';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 export interface GetLevelsInput {
   readonly gameId: GameId;

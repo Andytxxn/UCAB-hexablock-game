@@ -1,7 +1,7 @@
 import { ILevelRepository } from '@/application/ports/out/level-repository';
 import { InvalidLevelError } from '@/domain/levels/invalid-level-error';
 import { LevelDefinition } from '@/domain/levels/level-definition';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 import { ILevelDecoder } from './level-decoder';
 import { ILevelSource } from './level-source';

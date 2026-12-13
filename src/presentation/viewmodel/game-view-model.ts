@@ -5,7 +5,7 @@ import { RedoMoveInput } from '@/application/use-cases/redo-move';
 import { SaveProgressInput } from '@/application/use-cases/save-progress';
 import { StartGameInput } from '@/application/use-cases/start-game';
 import { UndoMoveInput } from '@/application/use-cases/undo-move';
-import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
+import { GameEvent, IGameEventVisitor } from '@/domain/engine/game-event';
 import { Turn } from '@/domain/engine/game-rules';
 import { IMatch } from '@/domain/engine/match';
 import { IMove } from '@/domain/engine/move';
@@ -167,8 +167,14 @@ export class GameViewModel<
   }
 
   private outcomeAfter(events: readonly GameEvent[]): MatchOutcome {
-    if (events.some((e) => e instanceof GameWon)) return MatchOutcome.Won;
-    if (events.some((e) => e instanceof GameLost)) return MatchOutcome.Lost;
+    const seen = { won: false, lost: false };
+    const watch: IGameEventVisitor = {
+      gameWon: () => void (seen.won = true),
+      gameLost: () => void (seen.lost = true),
+    };
+    events.forEach((e) => e.accept(watch));
+    if (seen.won) return MatchOutcome.Won;
+    if (seen.lost) return MatchOutcome.Lost;
     return MatchOutcome.Playing;
   }
 }

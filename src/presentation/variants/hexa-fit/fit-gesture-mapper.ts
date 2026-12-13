@@ -3,7 +3,7 @@ import { IFitMove } from '@/domain/variants/hexa-fit/fit-move';
 import { PlaceFitPieceMove } from '@/domain/variants/hexa-fit/place-fit-piece-move';
 import { RemoveFitPieceMove } from '@/domain/variants/hexa-fit/remove-fit-piece-move';
 import { RotateFitPieceMove } from '@/domain/variants/hexa-fit/rotate-fit-piece-move';
-import { DropPiece, Gesture, TapCell, TapSlot } from '@/presentation/viewmodel/gesture';
+import { Gesture } from '@/presentation/viewmodel/gesture';
 import { IGestureMapper } from '@/presentation/viewmodel/gesture-mapper';
 
 /**
@@ -16,18 +16,19 @@ import { IGestureMapper } from '@/presentation/viewmodel/gesture-mapper';
  */
 export class FitGestureMapper implements IGestureMapper<IFitMove, FitState> {
   toMove(gesture: Gesture, state: FitState): IFitMove | undefined {
-    if (gesture instanceof DropPiece) {
-      const piece = state.pieces[gesture.slot];
-      return piece && new PlaceFitPieceMove(piece.id, gesture.origin);
-    }
-    if (gesture instanceof TapSlot) {
-      const piece = state.pieces[gesture.slot];
-      return piece && new RotateFitPieceMove(piece.id);
-    }
-    if (gesture instanceof TapCell) {
-      const id = state.board.get(gesture.coord);
-      return id === undefined ? undefined : new RemoveFitPieceMove(id);
-    }
-    return undefined;
+    return gesture.accept<IFitMove | undefined>({
+      dropPiece: ({ slot, origin }) => {
+        const piece = state.pieces[slot];
+        return piece && new PlaceFitPieceMove(piece.id, origin);
+      },
+      tapSlot: ({ slot }) => {
+        const piece = state.pieces[slot];
+        return piece && new RotateFitPieceMove(piece.id);
+      },
+      tapCell: ({ coord }) => {
+        const id = state.board.get(coord);
+        return id === undefined ? undefined : new RemoveFitPieceMove(id);
+      },
+    });
   }
 }

@@ -1,4 +1,4 @@
-import { GameEventType, SoundEffectListener } from '@/application/listeners/sound-effect-listener';
+import { SoundEffectListener, SoundTable } from '@/application/listeners/sound-effect-listener';
 import { SoundEffect } from '@/application/ports/out/sound-player';
 import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
 import { GameEventBus } from '@/domain/engine/game-event-bus';
@@ -10,7 +10,7 @@ import { FitPieceRotated } from '@/domain/variants/hexa-fit/fit-piece-rotated';
 import { PiecePlaced } from '@/domain/variants/hexa-lines/piece-placed';
 import { TilesSlid } from '@/domain/variants/hexa-merge/tiles-slid';
 import { StackPlaced } from '@/domain/variants/hexa-sort/stack-placed';
-import { SOUNDS } from '@/main/sound-table';
+import { AppEventVisitor, SOUNDS } from '@/main/sound-table';
 import { RecordingSoundPlayer } from '@tests/support/doubles/recording-sound-player';
 
 /** Something a match announces. */
@@ -27,7 +27,7 @@ export type Announcement =
 const EVENTS: Record<Announcement, () => GameEvent> = {
   'the victory': () => new GameWon(),
   'the defeat': () => new GameLost(),
-  a_piece_placed_in_hexa_lines: () => new PiecePlaced([HexCoord.of(0, 0)], 'red'),
+  a_piece_placed_in_hexa_lines: () => new PiecePlaced([HexCoord.of(0, 0)], 'color1'),
   a_piece_placed_in_hexa_fit: () => new FitPiecePlaced('a'),
   a_piece_removed_in_hexa_fit: () => new FitPieceRemoved('a'),
   a_piece_rotated_in_hexa_fit: () => new FitPieceRotated('a'),
@@ -43,9 +43,7 @@ const EVENTS: Record<Announcement, () => GameEvent> = {
  */
 export class SoundTestAPI {
   private readonly player = new RecordingSoundPlayer();
-  private sounds: ReadonlyMap<GameEventType, SoundEffect> = new Map<GameEventType, SoundEffect>([
-    [GameWon, SoundEffect.Win],
-  ]);
+  private sounds: SoundTable<AppEventVisitor> = { gameWon: SoundEffect.Win };
 
   /** The effects are the ones the app plays, from its own table. */
   givenTheSoundsOfTheApp(): this {

@@ -236,12 +236,12 @@ export class HexaFitTestAPI {
   }
 
   thenTheMatchIsWon(): this {
-    expect(this.listener.ofType(GameWon)).toHaveLength(1);
+    expect(this.listener.ofType('gameWon')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchGoesOn(): this {
-    expect([...this.listener.ofType(GameLost), ...this.listener.ofType(GameWon)]).toEqual([]);
+    expect([...this.listener.ofType('gameLost'), ...this.listener.ofType('gameWon')]).toEqual([]);
     return this;
   }
 

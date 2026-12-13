@@ -191,7 +191,7 @@ Rules:
   not need a domain import to call the API. `tests/support/cell.ts` has the `Cell` type the APIs and the
   Mothers share.
 - **A match of chance is made predictable in the API, not in the test.** By default the fake generator
-  always gives the same piece (a single cell, a 2 on the first empty cell, two red tokens);
+  always gives the same piece (a single cell, a 2 on the first empty cell, two `color1` tokens);
   `givenTheSeed(n)` switches to `SeededFakeRandom`, whose values depend on the seed, for the rules about
   seeds.
 
@@ -435,7 +435,7 @@ export class HexaLinesTestAPI {
   }
 
   thenLinesClearedAre(lines: number): this {
-    expect(this.listener.ofType(LinesCleared)).toEqual([new LinesCleared(lines)]);
+    expect(this.listener.ofType('linesCleared')).toEqual([new LinesCleared(lines)]);
     return this;
   }
 
@@ -465,7 +465,7 @@ export class HexaLinesTestAPI {
 }
 ```
 
-Events are looked up by class (`listener.ofType(GameWon)`), not with `toContainEqual(new GameWon())`: Jest's
+Events are looked up by kind, named as their visitor handler (`listener.ofType('gameWon')`), not with `toContainEqual(new GameWon())`: Jest's
 `toEqual` does not compare classes, so two events with no data (`GameWon`, `GameLost`) are equal to it.
 
 A use case reads the same way. `tests/unit/application/saving-progress.test.ts`:

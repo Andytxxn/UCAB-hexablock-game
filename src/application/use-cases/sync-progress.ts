@@ -2,7 +2,7 @@ import { GameProgress } from '@/domain/progress/game-progress';
 import { IUseCase } from '@/application/ports/in/use-case';
 import { IProgressGateway } from '@/application/ports/out/progress-gateway';
 import { IProgressRepository } from '@/application/ports/out/progress-repository';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 export interface SyncProgressInput {
   readonly gameId: GameId;

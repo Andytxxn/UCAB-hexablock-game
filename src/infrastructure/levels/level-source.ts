@@ -1,4 +1,4 @@
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 /**
  * Where the level files of a game come from, already read from their format into plain documents. The format

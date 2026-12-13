@@ -8,22 +8,22 @@ const SKY = '#3FA9FF';
 const GRAPE = '#A277FF';
 const PINK = '#FF85C8';
 
-/** A colour name the table below does not know, so a new one in a config or level file still shows. */
+/** A colour id the table below does not know, so a new one in a config or level file still shows. */
 const UNKNOWN = '#A79BBF';
 
-/** How each colour name the games use in their configuration looks on screen. */
-const BY_NAME: ReadonlyMap<string, string> = new Map([
-  ['red', CORAL],
-  ['orange', ORANGE],
-  ['yellow', AMBER],
-  ['green', MINT],
-  ['teal', TURQUOISE],
-  ['blue', SKY],
-  ['purple', GRAPE],
-  ['pink', PINK],
+/** How each colour id of the domain looks on screen. The domain numbers its colours; which colour each one is, is decided here. */
+const BY_ID: ReadonlyMap<string, string> = new Map([
+  ['color1', CORAL],
+  ['color2', ORANGE],
+  ['color3', AMBER],
+  ['color4', MINT],
+  ['color5', TURQUOISE],
+  ['color6', SKY],
+  ['color7', GRAPE],
+  ['color8', PINK],
 ]);
 
-export const tokenColor = (name: string): string => BY_NAME.get(name) ?? UNKNOWN;
+export const tokenColor = (id: string): string => BY_ID.get(id) ?? UNKNOWN;
 
 /** The same colours in order, for things told apart by their place in a list: neighbours look different. */
 export const TOKEN_PALETTE: readonly string[] = [

@@ -1,7 +1,7 @@
-import { GameEvent, GameWon } from '../../engine/game-event';
+import { GameEvent, IGameEventVisitor } from '../../engine/game-event';
 import { IScoringPolicy } from '../../engine/scoring-policy';
 import { LevelState } from '../../progress/level-state';
-import { IClock } from '../../shared/clock';
+import { IClock } from '../../engine/clock';
 import { FitStats } from './fit-stats';
 
 /** The par of a level: the moves and seconds that earn a star each (FIT-06). */
@@ -34,7 +34,10 @@ export class FitScoring implements IScoringPolicy<FitStats> {
 
   update(stats: FitStats, events: readonly GameEvent[]): FitStats {
     const moves = stats.moves + 1;
-    if (!events.some((e) => e instanceof GameWon)) {
+    const turn = { won: false };
+    const watch: IGameEventVisitor = { gameWon: () => void (turn.won = true) };
+    events.forEach((e) => e.accept(watch));
+    if (!turn.won) {
       return new FitStats(stats.number, stats.state, 0, moves, stats.seconds, 0);
     }
     const seconds = this.elapsedSeconds();

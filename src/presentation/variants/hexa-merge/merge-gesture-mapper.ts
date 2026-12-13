@@ -1,7 +1,7 @@
 import { HexDirection } from '@/domain/hex/hex-direction';
 import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { SlideMove } from '@/domain/variants/hexa-merge/slide-move';
-import { Gesture, Swipe } from '@/presentation/viewmodel/gesture';
+import { Gesture } from '@/presentation/viewmodel/gesture';
 import { IGestureMapper } from '@/presentation/viewmodel/gesture-mapper';
 
 const SIXTY_DEGREES = Math.PI / 3;
@@ -16,10 +16,14 @@ export class MergeGestureMapper implements IGestureMapper<SlideMove, MergeState>
   constructor(private readonly minDistance = 30) {}
 
   toMove(gesture: Gesture): SlideMove | undefined {
-    if (!(gesture instanceof Swipe) || gesture.distance < this.minDistance) return undefined;
-    const steps = Math.round(gesture.angle / SIXTY_DEGREES);
-    // Wraps negative angles and angles near 360° back into 0…5.
-    const index = ((steps % 6) + 6) % 6;
-    return new SlideMove(HexDirection.ALL[index]);
+    return gesture.accept<SlideMove | undefined>({
+      swipe: ({ angle, distance }) => {
+        if (distance < this.minDistance) return undefined;
+        const steps = Math.round(angle / SIXTY_DEGREES);
+        // Wraps negative angles and angles near 360° back into 0…5.
+        const index = ((steps % 6) + 6) % 6;
+        return new SlideMove(HexDirection.ALL[index]);
+      },
+    });
   }
 }

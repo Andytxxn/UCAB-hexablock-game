@@ -1,4 +1,4 @@
-/** The colour of one token. The UI decides how it looks. */
+/** The colour of one token, as a numbered id (`color1`, `color2`...). The UI decides how it looks. */
 export type TokenColor = string;
 
 /** A transfer between two stacks: both stacks after it and how many tokens moved. */

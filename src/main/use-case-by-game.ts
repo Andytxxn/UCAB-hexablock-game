@@ -1,5 +1,5 @@
 import { IUseCase } from '@/application/ports/in/use-case';
-import { GameId } from '@/domain/shared/game-id';
+import { GameId } from '@/domain/game-id';
 
 /** A use case was asked for a game that has none registered. */
 export class UnknownGameError extends Error {
