@@ -32,7 +32,7 @@ export class LinesBoardMother {
   /** A copy of `board` with these cells filled too. */
   static alsoFilling(board: HexBoard<Color>, cells: readonly Cell[]): HexBoard<Color> {
     const filled = board.copy();
-    for (const cell of cells) filled.set(coordOf(cell), 'grey');
+    for (const cell of cells) filled.set(coordOf(cell), 'color9');
     return filled;
   }
 }

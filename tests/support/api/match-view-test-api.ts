@@ -30,7 +30,7 @@ import { Run, SortBoardMother } from '../mothers/sort-board-mother';
 import { SortLevelMother } from '../mothers/sort-level-mother';
 
 /** How the screen paints the tokens these tests use. */
-const TOKEN_ON_SCREEN: Record<'red' | 'blue', string> = { red: '#FF5A5F', blue: '#3FA9FF' };
+const TOKEN_ON_SCREEN: Record<'color1' | 'color6', string> = { color1: '#FF5A5F', color6: '#3FA9FF' };
 
 /** What a slot of the tray shows: a piece on offer, the hollow a piece on the board left, or nothing. */
 export type SlotShown = 'a piece' | 'a hollow' | 'empty';
@@ -59,7 +59,7 @@ export interface Travelling {
  */
 export class MatchViewTestAPI {
   private sortBoard = SortBoardMother.empty();
-  private sortOffered = SortBoardMother.stack([[2, 'red']]);
+  private sortOffered = SortBoardMother.stack([[2, 'color1']]);
   private show: () => Shown = () => this.hexaSort();
   private shown?: Shown;
 
@@ -111,7 +111,7 @@ export class MatchViewTestAPI {
   }
 
   /**
-   * A Hexa Lines turn on an empty board: a red piece went on `placed` and the line it completed emptied `emptied`.
+   * A Hexa Lines turn on an empty board: a color1 piece went on `placed` and the line it completed emptied `emptied`.
    */
   givenAHexaLinesPieceWasPlacedAndALineEmptied(
     placed: readonly Cell[],
@@ -125,7 +125,7 @@ export class MatchViewTestAPI {
         view: presenter.present(match.state, match.stats),
         summary: presenter.summarize(match.finalStats()),
         film: presenter.frames(match.state, [
-          new PiecePlaced(placed.map(coordOf), 'red'),
+          new PiecePlaced(placed.map(coordOf), 'color1'),
           new LinesCleared(1, emptied.map(coordOf)),
         ]),
       };
@@ -212,14 +212,14 @@ export class MatchViewTestAPI {
   }
 
   /** The tokens drawn on the cell, from bottom to top. */
-  thenTheCellShowsTheTokens(cell: Cell, ...tokens: ('red' | 'blue')[]): this {
+  thenTheCellShowsTheTokens(cell: Cell, ...tokens: ('color1' | 'color6')[]): this {
     const shown = this.shown?.view.cells.find(({ coord }) => coord.equals(coordOf(cell)));
     expect(shown?.layers).toEqual(tokens.map((token) => TOKEN_ON_SCREEN[token]));
     return this;
   }
 
   /** The tray holds one piece, drawn as these tokens from bottom to top. */
-  thenTheTrayShowsOneStackOf(...tokens: ('red' | 'blue')[]): this {
+  thenTheTrayShowsOneStackOf(...tokens: ('color1' | 'color6')[]): this {
     const layers = this.shown?.view.pieces.map((piece) => piece?.layers);
     expect(layers).toEqual([tokens.map((token) => TOKEN_ON_SCREEN[token])]);
     return this;

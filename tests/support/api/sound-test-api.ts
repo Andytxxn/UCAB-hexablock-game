@@ -27,7 +27,7 @@ export type Announcement =
 const EVENTS: Record<Announcement, () => GameEvent> = {
   'the victory': () => new GameWon(),
   'the defeat': () => new GameLost(),
-  a_piece_placed_in_hexa_lines: () => new PiecePlaced([HexCoord.of(0, 0)], 'red'),
+  a_piece_placed_in_hexa_lines: () => new PiecePlaced([HexCoord.of(0, 0)], 'color1'),
   a_piece_placed_in_hexa_fit: () => new FitPiecePlaced('a'),
   a_piece_removed_in_hexa_fit: () => new FitPieceRemoved('a'),
   a_piece_rotated_in_hexa_fit: () => new FitPieceRotated('a'),
