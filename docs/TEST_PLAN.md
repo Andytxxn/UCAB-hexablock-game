@@ -18,11 +18,11 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | 1. Unit, domain | 6 | 130 | TST-01, TST-02, TST-03 |
 | 2. Unit, application | 10 | 44 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 33 | TST-01 |
-| 4. Integration | 8 | 69 | TST-08, TST-09 |
-| 5. UI | 9 | 49 | TST-10, TST-11 |
+| 4. Integration | 8 | 70 | TST-08, TST-09 |
+| 5. UI | 9 | 59 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **40** | **359** | |
+| **Total** | **40** | **370** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -580,6 +580,7 @@ bundled files as fallback) over `FakeFetch`, with the real decoders (FUN-05, SPE
 `tests/integration/app-wiring.test.ts` · the composition root of `src/main/` (AOP-05, FUN-03)
 
 - [x] `should_start_a_match_when_any_registered_game_is_chosen`
+- [x] `should_offer_levels_only_in_the_level_games_when_the_ranking_asks_for_them`
 - [x] `should_save_with_the_use_case_of_the_game_played_when_several_games_are_registered`
 - [x] `should_reject_the_request_when_the_game_is_not_registered`
 - [x] `should_refuse_to_sync_and_log_it_when_the_player_is_not_signed_in`
@@ -703,6 +704,16 @@ variant, so no screen is tested per game.
 - [x] `should_show_the_ranking_when_the_player_retries_after_a_network_error`
 - [x] `should_show_the_texts_in_spanish_when_the_app_is_in_spanish`
 - [x] `should_open_the_ranking_when_its_button_is_pressed_on_home`
+- [x] `should_offer_the_whole_game_and_each_level_when_the_game_has_levels`
+- [x] `should_show_the_ranking_of_the_level_when_its_chip_is_pressed`
+- [x] `should_show_the_ranking_of_the_game_again_when_overall_is_pressed`
+- [x] `should_return_to_overall_when_the_player_changes_game`
+- [x] **each** `should_not_offer_levels_in_%s_when_the_game_has_none` — cases: Lines, Merge
+- [x] `should_say_nobody_is_ranked_when_the_level_has_no_players`
+- [x] `should_keep_the_ranking_of_the_chosen_level_when_an_earlier_answer_arrives_late`
+- [x] `should_show_the_ranking_of_the_level_when_the_player_retries_after_a_network_error`
+- [x] `should_still_show_the_ranking_of_the_game_when_its_levels_cannot_be_loaded`
+- [x] `should_name_the_levels_in_spanish_when_the_app_is_in_spanish`
 
 ---
 

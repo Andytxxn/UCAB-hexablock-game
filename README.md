@@ -949,7 +949,7 @@ are only what is outside the app: the network (`FakeFetch`), SQLite in memory bu
 | `backend.test.ts` | `HttpClient`, the gateways, the progress mappers and codecs over a fake network | 19 |
 | `bundled-levels.test.ts` | The level files of `assets/levels/` through the repository and the decoders | 14 |
 | `levels-from-the-backend.test.ts` | The level source the app builds: backend, cache, bundled fallback | 8 |
-| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match, and the ranking waits for a backend that was asleep | 7 |
+| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match, only the level games offer levels, and the ranking waits for a backend that was asleep | 8 |
 | `seeded-random.test.ts` | `CounterBasedRandom` | 3 |
 
 **Contract** (TST-12). `tests/contract/api.pact.test.ts` is the consumer side of the contract with
@@ -1026,7 +1026,7 @@ UCAB-hexablock-game/
 │   │   ├── screens/            #   shared screens (home, game and level selection, match, victory, defeat),
 │   │   │                       #   no conditionals on the variant
 │   │   ├── components/         #   BoardRenderer (react-native-svg, gesture-handler), HexLayout, HexCell;
-│   │   │                       #   AppButton, Card, Icon, IconButton, Podium, Screen
+│   │   │                       #   AppButton, Card, Icon, IconButton, LevelChips, Podium, Screen
 │   │   ├── viewmodel/          #   IVariantModule, GameViewModel, GameView, Gesture, MatchOutcome,
 │   │   │                       #   IStatePresenter, IGestureMapper
 │   │   ├── variants/           #   one folder per variant: state presenter and gesture mapper
@@ -1117,14 +1117,22 @@ stay on the home screen, where their match screen says "Coming soon".
 
 "Ranking" on home opens `/ranking` (`presentation/screens/ranking-screen.tsx`, SPEC §10): one tab per game of `GAMES`
 and the best 20 players of the chosen one, each with rank, username and score. The first three stand on the `Podium`
-(`presentation/components/podium.tsx`) and the rest go on a list. The ranking is always the game's, with no level:
-the backend ranks the high score of the endless games and the sum of all levels of the level-based ones, so the
-screen has no conditional on the variant. Tied players share a rank, as the backend sends it.
+(`presentation/components/podium.tsx`) and the rest go on a list. A tab opens on the
+whole game's ranking, asked for with no `level`: the backend ranks the high score of the endless games and the sum of
+all levels of the level-based ones. Tied players share a rank, as the backend sends it.
 
-The route `app/ranking.tsx` passes `BACKEND.getLeaderboard` and `GAMES`; the screen only knows the input port
-`IUseCase<GetLeaderboardInput, readonly LeaderboardEntry[]>`. While it waits it says the server may be waking up. With no
+**Per level.** Under the tabs, a game with levels has a row of chips that scrolls sideways (`LevelChips`,
+`presentation/components/level-chips.tsx`): "Overall" and one per level, locked ones included. Choosing a level asks
+for the same ranking with its `level`; changing game goes back to "Overall". The chips are there when the catalog has
+levels for the game, so the screen has no conditional on the variant and a level added in the API gets its chip. If
+the levels cannot be loaded, only "Overall" is offered and the game's ranking still works.
+
+The route `app/ranking.tsx` passes `GAMES`, `BACKEND.getLeaderboard` and `levelsOf`, which looks a game up in `LEVELS`
+(`main/level-catalog.ts`) and gives `undefined` for a game without levels; the screen only knows the input ports
+`IUseCase<GetLeaderboardInput, readonly LeaderboardEntry[]>` and `IUseCase<GetLevelsInput, readonly LevelView[]>`. While it waits it says the server may be waking up. With no
 session (`NotAuthenticatedError`, from the authorization aspect) or an expired one (`SessionExpiredError`) it offers to
-sign in; any other error offers a retry. An answer that arrives after the player chose another tab is dropped.
+sign in; any other error offers a retry. A retry asks for
+the same level again. An answer that arrives after the player chose another tab or level is dropped.
 
 ### Level selection
 
