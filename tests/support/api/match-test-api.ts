@@ -118,7 +118,7 @@ export class MatchTestAPI {
 
   /** What the listeners of the app (sound, analytics) heard from the match. */
   thenTheAppHearsPointsAdded(points: number): this {
-    expect(this.listener.ofType(PointsAdded)).toEqual([new PointsAdded(points)]);
+    expect(this.listener.ofType('pointsAdded')).toEqual([new PointsAdded(points)]);
     return this;
   }
 

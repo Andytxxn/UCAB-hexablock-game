@@ -7,7 +7,7 @@
  */
 import { IClock } from '@/domain/engine/clock';
 import { GameId } from '@/domain/game-id';
-import { GameEvent, GameLost, GameWon } from '@/domain/engine/game-event';
+import { GameEvent, GameLost, GameWon, IGameEventVisitor } from '@/domain/engine/game-event';
 import { IGameRules, Turn } from '@/domain/engine/game-rules';
 import { GameState } from '@/domain/engine/game-state';
 import { IMove } from '@/domain/engine/move';
@@ -69,9 +69,18 @@ export class FakeState extends GameState<FakeCell> {
   }
 }
 
+/** Visitor of the events of the fake variant: the ones of every variant plus its own. */
+export interface IFakeEventVisitor extends IGameEventVisitor {
+  pointsAdded?(event: PointsAdded): void;
+}
+
 export class PointsAdded extends GameEvent {
   constructor(readonly points: number) {
     super();
+  }
+
+  accept(visitor: IFakeEventVisitor): void {
+    visitor.pointsAdded?.(this);
   }
 }
 
@@ -108,8 +117,9 @@ export class FakeScoring implements IScoringPolicy<FakeStats> {
   }
 
   update(stats: FakeStats, events: readonly GameEvent[]): FakeStats {
-    const added = events.filter((e): e is PointsAdded => e instanceof PointsAdded);
-    const points = added.reduce((sum, e) => sum + e.points, stats.points);
+    let points = stats.points;
+    const tally: IFakeEventVisitor = { pointsAdded: (e) => void (points += e.points) };
+    events.forEach((e) => e.accept(tally));
     return { ...stats, points, moves: stats.moves + 1 };
   }
 

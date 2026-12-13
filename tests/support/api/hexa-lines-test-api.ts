@@ -182,14 +182,14 @@ export class HexaLinesTestAPI {
   }
 
   thenLinesClearedAre(lines: number): this {
-    expect(this.listener.ofType(LinesCleared).map((cleared) => cleared.lines)).toEqual([lines]);
+    expect(this.listener.ofType('linesCleared').map((cleared) => cleared.lines)).toEqual([lines]);
     return this;
   }
 
   /** The piece the move announced as placed: its colour and the cells it covers. */
   thenThePieceAnnouncedIs(color: string, ...cells: Cell[]): this {
     const announced = this.listener
-      .ofType(PiecePlaced)
+      .ofType('piecePlaced')
       .map((placed) => [placed.color, sorted(placed.cells.map(({ q, r }): Cell => [q, r]))]);
     expect(announced).toEqual([[color, sorted(cells)]]);
     return this;
@@ -197,24 +197,24 @@ export class HexaLinesTestAPI {
 
   /** How many cells the move announced as emptied, each counted once. */
   thenTheCellsAnnouncedAsEmptiedAre(cells: number): this {
-    const emptied = this.listener.ofType(LinesCleared).flatMap((cleared) => cleared.cells);
+    const emptied = this.listener.ofType('linesCleared').flatMap((cleared) => cleared.cells);
     expect(emptied).toHaveLength(cells);
     expect(new Set(emptied.map((cell) => cell.key)).size).toBe(cells);
     return this;
   }
 
   thenNoLineIsCleared(): this {
-    expect(this.listener.ofType(LinesCleared)).toEqual([]);
+    expect(this.listener.ofType('linesCleared')).toEqual([]);
     return this;
   }
 
   thenTheMatchIsLost(): this {
-    expect(this.listener.ofType(GameLost)).toHaveLength(1);
+    expect(this.listener.ofType('gameLost')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchGoesOn(): this {
-    expect([...this.listener.ofType(GameLost), ...this.listener.ofType(GameWon)]).toEqual([]);
+    expect([...this.listener.ofType('gameLost'), ...this.listener.ofType('gameWon')]).toEqual([]);
     return this;
   }
 

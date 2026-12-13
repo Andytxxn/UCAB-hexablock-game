@@ -1,9 +1,10 @@
 import { GameEvent } from '@/domain/engine/game-event';
 import { HexCoord } from '@/domain/hex/hex-coord';
+import { IMergeEventVisitor } from '@/domain/variants/hexa-merge/merge-event-visitor';
 import { MergeState } from '@/domain/variants/hexa-merge/merge-state';
 import { MergeStats } from '@/domain/variants/hexa-merge/merge-stats';
 import { NumberTile } from '@/domain/variants/hexa-merge/number-tile';
-import { TilesSlid } from '@/domain/variants/hexa-merge/tiles-slid';
+import { TileSlide } from '@/domain/variants/hexa-merge/tiles-slid';
 import { COLORS } from '@/presentation/theme/colors';
 import { VALUE_SCALE, VALUE_SCALE_TOP } from '@/presentation/theme/token-colors';
 import { CellView, Frame, GameView } from '@/presentation/viewmodel/game-view';
@@ -52,9 +53,9 @@ export class MergePresenter implements IStatePresenter<MergeState, MergeStats> {
    */
   frames(before: MergeState, events: readonly GameEvent[]): readonly Frame[] {
     // The turn's events mix kinds; only the slide tells where the tiles went.
-    const slides = events
-      .filter((e): e is TilesSlid => e instanceof TilesSlid)
-      .flatMap((slid) => slid.slides);
+    const slides: TileSlide[] = [];
+    const turn: IMergeEventVisitor = { tilesSlid: (slid) => void slides.push(...slid.slides) };
+    events.forEach((e) => e.accept(turn));
     if (slides.length === 0) return [];
     const leaving = new Set(slides.map(({ from }) => from.key));
     const cells = [...before.board.coords()].map((coord) => {

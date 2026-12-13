@@ -1,8 +1,7 @@
 import { GameEvent } from '../../engine/game-event';
 import { IScoringPolicy } from '../../engine/scoring-policy';
-import { LinesCleared } from './lines-cleared';
+import { ILinesEventVisitor } from './lines-event-visitor';
 import { LinesStats } from './lines-stats';
-import { PiecePlaced } from './piece-placed';
 
 /**
  * The score of Hexa Lines (LIN-08, team decision 2026-12-04): one point per cell placed, plus
@@ -21,12 +20,13 @@ export class LinesScoring implements IScoringPolicy<LinesStats> {
 
   update(stats: LinesStats, events: readonly GameEvent[]): LinesStats {
     // The turn's events mix kinds; each kind scores its own way.
-    const cells = events
-      .filter((e): e is PiecePlaced => e instanceof PiecePlaced)
-      .reduce((sum, e) => sum + e.cells.length, 0);
-    const lines = events
-      .filter((e): e is LinesCleared => e instanceof LinesCleared)
-      .reduce((sum, e) => sum + e.lines, 0);
+    let cells = 0;
+    let lines = 0;
+    const tally: ILinesEventVisitor = {
+      piecePlaced: (e) => void (cells += e.cells.length),
+      linesCleared: (e) => void (lines += e.lines),
+    };
+    events.forEach((e) => e.accept(tally));
     const streak = lines > 0 ? stats.streak + 1 : 0;
     return new LinesStats(
       stats.score + cells + this.lineBonus * lines * lines * streak * this.streakMultiplier,

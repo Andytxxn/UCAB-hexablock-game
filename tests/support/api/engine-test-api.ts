@@ -151,7 +151,7 @@ export class EngineTestAPI {
   }
 
   thenItAnnouncesPointsAdded(points: number): this {
-    expect(this.listener.ofType(PointsAdded)).toEqual([new PointsAdded(points)]);
+    expect(this.listener.ofType('pointsAdded')).toEqual([new PointsAdded(points)]);
     return this;
   }
 
@@ -161,12 +161,12 @@ export class EngineTestAPI {
   }
 
   thenTheMatchIsWon(): this {
-    expect(this.listener.ofType(GameWon)).toHaveLength(1);
+    expect(this.listener.ofType('gameWon')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchIsLost(): this {
-    expect(this.listener.ofType(GameLost)).toHaveLength(1);
+    expect(this.listener.ofType('gameLost')).toHaveLength(1);
     return this;
   }
 

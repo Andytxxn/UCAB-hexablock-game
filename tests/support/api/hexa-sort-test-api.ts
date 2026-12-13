@@ -235,7 +235,7 @@ export class HexaSortTestAPI {
     ...transfers: (readonly [from: Cell, to: Cell, tokens: number])[]
   ): this {
     const announced = this.listener
-      .ofType(TokensTransferred)
+      .ofType('tokensTransferred')
       .map(({ from, to, tokens }) => [from.key, to.key, tokens]);
     expect(announced).toEqual(
       transfers.map(([from, to, tokens]) => [coordOf(from).key, coordOf(to).key, tokens]),
@@ -246,7 +246,7 @@ export class HexaSortTestAPI {
   /** Every top run the move announced as removed: its cell and its tokens. */
   thenTheRunsAnnouncedAsRemovedAre(...runs: (readonly [cell: Cell, tokens: number])[]): this {
     const announced = this.listener
-      .ofType(StackCleared)
+      .ofType('stackCleared')
       .map(({ cell, tokens }) => [cell.key, tokens]);
     expect(announced).toEqual(runs.map(([cell, tokens]) => [coordOf(cell).key, tokens]));
     return this;
@@ -258,17 +258,17 @@ export class HexaSortTestAPI {
   }
 
   thenTheMatchIsWon(): this {
-    expect(this.listener.ofType(GameWon)).toHaveLength(1);
+    expect(this.listener.ofType('gameWon')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchIsLost(): this {
-    expect(this.listener.ofType(GameLost)).toHaveLength(1);
+    expect(this.listener.ofType('gameLost')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchGoesOn(): this {
-    expect([...this.listener.ofType(GameLost), ...this.listener.ofType(GameWon)]).toEqual([]);
+    expect([...this.listener.ofType('gameLost'), ...this.listener.ofType('gameWon')]).toEqual([]);
     return this;
   }
 

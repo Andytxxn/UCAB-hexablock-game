@@ -1,10 +1,9 @@
 import { GameEvent } from '@/domain/engine/game-event';
 import { HexCoord } from '@/domain/hex/hex-coord';
 import { Color } from '@/domain/variants/hexa-lines/color';
-import { LinesCleared } from '@/domain/variants/hexa-lines/lines-cleared';
+import { ILinesEventVisitor } from '@/domain/variants/hexa-lines/lines-event-visitor';
 import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { LinesStats } from '@/domain/variants/hexa-lines/lines-stats';
-import { PiecePlaced } from '@/domain/variants/hexa-lines/piece-placed';
 import { COLORS } from '@/presentation/theme/colors';
 import { tokenColor } from '@/presentation/theme/token-colors';
 import { CellView, Frame, GameView, PieceView } from '@/presentation/viewmodel/game-view';
@@ -47,15 +46,14 @@ export class LinesPresenter implements IStatePresenter<LinesState, LinesStats> {
    */
   frames(before: LinesState, events: readonly GameEvent[]): readonly Frame[] {
     // The turn's events mix kinds; each kind tells its own part.
-    const emptied = events
-      .filter((e): e is LinesCleared => e instanceof LinesCleared)
-      .flatMap((cleared) => cleared.cells);
+    const emptied: HexCoord[] = [];
+    const placed = new Map<string, Color>();
+    const turn: ILinesEventVisitor = {
+      linesCleared: (cleared) => void emptied.push(...cleared.cells),
+      piecePlaced: (piece) => piece.cells.forEach((cell) => placed.set(cell.key, piece.color)),
+    };
+    events.forEach((e) => e.accept(turn));
     if (emptied.length === 0) return [];
-    const placed = new Map(
-      events
-        .filter((e): e is PiecePlaced => e instanceof PiecePlaced)
-        .flatMap((piece) => piece.cells.map((cell) => [cell.key, piece.color] as const)),
-    );
     /** What the cell holds once the piece is on the board and no line is cleared yet. */
     const colorOf = (coord: HexCoord) => placed.get(coord.key) ?? before.board.get(coord);
     const leaving = new Set(emptied.map((cell) => cell.key));

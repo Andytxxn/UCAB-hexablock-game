@@ -152,7 +152,7 @@ export class HexaMergeTestAPI {
   /** Every tile the slide announced as moved, as the cell it left and the cell it reached, in any order. */
   thenTheTilesAnnouncedWentFromTo(...moves: (readonly [from: Cell, to: Cell])[]): this {
     const announced = this.listener
-      .ofType(TilesSlid)
+      .ofType('tilesSlid')
       .flatMap(({ slides }) => slides.map(({ from, to }) => [from.key, to.key]));
     const expected = moves.map(([from, to]) => [coordOf(from).key, coordOf(to).key]);
     expect(announced.sort()).toEqual(expected.sort());
@@ -167,17 +167,17 @@ export class HexaMergeTestAPI {
   }
 
   thenTheMatchIsWon(): this {
-    expect(this.listener.ofType(GameWon)).toHaveLength(1);
+    expect(this.listener.ofType('gameWon')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchIsLost(): this {
-    expect(this.listener.ofType(GameLost)).toHaveLength(1);
+    expect(this.listener.ofType('gameLost')).toHaveLength(1);
     return this;
   }
 
   thenTheMatchGoesOn(): this {
-    expect([...this.listener.ofType(GameLost), ...this.listener.ofType(GameWon)]).toEqual([]);
+    expect([...this.listener.ofType('gameLost'), ...this.listener.ofType('gameWon')]).toEqual([]);
     return this;
   }
 
