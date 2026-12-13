@@ -32,7 +32,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 001 — Agentic harness and project setup
 
-- **Dates:** 2026-11-21 → 2026-11-29 · **Authors:** Matias Leon, Andrea Torres · **Branches / PRs:** `chore/project-harness` (#1), `docs/solution-first-approach` (#3), `docs/testing-guidelines` (#4), `chore/condense-ai-usage`, `docs/project-spec`, `chore/ci-pipeline`
+- **Dates:** 2026-11-21 → 2026-12-13 · **Authors:** Matias Leon, Andrea Torres · **Branches / PRs:** `chore/project-harness` (#1), `docs/solution-first-approach` (#3), `docs/testing-guidelines` (#4), `chore/condense-ai-usage`, `docs/project-spec`, `chore/ci-pipeline`, `ci/allow-commit-before-conventions`
 - **Task:** Prepare both repositories so the team can work with Claude Code under shared rules (git conventions, pull requests, testing, AI usage documentation) before any stack is chosen, plus a first design proposal to discuss.
 - **Tool:** Claude Code — Claude Fable 5.2, Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md) and [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
@@ -41,12 +41,14 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - 2026-11-22: add the TDD and testing rules of statement section 3.6 to `CLAUDE.md`, and keep `AI_USAGE.md` short by grouping entries by main use instead of by session.
   - 2026-11-28: write `docs/SPEC.md` with every requirement of the statement (features, generics, SOLID, patterns, AOP, tests, deliverables) and make `CLAUDE.md` point agents to it.
   - 2026-11-29: add a CI workflow like the backend's (Node from `.nvmrc`, npm cache; install, lint, format check, typecheck and tests on every pull request, typecheck instead of build because the APK is built with EAS), create `.nvmrc` with 24.20, require the `ci` check in `scripts/setup-github.sh`, and run the commands locally first, reporting any failure instead of fixing other members' code.
+  - 2026-12-13: let the pull request from `develop` to `main` pass the commit check by skipping only `6d8cd05`, by full SHA and with a comment saying why, without touching the rest of the check or the local hooks; simulate the step over `origin/main..origin/develop`.
 - **Result obtained:**
   - `.githooks/` (commit-msg, pre-commit, pre-push), `.claude/` (prompt-logging and git guard hooks, `/start-task`, `/open-pr`), `.github/workflows/conventions.yml`, the PR template, `CLAUDE.md`, `CONTRIBUTING.md`, `scripts/setup-github.sh` and this file.
   - [`docs/SOLUTION_FIRST_APPROACH.md`](docs/SOLUTION_FIRST_APPROACH.md): proposed layers, ports, patterns, how to add a fifth variant, open questions. Nothing in it is decided.
   - "Testing (TDD)" section in `CLAUDE.md`; this grouped entry format and the matching `/open-pr` instructions.
   - [`docs/SPEC.md`](docs/SPEC.md): the requirements by statement section, each with an id, plus the points the statement leaves to the team; a "Specification" section in `CLAUDE.md`.
   - `.github/workflows/ci.yml`, `.nvmrc`, `ci` added to the required checks in `scripts/setup-github.sh`, and `CONTRIBUTING.md` listing both required checks. All commands passed locally (a first `npm ci` hit a transient network error).
+  - An explicit list of skipped commits in `conventions.yml`, holding only `6d8cd05`. Simulated over the 446 non-merge commits of `origin/main..origin/develop`: only that one is skipped and the rest pass. The prompt described it as older than the conventions; the history shows the hooks already existed and the commit was created on GitHub, so the comment gives that reason.
 - **Team modifications:** _Pending — to be completed by the author after reviewing the generated files._ On `chore/ci-pipeline`, the team asked for the same CI as the backend with typecheck instead of build, and for a report instead of a fix if other members' code failed (nothing failed); the team accepted, after review, the AI's extra `CONTRIBUTING.md` update.
 
 ### Entry 002 — Project scaffold and Clean Architecture structure
