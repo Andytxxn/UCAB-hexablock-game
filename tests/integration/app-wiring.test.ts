@@ -15,6 +15,7 @@ import {
 } from '@/infrastructure/persistence/secure-store-auth-session';
 import { BACKEND, SESSION } from '@/main/backend';
 import { GAMES } from '@/main/games';
+import { LEVELS } from '@/main/level-catalog';
 import { sessionStore } from '@/main/session-store';
 import { UnknownGameError, UseCaseByGame } from '@/main/use-case-by-game';
 import { VARIANTS } from '@/main/variant-registry';
@@ -71,6 +72,17 @@ describe('App wiring: the composition root of src/main (AOP-05, FUN-03)', () => 
 
     // Assert
     expect(showingABoard).toEqual(['hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge']);
+  });
+
+  it('should_offer_levels_only_in_the_level_games_when_the_ranking_asks_for_them', () => {
+    // Arrange
+    const gameIds = GAMES.map(({ gameId }) => gameId);
+
+    // Act
+    const withLevels = gameIds.filter((gameId) => LEVELS.getLevels(gameId) !== undefined);
+
+    // Assert
+    expect(withLevels).toEqual(['hexa-fit', 'hexa-sort']);
   });
 
   it('should_save_with_the_use_case_of_the_game_played_when_several_games_are_registered', async () => {
