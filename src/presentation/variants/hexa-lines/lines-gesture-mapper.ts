@@ -1,6 +1,6 @@
 import { LinesState } from '@/domain/variants/hexa-lines/lines-state';
 import { PlacePieceMove } from '@/domain/variants/hexa-lines/place-piece-move';
-import { DropPiece, Gesture } from '@/presentation/viewmodel/gesture';
+import { Gesture } from '@/presentation/viewmodel/gesture';
 import { IGestureMapper } from '@/presentation/viewmodel/gesture-mapper';
 
 /**
@@ -9,7 +9,6 @@ import { IGestureMapper } from '@/presentation/viewmodel/gesture-mapper';
  */
 export class LinesGestureMapper implements IGestureMapper<PlacePieceMove, LinesState> {
   toMove(gesture: Gesture): PlacePieceMove | undefined {
-    if (!(gesture instanceof DropPiece)) return undefined;
-    return new PlacePieceMove(gesture.slot, gesture.origin);
+    return gesture.accept({ dropPiece: ({ slot, origin }) => new PlacePieceMove(slot, origin) });
   }
 }
