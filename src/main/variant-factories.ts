@@ -3,11 +3,13 @@ import { HexaLinesFactory } from '@/domain/variants/hexa-lines/hexa-lines-factor
 import { HexaMergeFactory } from '@/domain/variants/hexa-merge/hexa-merge-factory';
 import { HexaSortFactory } from '@/domain/variants/hexa-sort/hexa-sort-factory';
 import { CounterBasedRandom } from '@/infrastructure/system/counter-based-random';
+import { configuredSeedSource } from '@/infrastructure/system/fixed-seed-source';
 import { MathRandomSeedSource } from '@/infrastructure/system/math-random-seed-source';
 import { CLOCK } from './aspects';
 
 const random = new CounterBasedRandom();
-const seeds = new MathRandomSeedSource();
+// EXPO_PUBLIC_MATCH_SEED, when set, starts every match from that seed (MRG-08); unset, each match gets its own.
+const seeds = configuredSeedSource(process.env.EXPO_PUBLIC_MATCH_SEED, new MathRandomSeedSource());
 
 /**
  * One Abstract Factory per variant, shared by the match (`VariantRegistry`) and the saving of its progress. A
