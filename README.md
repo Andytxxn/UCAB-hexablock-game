@@ -1,5 +1,47 @@
-# UCAB-hexablock-game
-Suite móvil de rompecabezas con cuatro juegos de tablero hexagonal (Hexa Lines, Hexa Merge, Hexa Fit y Hexa Sort) construidos sobre un único motor de juego genérico. Clean Architecture, SOLID y patrones de diseño.
+# HexaBlock Suite — Game
+
+[![CI](https://github.com/Andytxxn/UCAB-hexablock-game/actions/workflows/ci.yml/badge.svg)](https://github.com/Andytxxn/UCAB-hexablock-game/actions/workflows/ci.yml)
+[![Unit tests](https://img.shields.io/badge/tests-unit-blue)](tests/unit)
+[![Integration tests](https://img.shields.io/badge/tests-integration-blue)](tests/integration)
+[![UI tests](https://img.shields.io/badge/tests-ui-blue)](tests/ui)
+[![Contract tests](https://img.shields.io/badge/tests-contract%20%28Pact%29-blue)](tests/contract)
+[![Architecture tests](https://img.shields.io/badge/tests-architecture-blue)](tests/architecture)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+## Description
+
+HexaBlock Suite is a mobile puzzle app with four games played on a hexagonal board: **Hexa Lines** (place
+pieces and clear lines on the three axes), **Hexa Fit** (cover a figure exactly with a set of pieces, 15
+levels), **Hexa Sort** (stack coloured tokens and clear runs of one colour, 10 levels) and **Hexa Merge**
+(slide and merge number tiles up to 2048). The four games are built on **one generic game engine**: each one
+is an instantiation of the same generic types, not a copy, and a fifth game is added with new classes only
+([`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md)).
+
+The app works offline, keeps the player's progress on the device, and with an account syncs it with the
+backend, [`UCAB-hexablock-api`](https://github.com/Andytxxn/UCAB-hexablock-api), which also serves the
+levels and the ranking. It is written with Clean Architecture, SOLID, Gang of Four design patterns and
+aspects as decorators, and it is developed test first. The interface is in Spanish and English.
+
+| Concern | Technology |
+| --- | --- |
+| Language | TypeScript (strict) |
+| App framework | React Native 0.88, Expo SDK 58, expo-router |
+| Board and gestures | react-native-svg, react-native-gesture-handler, react-native-reanimated |
+| Local storage | expo-sqlite with Drizzle ORM (progress), expo-secure-store (the session, encrypted) |
+| Validation | zod, at every boundary (storage, API responses, level files) |
+| Translations and sound | i18next with react-i18next, expo-audio |
+| Tests | Jest (jest-expo), React Native Testing Library, Pact |
+| Tooling | Node.js 24, npm, ESLint, Prettier, EAS Build for the Android APK |
+
+## Demo / Screenshots
+
+| Hexa Lines | Hexa Fit |
+| :---: | :---: |
+| <img src="docs/screenshots/hexa-lines.png" alt="Hexa Lines match" width="260"> | <img src="docs/screenshots/hexa-fit.png" alt="Hexa Fit level" width="260"> |
+| **Hexa Sort** | **Hexa Merge** |
+| <img src="docs/screenshots/hexa-sort.png" alt="Hexa Sort level" width="260"> | <img src="docs/screenshots/hexa-merge.png" alt="Hexa Merge match" width="260"> |
+
+The screenshots show the interface in Spanish; the app is also available in English (Settings).
 
 ## Getting started
 
@@ -70,6 +112,17 @@ main, app ────┘
   meet through the ports in `application/`, wired in `main/`. The architecture test does not check this yet.
 - The rule is enforced by an architecture test, `tests/architecture/dependency-rule.test.ts`, which scans every
   file in `src/` and fails on any outward import or any framework import in the two inner rings.
+
+### Layer and class diagrams
+
+The layer diagram (DIA-03) shows the four rings with the main components of the engine and of each variant in
+their ring, the ports and adapters between them, and dependency arrows pointing to the centre:
+
+![Clean Architecture layers](docs/diagrams/clean-architecture.svg)
+
+The class diagram (DIA-02), with the generic types, how each variant instantiates them and the patterns, is
+[`docs/diagrams/class-diagram.svg`](docs/diagrams/class-diagram.svg) (open it to see it at full size). Both are
+drawn by Matias Leon; their editable sources are next to them in [`docs/diagrams/`](docs/diagrams/).
 
 ### Ports
 
@@ -271,6 +324,13 @@ The engine lives in `src/domain/engine/` and knows no variant. Each variant brin
 types and plugs in its rules, scoring and factory. Undo is in `src/domain/engine/undo/`; where the pieces and
 the randomness come from is in `src/domain/pieces/`, which the engine never imports: only the variants use it.
 
+**Adding a fifth variant:** [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md) lists, step by step with the real
+classes, the files a new game creates and the ones it does not modify, with Hexa Fill as the example. The
+diagram shows the engine in the centre, the four variants as extensions and the extension points a fifth one
+implements:
+
+![Extensibility diagram](docs/diagrams/extensibility.svg)
+
 | Piece | File | Pattern / role |
 |---|---|---|
 | `IPlayable<TMove, TState, TStats>`, `GameEngine<TCell, TMove, TState, TStats>` | `playable.ts`, `game-engine.ts` | Playing a match: `submitMove` plays, `stats` are the stats so far and `finalStats()` the stats as the match ends. `GameEngine` implements it for every variant; state and stats change only through it. Before playing a move it asks the rules whether the match can continue; the rules then play the move or reject it. It keeps no undo history and knows no scoring |
@@ -372,7 +432,7 @@ The board, written once for the four variants, lives in `src/domain/hex/` and us
 | `HexDirection` | `hex-direction.ts` | The 6 directions (`ALL`, counterclockwise from East) and one per axis (`AXES`). Names assume pointy-top cells; the domain only uses the steps. A slide in Hexa Merge is one of them |
 | `IBoardShape`, `HexagonShape`, `FigureShape` | `board-shape.ts`, `hexagon-shape.ts`, `figure-shape.ts` | **Strategy**: which cells a board has. A hexagon of a radius (Hexa Lines 4, Hexa Sort and Hexa Merge 2) or a level's figure (Hexa Fit). A new board size is a new radius, not a change to the board (ENG-09) |
 | `Piece` | `piece.ts` | A polyhex: its cells relative to an anchor, immutable and kept in a canonical form, so `equals` compares shapes wherever they were drawn. `rotate60(steps)` turns it (FIT-03), `orientations()` lists the distinct ways it can face (Hexa Lines, where the player cannot rotate, offers each one as a piece) and `placedAt(origin)` gives the board cells it covers. What a piece carries besides its shape (a Hexa Lines colour, a Hexa Fit id) belongs to the variant |
-| `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | **Iterator**: walks the board without exposing its storage. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
+| `HexBoard.neighbors`, `HexBoard.linesAlong` | `hex-board.ts` | Walk the board without exposing how it is stored. `neighbors(c)` gives the adjacent cells on the board (the Hexa Sort cascade); `linesAlong(direction)` gives every run of cells along a direction, ordered in it, so the lines on the 3 axes are `HexDirection.AXES` (Hexa Lines) and a slide walks the lines of its direction (Hexa Merge) |
 | `HexBoard.contains` | `hex-board.ts` | Whether a cell belongs to the shape. `isEmpty` is also true outside it, so a piece that may stick out of the board (Hexa Lines) asks both |
 
 ### Hexa Lines
@@ -538,6 +598,109 @@ Reading a file goes through three steps, each replaceable on its own:
 decoders and checks that there are at least 15 and 10 levels, numbered from 1 without gaps, growing in size as
 the number grows, that a match starts on each one, and that every Hexa Fit level can be solved
 (`tests/support/doubles/fit-solver.ts`, an exact-cover search over every orientation of the pieces).
+
+## Design Patterns
+
+The patterns implemented, gathered from the tables above. Strategy and Abstract Factory are the mandatory ones
+(PAT-02): they hold up the variability of the engine.
+
+| Pattern | Category | Where | What it is for |
+| --- | --- | --- | --- |
+| Abstract Factory | Creational (GoF) | [`IGameVariantFactory`, `BaseVariantFactory`](src/domain/engine/variant-factory.ts); one per variant, such as [`HexaLinesFactory`](src/domain/variants/hexa-lines/hexa-lines-factory.ts) | Each variant's factory builds its coherent family: rules, scoring, initial state, undo limit and progress model. The application starts every game the same way |
+| Factory Method | Creational (GoF) | [`BaseVariantFactory.createMatch`](src/domain/engine/variant-factory.ts) | Assembles the match (engine wrapped in the undo decorator) from the parts the subclass creates; the parts are protected, so a match cannot be built by hand |
+| Builder | Creational (GoF) | [`LevelBuilder`](src/domain/levels/level-builder.ts), [`FitLevelBuilder`](src/domain/variants/hexa-fit/fit-level-builder.ts), [`SortLevelBuilder`](src/domain/variants/hexa-sort/sort-level-builder.ts) | Builds a level from its configuration file step by step; `build()` checks its invariants, so a bad level never reaches a factory |
+| Prototype | Creational (GoF) | [`GameState.copy()`](src/domain/engine/game-state.ts), [`HexBoard.copy()`](src/domain/hex/hex-board.ts) | The rules work on a copy of the state, never on the one they receive |
+| Decorator | Structural (GoF) | [`UndoableMatch`](src/domain/engine/undo/undoable-match.ts); the aspects over [`UseCaseDecorator`](src/application/aspects/use-case-decorator.ts); [`FallbackLevelSource`](src/infrastructure/levels/fallback-level-source.ts), [`CachedLevelSource`](src/infrastructure/levels/cached-level-source.ts) | Adds undo and redo to the engine, logging, authorization and sync to the use cases (see [AOP](#aop)), and a fallback and a cache to the level source, each behind the same interface it wraps |
+| Adapter | Structural (GoF) | [`ExpoSoundPlayer`](src/infrastructure/audio/expo-sound-player.ts), [`SqliteProgressRepository`](src/infrastructure/persistence/sqlite-progress-repository.ts), [`SecureStoreAuthSession`](src/infrastructure/persistence/secure-store-auth-session.ts), [`HttpClient`](src/infrastructure/api/http-client.ts) | Expose expo-audio, Drizzle over expo-sqlite, expo-secure-store and `fetch` through the ports of the application, so no use case sees a library |
+| Strategy | Behavioural (GoF) | [`IGameRules`](src/domain/engine/game-rules.ts), [`IScoringPolicy`](src/domain/engine/scoring-policy.ts), [`IProgressModel`](src/domain/progress/progress-model.ts), [`ILevelUnlockPolicy`](src/domain/progress/level-unlock-policy.ts), [`IPieceSource`](src/domain/pieces/piece-source.ts), [`IBoardShape`](src/domain/hex/board-shape.ts), [`IProgressMapper`](src/infrastructure/api/progress/progress-mapper.ts), [`IStatePresenter`](src/presentation/viewmodel/state-presenter.ts), [`IGestureMapper`](src/presentation/viewmodel/gesture-mapper.ts) | The central pattern of the engine: what a move does, how a match scores, how progress is kept, when a level unlocks, where pieces come from, the board's shape, how progress travels to the API and how a game is shown and played are each swapped per variant without touching the engine |
+| Observer | Behavioural (GoF) | [`GameEventBus`](src/domain/engine/game-event-bus.ts), [`SoundEffectListener`](src/application/listeners/sound-effect-listener.ts) | The engine publishes each turn's domain events; listeners such as the sound effects react without the variants knowing about them |
+| Memento | Behavioural (GoF) | [`Snapshot`, `IRestorable`](src/domain/engine/undo/snapshot.ts), [`SnapshotHistory`](src/domain/engine/undo/snapshot-history.ts) | Undo and redo: the engine saves and restores its state and stats, and the history keeps the snapshots without looking inside |
+| Command (simplified) | Behavioural (GoF) | [`IFitMove`](src/domain/variants/hexa-fit/fit-move.ts) and its three moves | Each Hexa Fit move plays itself on the state and names its own event, so the rules never ask which kind of move they got. Undo is not done with commands: it is the Memento above |
+| Template Method | Behavioural (GoF) | [`ZodLevelDecoder`](src/infrastructure/levels/level-decoder.ts) | The fixed steps of reading a level file (check its shape with the variant's zod schema, then build it with the variant's builder), with the two variant-specific steps left to subclasses |
+| Composition root | Architectural (not GoF) | [`src/main/`](src/main), for example [`VARIANTS`](src/main/variant-registry.ts) | The one place that chooses the concrete classes and wires each game's factory, use cases, aspects, presenter and gesture mapper. Everything else receives its dependencies through the constructor |
+
+## SOLID Principles
+
+### Single Responsibility (SRP)
+
+`GameEngine` plays a match and nothing else: it keeps no undo history. Undo and redo are the only reason
+[`UndoableMatch`](src/domain/engine/undo/undoable-match.ts) exists, so a change to how undo works never touches
+the engine, and a change to how a move is played never touches undo:
+
+```ts
+submitMove(move: TMove): Turn<TState> | undefined {
+  const before = this.inner.snapshot();
+  const turn = this.inner.submitMove(move);
+  if (turn) this.history.record(before, this.inner.snapshot());
+  return turn;
+}
+```
+
+### Open/Closed (OCP)
+
+The playable games are a map in [`src/main/variant-registry.ts`](src/main/variant-registry.ts). A new game is a
+new builder and one more entry; the engine, the use cases and the match screen are closed to the change
+([`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md)):
+
+```ts
+/** A new playable game is one entry here. */
+export const VARIANTS = new VariantRegistry(
+  new Map([
+    [HEXA_LINES, buildHexaLines],
+    [HEXA_SORT, buildHexaSort],
+    [HEXA_FIT, buildHexaFit],
+    [HEXA_MERGE, buildHexaMerge],
+  ]),
+);
+```
+
+### Liskov Substitution (LSP)
+
+`HttpLevelSource`, `CachedLevelSource`, `FallbackLevelSource` and `BundledLevelSource` all implement
+`ILevelSource`, and each can stand where another is expected. [`src/main/level-source.ts`](src/main/level-source.ts)
+nests them, and `ConfiguredLevelRepository` reads levels the same way whichever it receives:
+
+```ts
+export function levelSource(bundled: ILevelSource, api?: LevelApi): ILevelSource {
+  if (!api) return bundled;
+  // …
+  return new FallbackLevelSource(new CachedLevelSource(new HttpLevelSource(http)), bundled);
+}
+```
+
+### Interface Segregation (ISP)
+
+A match is `IPlayable` plus `IUndoable`, but each use case asks only for the part it uses.
+[`UndoMoveUseCase`](src/application/use-cases/undo-move.ts) needs only `undo()`, so it takes an `IUndoable` and
+no variant types:
+
+```ts
+export interface UndoMoveInput {
+  /** Only the undo side of the match is needed, so no variant types are. */
+  readonly match: IUndoable;
+}
+```
+
+The deliberate exception, `IMatch` joining both for every game, is explained in "Generic engine".
+
+### Dependency Inversion (DIP)
+
+[`SaveProgressUseCase`](src/application/use-cases/save-progress.ts) depends on two abstractions, the variant's
+factory and the `IProgressRepository` port, never on SQLite or a concrete game:
+
+```ts
+constructor(
+  private readonly factory: IGameVariantFactory<TCell, TMove, TState, TStats, TProgress>,
+  private readonly repository: IProgressRepository<TProgress>,
+) {}
+```
+
+The composition root chooses the concrete ones ([`src/main/save-progress.ts`](src/main/save-progress.ts)), and
+tests pass an in-memory repository and the fake variant:
+
+```ts
+new SaveProgressUseCase(MERGE_FACTORY, MERGE_PROGRESS)
+```
 
 ## Visual theme and base components
 
@@ -850,14 +1013,30 @@ Why this is SOLID:
 Because the decorators are generic over `IUseCase<TIn, TOut>` and the use cases are generic over the variant,
 one aspect applies to the four games without changes.
 
+## Running Tests
+
+```bash
+npm test              # every suite: 413 tests in 37 suites
+npx jest tests/unit   # one kind alone: tests/unit, tests/integration, tests/ui, tests/contract or tests/architecture
+npm run typecheck     # TypeScript check
+npm run lint          # ESLint, Prettier included
+npm run format:check  # Prettier, without writing
+```
+
+The tests need no device, network or backend: SQLite runs in memory on Node's own `node:sqlite`, and the
+network is a fake. CI (`.github/workflows/ci.yml`) runs install, lint, format check, typecheck and tests on every
+pull request, and a red suite blocks the merge. Running the contract suite rewrites
+`pacts/hexablock-game-hexablock-api.json`.
+
 ## Testing
 
 How tests are written is in `docs/TESTING.md`; every suite and test, with a checkbox, is in
 `docs/TEST_PLAN.md`. The unit tests (domain, application, presentation) and the integration tests are already
 written this way, and the contract and architecture suites are in place. Of the UI suites (screens and
-navigation, TST-10 and TST-11) only the account screen's, the welcome's, the ranking's, one of the settings' and one of the match screen's are written
-(`tests/ui/account.test.tsx`, `welcome.test.tsx`, `settings.test.tsx` and `match.test.tsx`, through `AppTestAPI`, and `ranking.test.tsx`, through
-`RankingTestAPI`): the old screen and component tests were removed, so today no test renders level selection or plays a match on screen.
+navigation, TST-10 and TST-11), six are written: the account screen, the welcome, the settings, the level
+selection, the match screen (`tests/ui/account.test.tsx`, `welcome.test.tsx`, `settings.test.tsx`,
+`level-selection.test.tsx` and `match.test.tsx`, through `AppTestAPI`) and the ranking (`ranking.test.tsx`,
+through `RankingTestAPI`). The old screen and component tests were removed.
 
 A test is the specification of one business rule, in the words of the game, and it has three levels:
 
@@ -901,33 +1080,35 @@ it('should_clear_three_lines_when_piece_completes_all_axes', () => {
 - Names are `should_[expected_result]_when_[condition]`, with `// Arrange`, `// Act`, `// Assert` and one
   `when…` per test (TST-05, TST-06).
 
+The "Tests" columns count every test Jest runs, each case of an `it.each` included (413 in all).
+
 | Domain suite | Testing API | Tests |
 | --- | --- | --- |
-| `engine.test.ts` | `EngineTestAPI` | 20 |
-| `hexa-lines.test.ts` | `HexaLinesTestAPI` | 20 |
-| `hexa-fit.test.ts` | `HexaFitTestAPI` | 21 |
-| `hexa-sort.test.ts` | `HexaSortTestAPI` | 25 |
-| `hexa-merge.test.ts` | `HexaMergeTestAPI` | 22 |
-| `progress.test.ts` | `ProgressTestAPI` | 13 |
+| `engine.test.ts` | `EngineTestAPI` | 21 |
+| `hexa-lines.test.ts` | `HexaLinesTestAPI` | 28 |
+| `hexa-fit.test.ts` | `HexaFitTestAPI` | 35 |
+| `hexa-sort.test.ts` | `HexaSortTestAPI` | 33 |
+| `hexa-merge.test.ts` | `HexaMergeTestAPI` | 32 |
+| `progress.test.ts` | `ProgressTestAPI` | 16 |
 
 | Application suite | Testing API | Use cases and aspects | Tests |
 | --- | --- | --- | --- |
 | `playing-a-match.test.ts` | `MatchTestAPI` | `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove` | 8 |
-| `saving-progress.test.ts` | `StoredProgressTestAPI` | `SaveProgress` | 4 |
+| `saving-progress.test.ts` | `StoredProgressTestAPI` | `SaveProgress` | 6 |
 | `syncing-progress.test.ts` | `StoredProgressTestAPI` | `SyncProgress` | 3 |
-| `level-selection.test.ts` | `LevelsTestAPI` | `GetLevels` | 3 |
+| `level-selection.test.ts` | `LevelsTestAPI` | `GetLevels` | 4 |
 | `account.test.ts` | `AccountTestAPI` | `Register`, `Login` | 4 |
 | `signing-out.test.ts` | `SigningOutTestAPI` | `SignOut`, `ResetProgress` | 2 |
 | `leaderboard.test.ts` | `LeaderboardTestAPI` | `GetLeaderboard` | 3 |
 | `preferences.test.ts` | `PreferencesTestAPI` | `GetPreferences`, `SavePreferences` | 3 |
 | `aspects.test.ts` | `AspectsTestAPI` | `AuthorizationDecorator`, `LoggingDecorator`, `SyncAfterSaveDecorator` | 8 |
-| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener`, the app's sound table | 3 |
+| `sound-effects.test.ts` | `SoundTestAPI` | `SoundEffectListener`, the app's sound table | 8 |
 
 | Presentation suite | Testing API | What it drives | Tests |
 | --- | --- | --- | --- |
-| `match-view-model.test.ts` | `MatchViewModelTestAPI` | `GameViewModel` over the real use cases, with the fake variant | 6 |
-| `gestures.test.ts` | `GesturesTestAPI` | The gesture mapper of each variant | 8 |
-| `match-view.test.ts` | `MatchViewTestAPI` | The presenter of each variant, on a real match | 5 |
+| `match-view-model.test.ts` | `MatchViewModelTestAPI` | `GameViewModel` over the real use cases, with the fake variant | 15 |
+| `gestures.test.ts` | `GesturesTestAPI` | The gesture mapper of each variant | 15 |
+| `match-view.test.ts` | `MatchViewTestAPI` | The presenter of each variant, on a real match | 11 |
 
 **Integration** (TST-08, TST-09). The suites of `tests/integration/` run the real adapters and call them
 directly, so they import production code and use `expect`; the rest of the rules above still holds. The fakes
@@ -936,13 +1117,14 @@ are only what is outside the app: the network (`FakeFetch`), SQLite in memory bu
 
 | Integration suite | What it runs | Tests |
 | --- | --- | --- |
-| `progress-on-the-device.test.ts` | `SaveProgressUseCase` and `GetLevelsUseCase` on the SQLite repositories: a match of each variant saved and restored | 9 |
-| `session-on-the-device.test.ts` | The session in the secure store and in the browser's storage | 8 |
-| `backend.test.ts` | `HttpClient`, the gateways, the progress mappers and codecs over a fake network | 19 |
-| `bundled-levels.test.ts` | The level files of `assets/levels/` through the repository and the decoders | 14 |
-| `levels-from-the-backend.test.ts` | The level source the app builds: backend, cache, bundled fallback | 8 |
-| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match, and the ranking waits for a backend that was asleep | 7 |
+| `progress-on-the-device.test.ts` | `SaveProgressUseCase` and `GetLevelsUseCase` on the SQLite repositories: a match of each variant saved and restored | 10 |
+| `session-on-the-device.test.ts` | The session in the secure store and in the browser's storage | 9 |
+| `backend.test.ts` | `HttpClient`, the gateways, the progress mappers and codecs over a fake network | 30 |
+| `bundled-levels.test.ts` | The level files of `assets/levels/` through the repository and the decoders | 16 |
+| `levels-from-the-backend.test.ts` | The level source the app builds: backend, cache, bundled fallback | 11 |
+| `app-wiring.test.ts` | The composition root of `src/main/`: every registered game starts a match, and the ranking waits for a backend that was asleep | 8 |
 | `seeded-random.test.ts` | `CounterBasedRandom` | 3 |
+| `sound-on-the-device.test.ts` | `ExpoSoundPlayer` over a fake device player: an effect starts only once it is rewound | 1 |
 
 **Contract** (TST-12). `tests/contract/api.pact.test.ts` is the consumer side of the contract with
 `UCAB-hexablock-api`, written with [Pact](https://docs.pact.io/) (`@pact-foundation/pact`, specification 4).
@@ -960,11 +1142,10 @@ levels`…).
 | Architecture suite | What it enforces | Tests |
 | --- | --- | --- |
 | `dependency-rule.test.ts` | Imports point inward; the two inner rings import no framework | 6 |
-| `single-entry-point.test.ts` | A match is built only through `createMatch` | 5 |
-| `test-separation.test.ts` | No test under `src/`, production code imports nothing of `tests/`, and a unit test imports only its Testing API and has no `expect`, `jest.fn` or `jest.mock` | 9 |
+| `single-entry-point.test.ts` | A match is built only through `createMatch` | 7 |
+| `test-separation.test.ts` | No test under `src/`, production code imports nothing of `tests/`, and a unit test imports only its Testing API and has no `expect`, `jest.fn` or `jest.mock` | 15 |
 
-`npm test` runs everything; `npx jest tests/unit`, `tests/integration`, `tests/contract` or
-`tests/architecture` runs one kind alone.
+The commands to run them are in "Running Tests".
 
 ## Project structure
 
@@ -1056,16 +1237,12 @@ Every test is under `tests/` (see "Testing"): `src/` holds no test file, Jest lo
 architecture test fails if a test is added next to the code.
 
 `VariantRegistry` lives in `main/` because each game's builder joins pieces from both sides of the adapters
-ring: the presenter and gesture mapper from `presentation/`, the random generator and seed source (and later
-the state mapper and level parser) from `infrastructure/`. Those two folders never import each other; the
+ring: the presenter and gesture mapper from `presentation/`, the random generator and seed source from
+`infrastructure/` (through `main/variant-factories.ts`). Those two folders never import each other; the
 screens only see the non-generic `IVariantModule`.
 
-Adding a fifth variant means adding a folder under `domain/variants/` (rules, state, factory) and one under
-`presentation/variants/` (an `IStatePresenter` and an `IGestureMapper`, plus a new `Gesture` subclass if it
-needs a gesture the board does not emit yet), its state mapper, its stats codec and, if it has levels, its level parser in
-`infrastructure/`, and one builder in `VARIANTS` (`main/variant-registry.ts`). The engine, the use cases,
-`GameViewModel`, `BoardRenderer` and the shared screens do not change (unless it needs a way to draw a cell the
-`GameView` cannot express yet, as Hexa Sort's `layers`, added once for every game).
+Adding a fifth variant: every file it creates, every line it adds in `src/main/` and the locales, and what it
+does not modify are in [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
 
 ### Navigation and the game selector
 
@@ -1102,8 +1279,8 @@ stays and home shows a notice (`?sync=failed`).
 
 **Adding a game to the selector:** one entry in `GAMES` (`src/main/games.ts`) with its name under `games`
 its short name for the ranking tabs under `ranking.tabs` and its description under `gameDescriptions` in `src/presentation/i18n/locales/es.json` and `en.json`. The home screen and the routes do not change. `GAMES`
-is not derived from the `VariantRegistry` yet: only Hexa Merge is registered, and the other three games must
-stay on the home screen, where their match screen says "Coming soon".
+is not derived from the `VariantRegistry`: a new game is added to both. An id with no builder in `VARIANTS` shows
+"Coming soon".
 
 ### Ranking
 
@@ -1137,8 +1314,7 @@ passes it to the screen.
 `findLevel` that calls `LEVELS.findLevel(gameId, n)`. The list and the lookup read the same typed repository, so the
 level always belongs to that game. `useVariantModule` resolves the level once, starts the match with
 `variant.start(level)` and keeps it, so "Play again" starts the same level again. A number with no level shows
-"This level does not exist". The endless games open with no `level` and start as before. Until Hexa Fit and Hexa
-Sort have a presenter, their match screen says "Coming soon".
+"This level does not exist". The endless games open with no `level` and start as before.
 
 **Progress.** `LEVELS` reads each game's progress from its SQLite repository (`main/progress-repositories.ts`),
 the same instance the match saves to, so a level completed in a match is shown completed on return. See
@@ -1146,6 +1322,50 @@ the same instance the match saves to, so a level completed in a match is shown c
 
 **Adding a level-based game:** one builder in `LEVELS` (`src/main/level-catalog.ts`) with its decoder and stats
 type. The screens and the routes do not change.
+
+## AI Usage Documentation
+
+The team uses **Claude Code** (Anthropic), with the models Claude Fable 5.2 and Claude Opus 5.5, as an
+implementation and consultation tool, and **Claude (chat)** to plan tasks, draft prompts and review plans.
+Claude Code has helped set up the repository harness (git hooks, CI, prompt logging), write the specification
+and testing rules, and implement the engine, the four variants, the screens, persistence and sync test first.
+Architecture, generics, patterns and principles are team decisions: the AI proposes plans and options, and the
+team reviews them before any code is written, then reviews the code and tries the result by hand.
+
+- [`AI_USAGE.md`](AI_USAGE.md): the tools and their role, one log entry per main use (task, prompts, result,
+  team modifications), the critical evaluation and the lessons learned.
+- [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/): the raw prompt log of each team member, written
+  automatically by a Claude Code hook and committed with every change.
+
+## Contributing
+
+The full guide is [`CONTRIBUTING.md`](CONTRIBUTING.md). The rules are enforced by local git hooks
+(`.githooks/`), by Claude Code hooks (`.claude/`) and by CI.
+
+**Branches.** `main` holds releases and `develop` is the integration branch; both are protected and change only
+through pull requests.
+
+```
+main  ←  develop  ←  <type>/<kebab-case-description>
+```
+
+Working branches start from `develop`, with a type of `feature`, `fix`, `docs`, `chore`, `refactor`, `test`
+or `ci` (for example `fix/tray-clipped-on-short-screens`). In Claude Code, `/start-task` creates the branch from
+an up-to-date `develop`.
+
+**Commits.** [Conventional Commits](https://www.conventionalcommits.org), in English:
+`type(scope): description`, lowercase start, no final period, at most 100 characters, one logical change per
+commit. Examples from this repository:
+
+```
+fix(ui): fit the board and the tray to the height of the screen
+test(ui): resolve reanimated to its web code in jest so a ui test can draw a board
+docs(readme): describe how the board and the tray fit the height and the jest resolver
+```
+
+**Pull requests.** Into `develop` (in Claude Code, `/open-pr`), with a Conventional Commit title and the
+template checklist. The `conventions` and `ci` checks must pass before merging. `develop` reaches `main` through
+a pull request titled `chore(release): <version>`.
 
 ## Audio credits
 
@@ -1155,3 +1375,7 @@ The sounds in `assets/sounds/` are third-party works, credited here (TEAM-01). A
 |---|---|---|---|---|
 | "Interface Sounds" and "Music Jingles" | Kenney | https://kenney.nl | CC0 | the effects: `move.mp3`, `clear.mp3`, `win.mp3`, `lose.mp3` |
 | "Cozy Puzzle Title" | MintoDog | https://opengameart.org/content/cozy-puzzle-title | CC0 | the background music: `music.mp3` |
+
+## License
+
+[MIT](LICENSE) © 2026 Andrea Torres, Matias Leon, Isabella Napolitano.
