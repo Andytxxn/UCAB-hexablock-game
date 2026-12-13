@@ -43,8 +43,9 @@ export type DragHandlers = {
 
 type Props = DragHandlers & {
   pieces: readonly (PieceView | undefined)[];
-  /** The width the tray may take, in pixels. */
+  /** The width and the height the tray may take, in pixels. */
   width: number;
+  height: number;
   /** Centre-to-corner size of a cell of the board, in pixels: the tray's cells are a fraction of it. */
   boardCellSize: number;
   /**
@@ -96,12 +97,21 @@ export function PieceShape({
 /**
  * The pieces on offer, in one row under the board. It knows no variant, and a game without pieces draws nothing.
  * Each slot is the box that holds its piece whichever way it is turned, a slot whose piece is `taken` shows the
- * hollow it left and a used slot keeps the box of the piece it had, so turning or using a piece never moves the others. The cells are as large as lets every slot
- * fit in the row, between MIN_SCALE and MAX_SCALE of the board's. A row still too long at the smallest size
- * scrolls sideways, with an arrow on each side that has more pieces. Each piece can be dragged or tapped anywhere
- * in its slot; where it is dropped is PlayArea's business.
+ * hollow it left and a used slot keeps the box of the piece it had, so turning or using a piece never moves the
+ * others. The cells are as large as lets every slot fit in the row, between MIN_SCALE and MAX_SCALE of the
+ * board's, and never so large that the tallest slot does not fit in the height: a short screen makes them
+ * smaller, it does not cut them. A row still too long at the smallest size scrolls sideways, with an arrow on
+ * each side that has more pieces. Each piece can be dragged or tapped anywhere in its slot; where it is dropped
+ * is PlayArea's business.
  */
-export function PieceTray({ pieces, width, boardCellSize, draggedSlot, ...handlers }: Props) {
+export function PieceTray({
+  pieces,
+  width,
+  height,
+  boardCellSize,
+  draggedSlot,
+  ...handlers
+}: Props) {
   const unit = new HexLayout(1);
   // The span of each slot's piece at size 1, remembered from the last render for the slots now empty.
   const [remembered, setRemembered] = useState<readonly number[]>([]);
@@ -112,16 +122,18 @@ export function PieceTray({ pieces, width, boardCellSize, draggedSlot, ...handle
   }
   if (pieces.length === 0) return null;
 
-  const oneRow = HexLayout.fittingRow(spans, width, boardCellSize * MAX_SCALE, GAP);
+  const room = { width, height };
+  const stacked = pieces.some((p) => p?.layers !== undefined);
+  const oneRow = HexLayout.fittingRow(spans, room, boardCellSize * MAX_SCALE, GAP, stacked);
   // Never so large that the widest slot alone does not fit.
   const cellSize = HexLayout.fittingRow(
     [Math.max(...spans)],
-    width,
+    room,
     Math.max(boardCellSize * MIN_SCALE, oneRow),
     GAP,
+    stacked,
   );
   const layout = new HexLayout(cellSize);
-  const stacked = pieces.some((p) => p?.layers !== undefined);
   const boxes = spans.map((span) => layout.turningBox(span * cellSize, stacked));
   const gap = cellSize * GAP;
   const rowWidth = boxes.reduce((sum, box) => sum + box.width, 0) + gap * (boxes.length - 1);
@@ -138,7 +150,8 @@ export function PieceTray({ pieces, width, boardCellSize, draggedSlot, ...handle
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.x)}
-        style={styles.row}
+        // As tall as its tallest slot, said outright: the row is then never measured from what it holds.
+        style={{ flexGrow: 0, height: Math.max(...boxes.map((box) => box.height)) }}
         contentContainerStyle={[styles.slots, { gap }]}
       >
         {pieces.map((piece, slot) => (
@@ -250,8 +263,7 @@ const ARROW_SIZE = 28;
 
 const styles = StyleSheet.create({
   tray: { alignSelf: 'stretch' },
-  // Only as tall as its pieces, and with them in the middle when they all fit.
-  row: { flexGrow: 0 },
+  // The pieces in the middle of the row when they all fit.
   slots: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   hollow: { flex: 1, alignItems: 'center', justifyContent: 'center', opacity: 0.85 },
   more: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },

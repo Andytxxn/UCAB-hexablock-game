@@ -12,6 +12,12 @@ export interface Bounds {
   readonly origin: Point;
 }
 
+/** The room something is given on screen, in pixels. */
+export interface Room {
+  readonly width: number;
+  readonly height: number;
+}
+
 const SQRT3 = Math.sqrt(3);
 
 /** Preferred height of one token of a stack, as a fraction of `size`. */
@@ -60,27 +66,46 @@ export class HexLayout {
   }
 
   /**
-   * The largest cell size, at most `maxSize`, at which every cell of `coords` fits in `maxWidth` pixels.
-   * The width of the bounds grows linearly with the size, so it is the width at size 1 scaled.
+   * The largest cell size, at most `maxSize`, at which the box of `coords` (`bounds`, with `stacked` as there)
+   * fits in `room`, by its width and by its height. The box grows linearly with the size, so it is the box at
+   * size 1 scaled.
    */
-  static fitting(coords: Iterable<HexCoord>, maxWidth: number, maxSize: number): number {
-    // The room for the outline does not grow with the size: it is taken out of both widths.
-    const unitWidth = new HexLayout(1).bounds(coords).width - 2 * OUTLINE_ROOM;
-    return Math.min(maxSize, (maxWidth - 2 * OUTLINE_ROOM) / unitWidth);
+  static fitting(coords: Iterable<HexCoord>, room: Room, maxSize: number, stacked = false): number {
+    // The room for the outline does not grow with the size: it is taken out of both sides of each division.
+    const unit = new HexLayout(1).bounds(coords, stacked);
+    return Math.max(
+      0,
+      Math.min(
+        maxSize,
+        (room.width - 2 * OUTLINE_ROOM) / (unit.width - 2 * OUTLINE_ROOM),
+        (room.height - 2 * OUTLINE_ROOM) / (unit.height - 2 * OUTLINE_ROOM),
+      ),
+    );
   }
 
   /**
    * The largest cell size, at most `maxSize`, at which the turning boxes of pieces with these `spans` (measured
-   * at size 1) fit side by side in `maxWidth` pixels, `gap` cells apart.
+   * at size 1) fit in `room`: side by side, `gap` cells apart, in its width, and the tallest of them in its
+   * height. `stacked` is as in `turningBox`.
    */
   static fittingRow(
     spans: readonly number[],
-    maxWidth: number,
+    room: Room,
     maxSize: number,
     gap: number,
+    stacked = false,
   ): number {
     const cells = spans.reduce((sum, span) => sum + span + SQRT3, 0) + gap * (spans.length - 1);
-    return Math.min(maxSize, (maxWidth - 2 * OUTLINE_ROOM * spans.length) / cells);
+    const tallest =
+      new HexLayout(1).turningBox(Math.max(...spans), stacked).height - 2 * OUTLINE_ROOM;
+    return Math.max(
+      0,
+      Math.min(
+        maxSize,
+        (room.width - 2 * OUTLINE_ROOM * spans.length) / cells,
+        (room.height - 2 * OUTLINE_ROOM) / tallest,
+      ),
+    );
   }
 
   /** The 6 corners of the cell centred at `center`, starting at 30° (pointy-top). */
@@ -183,11 +208,25 @@ type StackedCells = {
  * and PlayArea finds the cell under a drop or a tap with it, so both use one origin.
  */
 export function boardBounds(layout: HexLayout, view: StackedCells): Bounds {
-  const stacked =
-    view.cells.some((cell) => cell.layers !== undefined) ||
-    view.pieces.some((piece) => piece?.layers !== undefined);
   return layout.bounds(
     view.cells.map((cell) => cell.coord),
-    stacked,
+    isStacked(view),
+  );
+}
+
+/** The largest cell size, at most `maxSize`, at which the box of the board of a view (`boardBounds`) fits in `room`. */
+export function boardCellSize(view: StackedCells, room: Room, maxSize: number): number {
+  return HexLayout.fitting(
+    view.cells.map((cell) => cell.coord),
+    room,
+    maxSize,
+    isStacked(view),
+  );
+}
+
+function isStacked(view: StackedCells): boolean {
+  return (
+    view.cells.some((cell) => cell.layers !== undefined) ||
+    view.pieces.some((piece) => piece?.layers !== undefined)
   );
 }

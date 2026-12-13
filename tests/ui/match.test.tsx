@@ -55,4 +55,15 @@ describe('Match screen (TST-10, FUN-04, FUN-09)', () => {
     // Assert
     app.thenTheButtonCanBePressed('Undo').thenTheButtonIsShownDisabled('Redo');
   });
+
+  it('should_fit_the_board_and_the_pieces_in_the_room_when_the_screen_is_short', async () => {
+    // Arrange
+    const app = new AppTestAPI().givenAMatchWithABoardAndAPieceOnOffer();
+
+    // Act
+    await app.whenTheMatchOpensInARoomOf(320, 300);
+
+    // Assert
+    app.thenTheBoardAndThePiecesAreNoTallerThan(300);
+  });
 });

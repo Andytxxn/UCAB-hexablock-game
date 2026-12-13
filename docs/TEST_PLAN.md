@@ -19,10 +19,10 @@ Tick a test when it is implemented in the new architecture and seen failing once
 | 2. Unit, application | 10 | 44 | TST-01, TST-04 |
 | 3. Unit, presentation | 3 | 33 | TST-01 |
 | 4. Integration | 8 | 69 | TST-08, TST-09 |
-| 5. UI | 9 | 48 | TST-10, TST-11 |
+| 5. UI | 9 | 49 | TST-10, TST-11 |
 | 6. Contract | 1 | 14 | TST-12 |
 | 7. Architecture | 3 | 20 | — |
-| **Total** | **40** | **358** | |
+| **Total** | **40** | **359** | |
 
 An `it.each` counts as one test. Every section but the UI (section 5) is implemented (2026-12-09): 29
 suites, which replaced the 33 test files that were under `src/domain/`, the 15 under `src/application/`,
@@ -641,6 +641,7 @@ variant, so no screen is tested per game.
 - [x] `should_stay_in_the_match_when_the_player_chooses_to_keep_playing`
 - [x] `should_be_out_of_the_match_when_the_player_confirms_leaving`
 - [x] `should_keep_redo_in_its_place_disabled_when_only_undo_is_possible`
+- [x] `should_fit_the_board_and_the_pieces_in_the_room_when_the_screen_is_short`
 
 ### 5.4 End of match
 

@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GetLevelsUseCase } from '@/application/use-cases/get-levels';
 import { GetPreferencesUseCase } from '@/application/use-cases/get-preferences';
@@ -9,6 +10,7 @@ import { RegisterUseCase } from '@/application/use-cases/register';
 import { ResetProgressUseCase } from '@/application/use-cases/reset-progress';
 import { SavePreferencesUseCase } from '@/application/use-cases/save-preferences';
 import { SignOutUseCase } from '@/application/use-cases/sign-out';
+import { HexCoord } from '@/domain/hex/hex-coord';
 import { EndlessProgress } from '@/domain/progress/endless-progress';
 import { LevelProgress } from '@/domain/progress/level-progress';
 import { PreviousLevelCompletedUnlock } from '@/domain/progress/previous-level-completed-unlock';
@@ -89,6 +91,20 @@ export class AppTestAPI {
   /** The match has a move to undo and none to redo. */
   givenAMoveCanBeUndoneButNoneRedone(): this {
     this.match.undoable = true;
+    return this;
+  }
+
+  /** The match shows a board of 7 cells and one piece on offer under it, a line of 5 cells. */
+  givenAMatchWithABoardAndAPieceOnOffer(): this {
+    const line = [-2, -1, 0, 1, 2];
+    const board = [-1, 0, 1].flatMap((q) => [-1, 0, 1].map((r) => HexCoord.of(q, r)));
+    this.match.shown = {
+      cells: board
+        .filter((c) => Math.abs(c.q + c.r) <= 1)
+        .map((coord) => ({ coord, label: '', color: '#E8DFF5' })),
+      score: [],
+      pieces: [{ cells: line.map((q) => HexCoord.of(q, 0)), color: '#FF8A3D' }],
+    };
     return this;
   }
 
@@ -178,6 +194,16 @@ export class AppTestAPI {
     return this;
   }
 
+  /** The match opens on a screen that leaves the board and the pieces a room of this size, in pixels. */
+  async whenTheMatchOpensInARoomOf(width: number, height: number): Promise<this> {
+    await this.openTheMatch();
+    await fireEvent(screen.getByTestId('play-area'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width, height } },
+    });
+    await this.settle();
+    return this;
+  }
+
   /** With the button of the match screen, while the match is being played. */
   async whenThePlayerGoesBackDuringTheMatch(): Promise<this> {
     await this.openTheMatch();
@@ -264,6 +290,14 @@ export class AppTestAPI {
     return this;
   }
 
+  /** The board and the row of pieces under it, one above the other, as they are drawn. */
+  thenTheBoardAndThePiecesAreNoTallerThan(pixels: number): this {
+    const height = (label: string): number =>
+      Number(StyleSheet.flatten(screen.getByLabelText(label).props.style).height);
+    expect(height('board') + height('pieces')).toBeLessThanOrEqual(pixels);
+    return this;
+  }
+
   thenTheUnfinishedMatchWasSavedOnce(): this {
     expect(this.match.unfinishedSaves).toBe(1);
     return this;
@@ -310,13 +344,20 @@ export class AppTestAPI {
     await this.settle();
   }
 
-  /** The match screen of an endless game, opened from a screen that stands for the games. */
+  /**
+   * The match screen of an endless game, opened from a screen that stands for the games. It is inside the root
+   * view of the gestures, as every screen of the app is: the board and the pieces need it.
+   */
   private async openTheMatch(): Promise<void> {
     initI18n(Language.English);
     await renderRouter(
       {
         index: () => <Text>The games</Text>,
-        match: () => <MatchScreen gameId="hexa-merge" variant={this.match} />,
+        match: () => (
+          <GestureHandlerRootView>
+            <MatchScreen gameId="hexa-merge" variant={this.match} />
+          </GestureHandlerRootView>
+        ),
       },
       { initialUrl: '/match' },
     );
