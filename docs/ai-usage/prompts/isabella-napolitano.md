@@ -869,3 +869,21 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 >
 > Después haz el commit 3 y corre npm run lint, npm run format:check y npm test.
 > </pasted_content id="a8ca">
+
+## 2026-12-13 16:16:32 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> En Tools Used, en la fila "Claude (chat)", deja como rol solo esto: "Planning and organising the tasks and helping to write and refine the prompts for Claude Code, making them clearer and more precise; converting the game's sounds to mp3 with ffmpeg".
+
+## 2026-12-13 16:21:58 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Matias fusionó en develop el PR #63 (refactor/domain-cleanup): visitors en vez de instanceof para los eventos (IGameEventVisitor, un *-event-visitor.ts por variante, accept() en cada evento, AppEventVisitor en main/sound-table.ts, que ahora es un objeto por nombre de handler) y para los gestos (IGestureVisitor); colores del dominio como color1…color8 (token-colors.ts los traduce); GameId movido a src/domain/game-id.ts e IClock a src/domain/engine/clock.ts.
+>
+> 1. Trae develop a esta rama con merge (no rebase): git fetch origin && git merge origin/develop. En los conflictos de README.md, AI_USAGE.md y mi archivo de prompts, deja las dos cosas: lo de Matias y lo mío. En el párrafo de "Adding a fifth variant" del README queda el link a EXTENSIBILITY.md. Antes de hacer el commit del merge, muéstrame qué conflictos hubo y cómo los resolviste.
+> 2. Después actualiza mis documentos al código nuevo, en un commit aparte:
+>    - EXTENSIBILITY.md: en el paso 1, Hexa Fill crea su IFillEventVisitor (extiende IGameEventVisitor) y cada evento suyo implementa accept(), con merge-event-visitor.ts como modelo. En el paso 4, la fila de sound-table.ts con la sintaxis nueva (cellPainted: SoundEffect.Move) y sumar IFillEventVisitor a AppEventVisitor. Los colores de los niveles son color1…color8. Si hace falta un gesto nuevo, su handler en IGestureVisitor. En "What is not modified", que los visitors de las otras variantes no cambian.
+>    - El diagrama: en la nota al costado agrega "its events and their visitor (IGameEventVisitor)". Vuelve a exportar el SVG.
+>    - README: agrega Visitor a la tabla de Design Patterns (eventos y gestos, con links a los archivos). Revisa que los ejemplos de SOLID y los links de mis secciones sigan coincidiendo con el código nuevo, y actualiza los conteos de tests si npm test da otros números.
+>    - AI_USAGE.md: en la entrada 021, una línea en Prompts y en Result sobre esta actualización.
+> 3. Verifica que todos los links de EXTENSIBILITY.md y del README apunten a archivos que existan, y que no quede ningún "domain/shared". Corre npm run lint, npm run format:check y npm test.
+> </pasted_content id="a8ca">
