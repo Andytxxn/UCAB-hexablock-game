@@ -128,6 +128,7 @@
       "hexa-sort": "Sort",
       "hexa-merge": "Merge"
     },
+    "overall": "General",
     "loading": "Cargando el ranking… Si el servidor estaba dormido, puede tardar hasta un minuto en despertar.",
     "empty": "Todavía no hay nadie en este ranking. ¡Sé el primero!",
     "signInNeeded": "Inicia sesión para ver el ranking",

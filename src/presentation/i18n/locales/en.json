@@ -128,6 +128,7 @@
       "hexa-sort": "Sort",
       "hexa-merge": "Merge"
     },
+    "overall": "Overall",
     "loading": "Loading the ranking… If the server was asleep, it can take up to a minute to wake up.",
     "empty": "Nobody is on this ranking yet. Be the first!",
     "signInNeeded": "Sign in to see the ranking",

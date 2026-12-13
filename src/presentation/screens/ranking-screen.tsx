@@ -9,19 +9,25 @@ import { SessionExpiredError } from '@/application/ports/out/auth-errors';
 import { LeaderboardEntry } from '@/application/ports/out/leaderboard-gateway';
 import { NetworkError } from '@/application/ports/out/network-error';
 import { GetLeaderboardInput } from '@/application/use-cases/get-leaderboard';
+import { GetLevelsInput } from '@/application/use-cases/get-levels';
+import type { GameId } from '@/domain/game-id';
 import { AppButton } from '@/presentation/components/app-button';
 import { Card } from '@/presentation/components/card';
+import { LevelChips } from '@/presentation/components/level-chips';
 import { Podium } from '@/presentation/components/podium';
 import { Screen } from '@/presentation/components/screen';
 import { COLORS } from '@/presentation/theme/colors';
 import { FONTS } from '@/presentation/theme/fonts';
 import { RADIUS, SPACING } from '@/presentation/theme/metrics';
+import type { LevelView } from '@/presentation/viewmodel/level-list';
 
 import type { GameOption } from './game-option';
 
 type Props = {
   games: readonly GameOption[];
   getLeaderboard: IUseCase<GetLeaderboardInput, readonly LeaderboardEntry[]>;
+  /** How to get the levels of a game, or `undefined` for a game without levels. */
+  levelsOf: (gameId: GameId) => IUseCase<GetLevelsInput, readonly LevelView[]> | undefined;
 };
 
 /** The ranking of the chosen game: on its way, here, or why it did not come. */
@@ -29,6 +35,9 @@ type Ranking =
   | { readonly status: 'loading' }
   | { readonly status: 'ready'; readonly entries: readonly LeaderboardEntry[] }
   | { readonly status: 'failed'; readonly error: unknown };
+
+/** The level numbers of one game: those of the game chosen before are not for this one. */
+type GameLevels = { readonly gameId: GameId; readonly numbers: readonly number[] };
 
 const LOADING: Ranking = { status: 'loading' };
 
@@ -42,10 +51,16 @@ const ON_PODIUM = 3;
 const needsSignIn = (error: unknown): boolean =>
   error instanceof NotAuthenticatedError || error instanceof SessionExpiredError;
 
-/** The best players of each game (SPEC §10). Knows no variant: it only gets the list of games. */
-export function RankingScreen({ games, getLeaderboard }: Props) {
+/**
+ * The best players of each game and, where the game has levels, of each level (SPEC §10). Knows no variant: it only
+ * gets the list of games and how to get the levels of one.
+ */
+export function RankingScreen({ games, getLeaderboard, levelsOf }: Props) {
   const { t } = useTranslation();
   const [{ gameId, tones }, setGame] = useState(games[0]);
+  /** The level whose ranking is shown, or `undefined` for the whole game's. */
+  const [level, setLevel] = useState<number>();
+  const [loadedLevels, setLoadedLevels] = useState<GameLevels>();
   const router = useRouter();
   const [ranking, setRanking] = useState<Ranking>(LOADING);
   /** Goes up with each retry, which asks for the same ranking again. */
@@ -53,22 +68,46 @@ export function RankingScreen({ games, getLeaderboard }: Props) {
 
   useEffect(() => {
     let active = true;
-    // An answer that arrives after the player chose another game is not for this tab.
+    // An answer that arrives after the player chose another game or level is not for this ranking.
     const show = (answer: Ranking) => {
       if (active) setRanking(answer);
     };
-    getLeaderboard.execute({ gameId, limit: LIMIT }).then(
+    getLeaderboard.execute({ gameId, level, limit: LIMIT }).then(
       (entries) => show({ status: 'ready', entries }),
       (error: unknown) => show({ status: 'failed', error }),
     );
     return () => {
       active = false;
     };
-  }, [gameId, getLeaderboard, attempt]);
+  }, [gameId, level, getLeaderboard, attempt]);
+
+  const getLevels = levelsOf(gameId);
+
+  useEffect(() => {
+    let active = true;
+    getLevels?.execute({ gameId }).then(
+      (views) => {
+        if (active) setLoadedLevels({ gameId, numbers: views.map((view) => view.level.number) });
+      },
+      () => {
+        // Without its levels the game still has its own ranking, the one already on screen.
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [gameId, getLevels]);
 
   const choose = (game: GameOption) => {
     if (game.gameId === gameId) return;
     setGame(game);
+    setLevel(undefined);
+    setRanking(LOADING);
+  };
+
+  const chooseLevel = (chosen: number | undefined) => {
+    if (chosen === level) return;
+    setLevel(chosen);
     setRanking(LOADING);
   };
 
@@ -109,6 +148,16 @@ export function RankingScreen({ games, getLeaderboard }: Props) {
             );
           })}
         </View>
+        {getLevels && (
+          // A new row for each game, so it starts scrolled to the first chip.
+          <LevelChips
+            key={gameId}
+            levels={loadedLevels?.gameId === gameId ? loadedLevels.numbers : []}
+            chosen={level}
+            onChoose={chooseLevel}
+            tones={tones}
+          />
+        )}
         {entries.length > 0 ? (
           <Podium entries={entries} tones={tones} />
         ) : (
