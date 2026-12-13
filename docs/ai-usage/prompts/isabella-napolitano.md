@@ -855,3 +855,17 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > - En la sección "Hexagonal board" del README, la fila de HexBoard.neighbors / linesAlong dice **Iterator**: quita esa etiqueta (devuelven arreglos, no iteradores) y deja la descripción de que recorren el tablero sin mostrar cómo está guardado. No toques la entrada 007 de AI_USAGE.md: es el registro histórico.
 > Sigue con el commit 2 y para antes del commit 3, como quedamos.
 > </pasted_content id="a8ca">
+
+## 2026-12-13 16:12:43 UTC-04:00 · `docs/game-deliverables` · session `ad5b8edf`
+
+> <pasted_content id="a8ca">
+> Reflexión del equipo, ponla tal cual en "Team reflection":
+>
+> AI made the team faster on work that is long but well defined: the repository harness, the test-suite rewrite (413 tests), the adapters and the screens. That is how four games on one generic engine fit into about three weeks. The cost moved to reviewing: every plan was read before approving it, and those reviews caught most design errors before any code existed, such as the 3D margin that would have moved the board during a match. The most serious errors were caught by people, not by the tests: two ways to play a move in the engine, levels read only from the bundled files, silent moves on the APK and the tray cut off on a short screen. A green test suite is not a working app; the app has to be opened in a browser and on a phone. The AI kept the rules we gave it in writing, but it did not question the design or check the spec on its own, so those decisions stayed with the team. Next time we would ask from the start for every test to be shown failing without its fix and for every screen to be tried on a phone.
+>
+> Y en la entrada 021, "Team modifications":
+> - Agrega que eligió Hexa Fill porque es el ejemplo de ENG-08 en el enunciado.
+> - Agrega que aceptó, después de revisarlos, los conteos de tests actualizados y la fila de sound-on-the-device.
+>
+> Después haz el commit 3 y corre npm run lint, npm run format:check y npm test.
+> </pasted_content id="a8ca">
