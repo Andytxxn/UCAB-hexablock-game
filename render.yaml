@@ -1,0 +1,28 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec): the web version of the game as a free static site.
+# The API has its own Blueprint in UCAB-hexablock-api; its CORS_ORIGINS must list this site's URL.
+services:
+  - type: web
+    name: hexablock-web
+    runtime: static # Node version for the build from .nvmrc
+    branch: develop
+    # The build needs a devDependency (babel-plugin-inline-import, for the .sql migrations).
+    buildCommand: npm ci --include=dev && npx expo export -p web
+    staticPublishPath: dist
+    envVars:
+      # Public: Expo inlines it in the bundle at build time.
+      - key: EXPO_PUBLIC_API_URL
+        value: https://hexablock-api-q763.onrender.com
+    # One index.html for every route of the app. Render serves the files that exist before any rewrite.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    # expo-sqlite needs SharedArrayBuffer, so a cross-origin isolated page. require-corp and not the
+    # credentialless of metro.config.js, because Safari does not support credentialless.
+    headers:
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
