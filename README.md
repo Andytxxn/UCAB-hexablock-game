@@ -22,6 +22,13 @@ backend, [`UCAB-hexablock-api`](https://github.com/Andytxxn/UCAB-hexablock-api),
 levels and the ranking. It is written with Clean Architecture, SOLID, Gang of Four design patterns and
 aspects as decorators, and it is developed test first. The interface is in Spanish and English.
 
+**Play on the web:** <https://hexablock-web.onrender.com> · **Android APK:**
+[latest release](https://github.com/Andytxxn/UCAB-hexablock-game/releases/latest)
+
+> The web version uses the API on Render's free plan, which puts it to sleep after 15 minutes without
+> traffic. The first request after that takes about a minute while it wakes up; open
+> [`/health`](https://hexablock-api-q763.onrender.com/health) first and wait for `{"status":"ok"}`.
+
 | Concern | Technology |
 | --- | --- |
 | Language | TypeScript (strict) |
@@ -92,11 +99,11 @@ To check the JavaScript bundle locally without EAS, run `npx expo export --platf
 
 ### Deploying the web version
 
-The same app is also published as a static site on [Render](https://render.com/docs/static-sites), on its free
-plan. `render.yaml` describes it: Render builds `develop` with `npx expo export -p web`, publishes `dist/`, and
-deploys again on every push to `develop`. The file also sets `EXPO_PUBLIC_API_URL`, the rewrite of every route to
-`index.html` (`web.output` is `"single"` in `app.json`), and the two headers SQLite needs (see
-[Local persistence](#local-persistence)).
+The site is live at <https://hexablock-web.onrender.com>. The same app is also published as a static site on
+[Render](https://render.com/docs/static-sites), on its free plan. `render.yaml` describes it: Render builds
+`develop` with `npx expo export -p web`, publishes `dist/`, and deploys again on every push to `develop`. The
+file also sets `EXPO_PUBLIC_API_URL`, the rewrite of every route to `index.html` (`web.output` is `"single"`
+in `app.json`), and the two headers SQLite needs (see [Local persistence](#local-persistence)).
 
 To set it up the first time:
 

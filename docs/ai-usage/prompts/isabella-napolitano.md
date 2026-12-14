@@ -907,3 +907,24 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > <pasted_content id="a8ca">
 > The team asked for documentation only (nothing in src/ or tests/), every name taken from the code, and the API's README as the model. Reviewing the plan, the team changed the example to Hexa Fill (the one ENG-08 suggests) so the guide also covers levels, limited the diagram to the six central extension points with the rest in a side note, removed Iterator from the patterns because neighbors() and linesAlong() return arrays, asked for Hexa Fit's moves as a simplified Command with undo explained as Memento, and asked to stop before each commit. After reviewing the diagram and the guide, the team asked for a visibly dashed border for Hexa Fill and fixed "five types" to six. The team took the four screenshots, wrote the team reflection and the role of Claude (chat), and accepted after review the refreshed test counts and the sound-on-the-device row. The team brought in develop after the domain cleanup (#63), checked how each conflict was resolved before the merge commit, and asked to update the guide, the diagram note and the patterns table to the event and gesture visitors and the numbered colours.
 > </pasted_content id="a8ca">
+
+## 2026-12-13 22:44:29 UTC-04:00 · `docs/game-deliverables` · session `c6589e0b`
+
+> /start-task docs readme web link
+
+## 2026-12-13 22:45:37 UTC-04:00 · `docs/readme-web-link` · session `c6589e0b`
+
+> <pasted_content id="d206">
+> En README.md, justo después de los dos párrafos de "Description" y antes de la tabla de tecnologías, agrega en inglés, con el mismo estilo que la línea "Live API:" del README de UCAB-hexablock-api:
+>
+> Una línea: Play on the web: https://hexablock-web.onrender.com · Android APK: link a https://github.com/Andytxxn/UCAB-hexablock-game/releases/latest
+> Debajo, un blockquote corto: la web usa la API en el plan gratis de Render, que se duerme después de 15 minutos sin tráfico; la primera petición tarda cerca de un minuto; conviene abrir https://hexablock-api-q763.onrender.com/health primero y esperar {"status":"ok"}.
+>
+> Además, en la sección "Deploying the web version", agrega una frase al inicio que diga que el sitio está publicado en https://hexablock-web.onrender.com.
+>
+> No cambies nada más. Un solo commit: docs(readme): add the links to the web version and the apk. Muéstrame el diff antes de hacer commit.
+> </pasted_content id="d206">
+
+## 2026-12-13 22:47:53 UTC-04:00 · `docs/readme-web-link` · session `c6589e0b`
+
+> Sí, primero reacomoda solo las líneas de ese párrafo de "Deploying the web version" a unos 110 caracteres, sin cambiar ninguna palabra. Muéstrame el diff final y después haz el commit tal como lo propusiste.
