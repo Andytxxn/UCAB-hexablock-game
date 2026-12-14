@@ -230,3 +230,32 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-13 19:36:04 UTC-04:00 · `ci/allow-commit-before-conventions` · session `dd6918e2`
 
 > Pon: "Andrea Torres: Found, before opening the release pull request, that the develop to main check would fail on commit 6d8cd05, made from the GitHub web editor, where the local hooks do not run. Chose to exempt only that full SHA in the CI check, with the reason written next to it, instead of rewording history or bypassing the required checks."
+
+## 2026-12-13 21:00:50 UTC-04:00 · `develop` · session `aa73f93b`
+
+> /start-task feat deploy the web version
+
+## 2026-12-13 21:01:09 UTC-04:00 · `feature/deploy-web-version` · session `aa73f93b`
+
+> <pasted_content id="e05a">
+> Quiero publicar la versión web del juego como sitio estático en Render, gratis, sin tocar el comportamiento en el teléfono ni el código de dominio, aplicación o variantes.
+>
+> ANTES DE CAMBIAR NADA: lee app.json, metro.config.js (ahí están las cabeceras COEP/COOP que necesita expo-sqlite en web, hoy solo para desarrollo), package.json, src/infrastructure/api/api-config.ts y el render.yaml del repo de la API como referencia. Muéstrame un plan y espera mi aprobación.
+>
+> Lo que creo que hace falta:
+> 1. app.json: web.output de "server" a "single", para que "npx expo export -p web" genere archivos estáticos en dist/.
+> 2. Un render.yaml en la raíz con un servicio estático (runtime static): rama develop, buildCommand "npm ci && npx expo export -p web", staticPublishPath dist, una regla de reescritura /* -> /index.html para las rutas de la app, las cabeceras Cross-Origin-Embedder-Policy: credentialless y Cross-Origin-Opener-Policy: same-origin en todas las rutas, y EXPO_PUBLIC_API_URL=https://hexablock-api-q763.onrender.com como variable de entorno.
+> 3. Comprueba en local que "npx expo export -p web" termina bien, y sirve dist/ con esas cabeceras para verificar que la app abre, inicia sesión y juega (SQLite funciona). Si algo no funciona en web, dímelo antes de seguir.
+> 4. Una sección corta en el README sobre la versión web (cómo se despliega y la limitación conocida: en web la sesión se guarda en localStorage sin cifrar), y la entrada de AI_USAGE según CLAUDE.md.
+> Commits con Conventional Commits y /open-pr.
+> </pasted_content id="e05a">
+
+## 2026-12-13 21:03:19 UTC-04:00 · `feature/deploy-web-version` · session `aa73f93b`
+
+> <pasted_content id="e05a">
+> Apruebo el plan con estos cambios:
+> 1. COEP require-corp solo en el render.yaml; no toques metro.config.js, para no cambiar el entorno de desarrollo del equipo la noche antes de la entrega.
+> 2. No hace falta PostgreSQL: la API local usa PGlite sin DATABASE_URL. Pero no probemos el login en local: verifica solo que la web exportada abre, carga los juegos, se puede jugar una partida y el progreso local sigue al recargar, con las cabeceras de producción y la reescritura. El login, el ranking y Safari los pruebo yo en Render después del despliegue, con CORS configurado.
+> 3. --include=dev, de acuerdo.
+> Sigue y al terminar /open-pr.
+> </pasted_content id="e05a">
