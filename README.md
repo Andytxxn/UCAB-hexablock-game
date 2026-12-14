@@ -90,6 +90,23 @@ link or scanning its QR code. For a release, download the `production` APK and a
 
 To check the JavaScript bundle locally without EAS, run `npx expo export --platform android`.
 
+### Deploying the web version
+
+The same app is also published as a static site on [Render](https://render.com/docs/static-sites), on its free
+plan. `render.yaml` describes it: Render builds `develop` with `npx expo export -p web`, publishes `dist/`, and
+deploys again on every push to `develop`. The file also sets `EXPO_PUBLIC_API_URL`, the rewrite of every route to
+`index.html` (`web.output` is `"single"` in `app.json`), and the two headers SQLite needs (see
+[Local persistence](#local-persistence)).
+
+To set it up the first time:
+
+1. In the Render dashboard, create a Blueprint from this repository, on the branch `develop`.
+2. In the API's service, set `CORS_ORIGINS` to the site's exact URL, with no final `/`. Without it the games open
+   and save, but the browser blocks signing in, the ranking and the sync.
+
+**Known limitation.** On web the session, with its JWT, is kept in the browser's `localStorage`, **not encrypted**:
+any script on the page can read it. Android and iOS keep it encrypted. Sign out on a shared computer.
+
 ## Architecture
 
 The app follows **Clean Architecture** (Robert C. Martin). The code is organised in concentric rings and
@@ -869,8 +886,8 @@ worker, and `openDatabaseSync` throws until that worker has loaded.
 **Web.** expo-sqlite runs on web as WebAssembly over `SharedArrayBuffer`, so `metro.config.js` bundles `.wasm`
 files and the development server sends `Cross-Origin-Embedder-Policy: credentialless` and
 `Cross-Origin-Opener-Policy: same-origin`, which make the page cross-origin isolated
-([Expo docs](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup)). A deployed web build must send the
-same headers from its host.
+([Expo docs](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup)). A deployed web build must send them
+from its host: `render.yaml` does, with `require-corp` instead of `credentialless`, which Safari does not support.
 
 `ProgressDatabase` is any Drizzle SQLite database, `BaseSQLiteDatabase<'sync' | 'async', unknown>`: the bound
 admits expo-sqlite's driver (synchronous) on the device and the proxy driver (asynchronous) in tests; the
@@ -889,7 +906,7 @@ session that cannot be read counts as none, and the player signs in again. It de
 three functions of expo-secure-store it uses, so tests pass `InMemorySecureStore`.
 
 expo-secure-store does not exist on web. There, `WebStorageStore` (another `ISecureStore`) keeps the same
-session in the browser's `localStorage`, so the team can test the app in a browser. `localStorage` is **not
+session in the browser's `localStorage`, for the web version. `localStorage` is **not
 encrypted** and any script on the page can read it; Android and iOS keep the encrypted store. `sessionStore`
 (`main/session-store.ts`) chooses between them by `Platform.OS` in the composition root: neither
 `SecureStoreAuthSession` nor the use cases know which platform they run on.
