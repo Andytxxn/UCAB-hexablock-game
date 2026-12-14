@@ -485,16 +485,18 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 023 — Web deployment on Render
 
-- **Dates:** 2026-12-13 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/deploy-web-version`
+- **Dates:** 2026-12-13 · **Authors:** Andrea Torres, Isabella Napolitano · **Branches / PRs:** `feature/deploy-web-version`, `docs/readme-web-link`
 - **Task:** Publish the web version of the game as a free static site on Render, without changing the app on the phone or any code in `src/`.
 - **Tool:** Claude Code — Claude Opus 5.5
-- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md) and [`docs/ai-usage/prompts/isabella-napolitano.md`](docs/ai-usage/prompts/isabella-napolitano.md)):
   - 2026-12-13: after reading the configuration and showing a plan, export the web version as static files, add a `render.yaml` with the build, the rewrite, the COEP/COOP headers and the API's URL, check the export locally with those headers, and document the deployment and the unencrypted web session in the README.
   - 2026-12-13: approve the plan with changes: `require-corp` only in `render.yaml`, `metro.config.js` untouched, `npm ci --include=dev`, and a local check without signing in.
+  - 2026-12-13 (Isabella): add to the README the links to the web version and the latest APK release, a note on the API's sleep on Render's free plan, and the site's URL in "Deploying the web version"; then rewrap that paragraph to about 110 characters without changing any word.
 - **Result obtained:**
   - A plan that reported what the request did not cover: the deployed API allows no browser origin until `CORS_ORIGINS` is set, Safari does not support `credentialless`, and the build needs a devDependency.
   - `web.output` `"single"`, `render.yaml` and the README section. The export was served with the headers and the rewrite read from `render.yaml` and driven in headless Edge: the page was cross-origin isolated, inner routes opened directly, a move was played in Hexa Lines, Hexa Fit and Hexa Sort, and a whole match of Hexa Merge kept its best score after a reload. The first run of the script missed the pieces and the end of the match, through its own errors, and was corrected. Lint, typecheck, the 428 tests and the Android bundle passed. Signing in, the ranking, Safari and Render itself were not tested.
-- **Team modifications:** Andrea asked to see a plan before anything changed. Andrea approved `require-corp` only in `render.yaml` and left `metro.config.js` untouched, so as not to change the team's development environment the night before the delivery. Andrea corrected that the local API uses PGlite and needs no PostgreSQL. Andrea limited the local check to opening the app, playing and keeping the progress, and kept signing in, the ranking and Safari for a manual test on Render after the deployment.
+  - The links, the note and the URL in the README, in the style of the API README's "Live API" line; the paragraph rewrapped with its words checked unchanged. Lint, typecheck and the 428 tests passed.
+- **Team modifications:** Andrea asked to see a plan before anything changed. Andrea approved `require-corp` only in `render.yaml` and left `metro.config.js` untouched, so as not to change the team's development environment the night before the delivery. Andrea corrected that the local API uses PGlite and needs no PostgreSQL. Andrea limited the local check to opening the app, playing and keeping the progress, and kept signing in, the ranking and Safari for a manual test on Render after the deployment. Isabella asked for the links to the web version and the APK to be added to the README, following the style of the "Live API" line in the API's README. I reviewed the diff and asked to rewrap the lines of the edited paragraph in "Deploying the web version" to the README's width of about 110 characters, without changing any words. I accepted the proposed text with no other changes.
 
 ## Critical Evaluation
 

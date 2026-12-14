@@ -928,3 +928,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-13 22:47:53 UTC-04:00 · `docs/readme-web-link` · session `c6589e0b`
 
 > Sí, primero reacomoda solo las líneas de ese párrafo de "Deploying the web version" a unos 110 caracteres, sin cambiar ninguna palabra. Muéstrame el diff final y después haz el commit tal como lo propusiste.
+
+## 2026-12-13 22:48:50 UTC-04:00 · `docs/readme-web-link` · session `c6589e0b`
+
+> /open-pr
+
+## 2026-12-13 22:50:02 UTC-04:00 · `docs/readme-web-link` · session `c6589e0b`
+
+> Team Mods: Isabella asked for the links to the web version and the APK to be added to the README, following the style of the "Live API" line in the API's README. I reviewed the diff and asked to rewrap the lines of the edited paragraph in "Deploying the web version" to the README's width of about 110 characters, without changing any words. I accepted the proposed text with no other changes.
