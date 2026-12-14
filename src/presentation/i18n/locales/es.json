@@ -1,0 +1,142 @@
+{
+  "welcome": {
+    "signIn": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "playAsGuest": "Jugar como invitado",
+    "note": "Como invitado, tu progreso se guarda en este teléfono. Con una cuenta se sincroniza y apareces en el ranking."
+  },
+  "home": {
+    "title": "HexaBlock Suite",
+    "settings": "Ajustes",
+    "signIn": "Iniciar sesión",
+    "syncFailed": "No se pudo sincronizar tu progreso. Se sincronizará tras tu próxima partida.",
+    "greeting": "¡Hola, {{username}}!",
+    "greetingGuest": "¡Hola, jugador!",
+    "question": "¿A qué jugamos hoy?",
+    "guest": "Juegas como invitado",
+    "ranking": "Ranking"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "sound": "Sonido",
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    },
+    "account": "Cuenta",
+    "signedInAs": "Sesión iniciada como {{username}}",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "about": "Acerca de",
+    "version": "Versión {{version}}",
+    "audioCredits": "Sonidos: \"Interface Sounds\" y \"Music Jingles\", de Kenney (kenney.nl), CC0. Música: \"Cozy Puzzle Title\", de MintoDog (opengameart.org), CC0."
+  },
+  "account": {
+    "signInTitle": "Iniciar sesión",
+    "registerTitle": "Crear una cuenta",
+    "username": "Usuario",
+    "usernameHelp": "Es el nombre que verán los demás en el ranking",
+    "email": "Correo electrónico",
+    "emailExample": "ana@ejemplo.com",
+    "password": "Contraseña",
+    "passwordHelp": "Mínimo 8 caracteres",
+    "repeatPassword": "Repite la contraseña",
+    "signIn": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "toRegister": "No tengo cuenta",
+    "toSignIn": "Ya tengo una cuenta",
+    "errors": {
+      "notAnEmail": "Escribe tu correo, no tu usuario",
+      "invalidUsername": "El usuario debe tener de 3 a 20 letras, números o guiones bajos",
+      "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
+      "passwordsDoNotMatch": "Las dos contraseñas no coinciden",
+      "invalidCredentials": "Correo o contraseña incorrectos",
+      "accountExists": "Ese correo o usuario ya está en uso",
+      "invalidData": "Revisa el usuario, el correo y la contraseña",
+      "offline": "Sin conexión. Inténtalo más tarde",
+      "notConfigured": "Las cuentas no están disponibles en esta versión",
+      "unexpected": "Algo salió mal. Inténtalo de nuevo"
+    }
+  },
+  "levels": {
+    "title": "Niveles",
+    "progress": "{{completed}}/{{total}} completados",
+    "number": "Nivel {{number}}",
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Media",
+      "hard": "Difícil"
+    },
+    "state": {
+      "locked": "Bloqueado",
+      "unlocked": "Desbloqueado",
+      "completed": "Completado"
+    },
+    "best": "Mejor: {{score}}",
+    "notFound": "Este nivel no existe"
+  },
+  "match": {
+    "title": "Partida",
+    "score": "Puntaje",
+    "best": "Mejor",
+    "streak": "Racha",
+    "goals": "Objetivos",
+    "goal": "Meta",
+    "moves": "Movimientos",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "won": "¡Ganaste!",
+    "lost": "Perdiste",
+    "playAgain": "Jugar de nuevo",
+    "nextLevel": "Siguiente nivel",
+    "gameOver": "Fin de la partida",
+    "stars": "Estrellas",
+    "retry": "Reintentar",
+    "newMatch": "Nueva partida",
+    "leave": "Salir",
+    "leaveTitle": "¿Salir de la partida?",
+    "leaveEndless": "Se guardará el puntaje que llevas.",
+    "leaveLevel": "Perderás lo que llevas de este nivel.",
+    "keepPlaying": "Seguir jugando",
+    "leaveMatch": "Salir de la partida",
+    "comingSoon": "Próximamente"
+  },
+  "games": {
+    "hexa-lines": "Hexa Lines",
+    "hexa-fit": "Hexa Fit",
+    "hexa-sort": "Hexa Sort",
+    "hexa-merge": "Hexa Merge"
+  },
+  "gameDescriptions": {
+    "hexa-lines": "Coloca piezas y completa líneas en tres direcciones",
+    "hexa-fit": "Encaja las piezas hasta llenar la figura",
+    "hexa-sort": "Apila las fichas y junta las del mismo color",
+    "hexa-merge": "Desliza y une los números iguales"
+  },
+  "gameHints": {
+    "hexa-lines": "Arrastra una pieza al tablero y completa líneas",
+    "hexa-fit": "Arrastra las piezas a la figura. Toca una para girarla",
+    "hexa-sort": "Arrastra la pila a una casilla vacía",
+    "hexa-merge": "Desliza para mover todas las fichas. Las iguales se unen"
+  },
+  "ranking": {
+    "title": "Ranking",
+    "tabs": {
+      "hexa-lines": "Lines",
+      "hexa-fit": "Fit",
+      "hexa-sort": "Sort",
+      "hexa-merge": "Merge"
+    },
+    "overall": "General",
+    "loading": "Cargando el ranking… Si el servidor estaba dormido, puede tardar hasta un minuto en despertar.",
+    "empty": "Todavía no hay nadie en este ranking. ¡Sé el primero!",
+    "signInNeeded": "Inicia sesión para ver el ranking",
+    "signIn": "Iniciar sesión",
+    "retry": "Reintentar",
+    "errors": {
+      "offline": "No se pudo llegar al ranking. Revisa tu conexión.",
+      "unexpected": "Algo salió mal con el ranking"
+    }
+  }
+}

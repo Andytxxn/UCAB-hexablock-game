@@ -1,0 +1,142 @@
+{
+  "welcome": {
+    "signIn": "Sign in",
+    "register": "Create account",
+    "playAsGuest": "Play as guest",
+    "note": "As a guest, your progress is saved on this phone. With an account it syncs and you appear on the leaderboard."
+  },
+  "home": {
+    "title": "HexaBlock Suite",
+    "settings": "Settings",
+    "signIn": "Sign in",
+    "syncFailed": "Your progress could not be synced. It will sync after your next match.",
+    "greeting": "Hi, {{username}}!",
+    "greetingGuest": "Hi, player!",
+    "question": "What shall we play today?",
+    "guest": "You're playing as a guest",
+    "ranking": "Ranking"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "sound": "Sound",
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    },
+    "account": "Account",
+    "signedInAs": "Signed in as {{username}}",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "about": "About",
+    "version": "Version {{version}}",
+    "audioCredits": "Sounds: \"Interface Sounds\" and \"Music Jingles\" by Kenney (kenney.nl), CC0. Music: \"Cozy Puzzle Title\" by MintoDog (opengameart.org), CC0."
+  },
+  "account": {
+    "signInTitle": "Sign in",
+    "registerTitle": "Create an account",
+    "username": "Username",
+    "usernameHelp": "It's the name others will see on the leaderboard",
+    "email": "Email",
+    "emailExample": "ana@example.com",
+    "password": "Password",
+    "passwordHelp": "At least 8 characters",
+    "repeatPassword": "Repeat password",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "toRegister": "I don't have an account",
+    "toSignIn": "I already have an account",
+    "errors": {
+      "notAnEmail": "Enter your email, not your username",
+      "invalidUsername": "The username needs 3 to 20 letters, digits or underscores",
+      "passwordTooShort": "The password needs at least 8 characters",
+      "passwordsDoNotMatch": "The two passwords do not match",
+      "invalidCredentials": "Wrong email or password",
+      "accountExists": "That email or username is already taken",
+      "invalidData": "Check the username, email and password",
+      "offline": "No connection. Try again later",
+      "notConfigured": "Accounts are not available in this build",
+      "unexpected": "Something went wrong. Try again"
+    }
+  },
+  "levels": {
+    "title": "Levels",
+    "progress": "{{completed}}/{{total}} completed",
+    "number": "Level {{number}}",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "state": {
+      "locked": "Locked",
+      "unlocked": "Unlocked",
+      "completed": "Completed"
+    },
+    "best": "Best: {{score}}",
+    "notFound": "This level does not exist"
+  },
+  "match": {
+    "title": "Match",
+    "score": "Score",
+    "best": "Best",
+    "streak": "Streak",
+    "goals": "Goals",
+    "goal": "Goal",
+    "moves": "Moves",
+    "undo": "Undo",
+    "redo": "Redo",
+    "won": "You won!",
+    "lost": "You lost",
+    "playAgain": "Play again",
+    "nextLevel": "Next level",
+    "gameOver": "Game over",
+    "stars": "Stars",
+    "retry": "Retry",
+    "newMatch": "New match",
+    "leave": "Leave",
+    "leaveTitle": "Leave the match?",
+    "leaveEndless": "Your score so far will be saved.",
+    "leaveLevel": "You will lose your progress on this level.",
+    "keepPlaying": "Keep playing",
+    "leaveMatch": "Leave match",
+    "comingSoon": "Coming soon"
+  },
+  "games": {
+    "hexa-lines": "Hexa Lines",
+    "hexa-fit": "Hexa Fit",
+    "hexa-sort": "Hexa Sort",
+    "hexa-merge": "Hexa Merge"
+  },
+  "gameDescriptions": {
+    "hexa-lines": "Place pieces and complete lines in three directions",
+    "hexa-fit": "Fit the pieces together to fill the figure",
+    "hexa-sort": "Stack the tokens and group them by colour",
+    "hexa-merge": "Slide and merge equal numbers"
+  },
+  "gameHints": {
+    "hexa-lines": "Drag a piece onto the board and fill whole lines",
+    "hexa-fit": "Drag the pieces onto the figure. Tap one to turn it",
+    "hexa-sort": "Drag the stack onto an empty cell",
+    "hexa-merge": "Swipe to slide every tile. Equal tiles merge"
+  },
+  "ranking": {
+    "title": "Ranking",
+    "tabs": {
+      "hexa-lines": "Lines",
+      "hexa-fit": "Fit",
+      "hexa-sort": "Sort",
+      "hexa-merge": "Merge"
+    },
+    "overall": "Overall",
+    "loading": "Loading the ranking… If the server was asleep, it can take up to a minute to wake up.",
+    "empty": "Nobody is on this ranking yet. Be the first!",
+    "signInNeeded": "Sign in to see the ranking",
+    "signIn": "Sign in",
+    "retry": "Try again",
+    "errors": {
+      "offline": "The ranking could not be reached. Check your connection.",
+      "unexpected": "Something went wrong with the ranking"
+    }
+  }
+}
